@@ -27,50 +27,53 @@
       "source": "Financial Times"
     },
     "AMD": {
-      "price": 490.43,
+      "price": 451.14,
       "ccy": "USD",
-      "date": "2026-12-03",
-      "source": "sluttkurs Nasdaq, flere kilder"
+      "date": "2026-12-04",
+      "source": "Financial Times"
     },
     "NVDA": {
-      "price": 150.57,
+      "price": 138.81,
       "ccy": "USD",
-      "date": "2026-12-03",
-      "source": "sluttkurs Nasdaq, NVIDIA IR m.fl."
+      "date": "2026-12-04",
+      "source": "Financial Times"
     },
     "META": {
-      "price": 627.51,
+      "price": 625.7,
       "ccy": "USD",
-      "date": "2026-12-03",
-      "source": "sluttkurs Nasdaq"
+      "date": "2026-12-04",
+      "source": "Financial Times"
     },
     "KOG": {
       "price": 388.6,
       "ccy": "NOK",
       "date": "2026-12-04",
-      "source": "Euronext Oslo, siste handel 16:29"
+      "source": "Financial Times"
     },
     "NBX": {
-      "price": 0.4575,
-      "ccy": "NOK",
-      "date": "2026-12-03",
-      "source": "Euronext Growth Oslo, siste handel kl 14:54 (ikke sluttkurs)"
-    },
-    "SOFTX": {
-      "price": 0.0862,
+      "price": 0.4645,
       "ccy": "NOK",
       "date": "2026-12-04",
-      "source": "Euronext Growth Oslo via Google (fra bruker), tidspunkt ikke oppgitt"
+      "source": "Financial Times"
+    },
+    "SOFTX": {
+      "price": 0.095,
+      "ccy": "NOK",
+      "date": "2026-12-04",
+      "source": "Financial Times"
+    },
+    "KMAR": {
+      "price": 59.72,
+      "ccy": "NOK",
+      "date": "2026-12-04",
+      "source": "Financial Times"
+    },
+    "CRNA": {
+      "price": 9.28,
+      "ccy": "NOK",
+      "date": "2026-12-04",
+      "source": "Financial Times"
     }
   },
-  "problems": [
-    "AMD: yahoo: HTTP Error 429: Too Many Requests | google: google: ingen kurs",
-    "NVDA: yahoo: HTTP Error 429: Too Many Requests | google: google: ingen kurs",
-    "META: yahoo: HTTP Error 429: Too Many Requests | google: google: ingen kurs",
-    "KOG: yahoo: HTTP Error 429: Too Many Requests | google: google: ingen kurs",
-    "KMAR: yahoo: HTTP Error 429: Too Many Requests | google: google: ingen kurs",
-    "CRNA: yahoo: HTTP Error 429: Too Many Requests | google: google: ingen kurs",
-    "NBX: yahoo: HTTP Error 429: Too Many Requests | google: google: ingen kurs",
-    "SOFTX: yahoo: HTTP Error 429: Too Many Requests | google: google: ingen kurs"
-  ]
+  "problems": []
 }
