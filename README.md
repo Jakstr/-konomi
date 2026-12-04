@@ -14,3 +14,8 @@ Enkel personlig økonomi-app (norsk): inntekter, utgifter og sparing.
 Knappen «Hent kurser» under Sparing leser `prices.json` i dette repoet og oppdaterer kurs og verdi for postene dine.
 Filen oppdateres av Claude (kurs, valuta, dato og kilde per post). Poster uten kurs i filen får ikke ny kurs.
 Valutakurs hentes fra Frankfurter (ECB).
+
+### Automatisk oppdatering
+
+`.github/workflows/prices.yml` kjører `scripts/fetch_prices.py` hver ukedag etter børsstenging (og manuelt fra fanen Actions → «Oppdater kurser» → Run workflow).
+Skriptet prøver flere kilder per post (Yahoo Finance, Google Finance, Financial Times for fond), avviser urimelige kurser, og beholder forrige kurs hvis alt feiler. Feil står under `problems` i prices.json.
