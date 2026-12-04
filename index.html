@@ -82,13 +82,14 @@ function imp(){try{const d=JSON.parse(document.getElementById('bk').value);if(d.
 const ICONS={ov:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',inc:'<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg>',exp:'<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',sav:'<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>'};
 function formHtml(k){const isS=k==='sav',cats=k==='inc'?INC:k==='exp'?EXP:SAV;
  return `<form onsubmit="add(event,'${k}')">
+ ${isS?'<input id="q" placeholder="Søk aksje eller fond (f.eks. Equinor, Apple, DNB Global)" oninput="qs()" autocomplete="off"><div id="res"></div><div id="pick"></div><input type="hidden" name="sym">':''}
  <select name="cat">${cats.map(c=>`<option>${c}</option>`).join('')}</select>
  <input name="name" placeholder="${isS?'Navn (f.eks. Indeksfond DNB)':'Beskrivelse (valgfritt)'}">
  <input name="amt" type="number" inputmode="decimal" step="any" min="0" placeholder="${isS?'Verdi (kr)':'Beløp (kr)'}" required>
- ${isS?'<input name="units" type="number" inputmode="decimal" step="any" min="0" placeholder="Antall aksjer/andeler (valgfritt)">':''}
+ ${isS?'<input name="units" type="number" inputmode="decimal" step="any" min="0" placeholder="Antall aksjer/andeler (valgfritt)" oninput="uc()">':''}
  ${isS?'':'<label class="c"><input type="checkbox" name="rec" checked> Fast hver måned (ellers kun for valgt måned)</label>'}
  <button class="b" style="background:var(--${k==='inc'?'in':k==='exp'?'ex':'sv'})">Legg til</button></form>`}
-function openSheet(k){k=k||(['inc','exp','sav'].includes(tab)?tab:'exp');
+function openSheet(k){pk=null;k=k||(['inc','exp','sav'].includes(tab)?tab:'exp');
  const N={inc:'Inntekt',exp:'Utgift',sav:'Sparing'};
  document.getElementById('sheet').innerHTML=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><div class="seg">${['inc','exp','sav'].map(x=>`<button data-t="${x}" class="${x===k?'on':''}" onclick="openSheet('${x}')">${N[x]}</button>`).join('')}</div>${formHtml(k)}</div>`;
  setTimeout(()=>{const a=document.querySelector('#sheet [name=amt]');if(a)a.focus()},50)}
@@ -105,14 +106,40 @@ function openUpd(id){const x=S.sav.find(i=>i.id===id);if(!x)return;
 function updPv(el,u){const v=parseFloat(el.value);document.getElementById('upv').textContent=u>0&&v>=0?'Ny verdi: '+kr(u*v):''}
 function saveUpd(ev,id){ev.preventDefault();const x=S.sav.find(i=>i.id===id),v=parseFloat(new FormData(ev.target).get('v'));if(!x||!(v>=0))return;
  x.val=x.units>0?x.units*v:v;x.upd=Date.now();save();closeSheet();render()}
+const RAW='https://raw.githubusercontent.com/Jakstr/-konomi/main/';
+let CAT=[],PR=null,hits=[],pk=null,prMsg='',busy=false;
+async function jget(f){for(const u of [RAW+f+'?t='+Date.now(),f+'?t='+Date.now()]){try{const r=await fetch(u,{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}}return null}
+async function loadCat(){const c=await jget('catalog.json');if(Array.isArray(c))CAT=c}
+const when=iso=>new Date(iso).toLocaleString('nb-NO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function fm(){return document.querySelector('#sheet form')}
+function qs(){const q=document.getElementById('q').value.trim().toLowerCase(),r=document.getElementById('res');
+ if(!q){r.innerHTML='';return}
+ hits=CAT.filter(x=>(x.n+' '+(x.s||'')).toLowerCase().includes(q)).slice(0,8);
+ r.innerHTML=hits.length?hits.map((x,i)=>`<div class="row" style="cursor:pointer" onclick="pick(${i})"><div>${esc(x.n)}<small>${esc(x.t)}${x.s?' · '+esc(x.s):' · kurs oppdateres manuelt'}</small></div></div>`).join(''):`<div class="k" style="padding:6px 0">${CAT.length?'Ingen treff. Skriv navnet under og legg inn verdi manuelt.':'Katalogen er ikke lastet. Skriv navnet under og legg inn verdi manuelt.'}</div>`}
+async function pick(i){pk=hits[i];const f=fm();document.getElementById('res').innerHTML='';document.getElementById('q').value='';
+ f.elements['name'].value=pk.n;f.cat.value=pk.t;f.sym.value=pk.s||'';
+ const b=document.getElementById('pick');
+ if(!pk.s){b.innerHTML='<div class="k" style="margin-bottom:6px">Fond: kurs finnes ikke automatisk. Legg inn verdi, og bruk ↻ Oppdater senere.</div>';return}
+ b.innerHTML='<div class="k" style="margin-bottom:6px">Henter kurs …</div>';
+ if(!PR)PR=await jget('prices.json');pk&&showQ()}
+function showQ(){const q=PR&&PR.quotes&&PR.quotes[pk.s],b=document.getElementById('pick');if(!b)return;
+ b.innerHTML=q?`<div class="card" style="margin:0 0 8px"><b>${esc(pk.n)}</b> <span class="k">${esc(pk.s)}</span><div class="v">${fmtN(q.price)} ${esc(q.ccy)}</div><div class="k">= ${fmtN(q.nok)} kr · kurs hentet ${esc(when(PR.updated))}. Skriv inn antall, så regnes verdien ut.</div></div>`:'<div class="k" style="margin-bottom:6px">Fant ikke kurs ennå. Legg inn verdi manuelt.</div>';uc()}
+function uc(){const f=fm();if(!pk||!pk.s||!PR||!PR.quotes||!PR.quotes[pk.s])return;const u=parseFloat(f.units.value);if(u>0)f.amt.value=Math.round(u*PR.quotes[pk.s].nok)}
+function priceBar(){if(!S.sav.some(x=>x.sym))return '';return `<div class="card"><div class="row" style="border:0"><span class="k">${esc(prMsg||'Aksjer og ETF-er kan hentes automatisk. Fond oppdateres med ↻.')}</span><button style="font-size:14px;color:var(--sv);border:0;background:none;cursor:pointer;white-space:nowrap" onclick="refreshAll()">${busy?'Henter …':'Hent kurser'}</button></div></div>`}
+async function refreshAll(){if(busy)return;busy=true;prMsg='';render();PR=await jget('prices.json');
+ if(!PR||!PR.quotes){prMsg='Fikk ikke tak i kurser akkurat nå. Prøv igjen senere.'}
+ else{let n=0,nu=0,mi=0;for(const x of S.sav){if(!x.sym)continue;const q=PR.quotes[x.sym];if(!q){mi++;continue}if(!(x.units>0)){nu++;continue}x.px=q.nok;x.val=x.units*q.nok;x.upd=Date.now();n++}
+  prMsg=n+' oppdatert (kurser fra '+when(PR.updated)+')'+(nu?' · '+nu+' uten antall':'')+(mi?' · '+mi+' uten kurs':'');save()}
+ busy=false;render()}
+loadCat();
 function list(k){
  const isS=k==='sav',cats=k==='inc'?INC:k==='exp'?EXP:SAV,items=isS?S.sav:S[k].filter(inMon);
  const tot=isS?S.sav.reduce((t,x)=>t+x.val,0):sum(items);
  const lbl=k==='inc'?'Ny inntekt':k==='exp'?'Ny utgift':'Ny sparepost';
- return (isS?'':monthBar())+`<div class="card"><div class="row" style="border:0"><span class="k">${isS?'Totalt':'Sum denne måneden'}</span><b class="v ${k==='inc'?'in':k==='exp'?'ex':''}">${kr(tot)}</b></div>
- ${items.length?items.map(i=>`<div class="row"><div>${esc(i.name||i.cat)}<small>${esc(isS?i.type:i.cat)}${i.rec===false?' · engang':i.rec?' · fast':''}${isS&&i.units?' · '+fmtN(i.units)+' stk':''}${isS&&i.upd?' · oppdatert '+new Date(i.upd).toLocaleDateString('nb-NO',{day:'numeric',month:'short'}):''}</small></div><div style="text-align:right"><b>${kr(i.amt??i.val)}</b>${isS?`<button style="font-size:13px;color:var(--sv);display:block;margin-left:auto;padding:2px 0" onclick="openUpd('${i.id}')">↻ Oppdater</button>`:''}</div>${''}<button onclick="del('${k}','${i.id}')" aria-label="Slett">×</button></div>`).join(''):'<div class="em">Ingenting lagt inn ennå. Trykk + for å legge til.</div>'}</div>`}
+ return (isS?priceBar():monthBar())+`<div class="card"><div class="row" style="border:0"><span class="k">${isS?'Totalt':'Sum denne måneden'}</span><b class="v ${k==='inc'?'in':k==='exp'?'ex':''}">${kr(tot)}</b></div>
+ ${items.length?items.map(i=>`<div class="row"><div>${esc(i.name||i.cat)}<small>${esc(isS?i.type:i.cat)}${i.rec===false?' · engang':i.rec?' · fast':''}${isS&&i.units?' · '+fmtN(i.units)+' stk':''}${isS&&i.sym&&i.px?' · kurs '+fmtN(i.px)+' kr':''}${isS&&i.upd?' · oppdatert '+new Date(i.upd).toLocaleDateString('nb-NO',{day:'numeric',month:'short'}):''}</small></div><div style="text-align:right"><b>${kr(i.amt??i.val)}</b>${isS?`<button style="font-size:13px;color:var(--sv);display:block;margin-left:auto;padding:2px 0" onclick="openUpd('${i.id}')">↻ Oppdater</button>`:''}</div>${''}<button onclick="del('${k}','${i.id}')" aria-label="Slett">×</button></div>`).join(''):'<div class="em">Ingenting lagt inn ennå. Trykk + for å legge til.</div>'}</div>`}
 function add(ev,k){ev.preventDefault();const f=new FormData(ev.target),a=parseFloat(f.get('amt'));if(!(a>=0))return;
- const o=k==='sav'?{id:uid(),type:f.get('cat'),name:f.get('name').trim(),val:a,units:(parseFloat(f.get('units'))>0?parseFloat(f.get('units')):0),upd:Date.now()}:{id:uid(),cat:f.get('cat'),name:f.get('name').trim(),amt:a,rec:f.get('rec')==='on',month:mon};
+ const o=k==='sav'?{id:uid(),type:f.get('cat'),name:f.get('name').trim(),val:a,units:(parseFloat(f.get('units'))>0?parseFloat(f.get('units')):0),upd:Date.now(),sym:f.get('sym')||'',px:(f.get('sym')&&PR&&PR.quotes[f.get('sym')])?PR.quotes[f.get('sym')].nok:0}:{id:uid(),cat:f.get('cat'),name:f.get('name').trim(),amt:a,rec:f.get('rec')==='on',month:mon};
  S[k].push(o);save();closeSheet();tab=k;render();scrollTo(0,0)}
 function del(k,id){S[k]=S[k].filter(i=>i.id!==id);save();render()}
 function render(){

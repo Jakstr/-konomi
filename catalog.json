@@ -1,0 +1,282 @@
+[
+ {
+  "n": "Apple",
+  "t": "Aksjer",
+  "s": "AAPL"
+ },
+ {
+  "n": "Microsoft",
+  "t": "Aksjer",
+  "s": "MSFT"
+ },
+ {
+  "n": "NVIDIA",
+  "t": "Aksjer",
+  "s": "NVDA"
+ },
+ {
+  "n": "Amazon",
+  "t": "Aksjer",
+  "s": "AMZN"
+ },
+ {
+  "n": "Alphabet (Google)",
+  "t": "Aksjer",
+  "s": "GOOGL"
+ },
+ {
+  "n": "Meta Platforms",
+  "t": "Aksjer",
+  "s": "META"
+ },
+ {
+  "n": "Tesla",
+  "t": "Aksjer",
+  "s": "TSLA"
+ },
+ {
+  "n": "Berkshire Hathaway B",
+  "t": "Aksjer",
+  "s": "BRK-B"
+ },
+ {
+  "n": "JPMorgan Chase",
+  "t": "Aksjer",
+  "s": "JPM"
+ },
+ {
+  "n": "Visa",
+  "t": "Aksjer",
+  "s": "V"
+ },
+ {
+  "n": "Mastercard",
+  "t": "Aksjer",
+  "s": "MA"
+ },
+ {
+  "n": "Coca-Cola",
+  "t": "Aksjer",
+  "s": "KO"
+ },
+ {
+  "n": "Netflix",
+  "t": "Aksjer",
+  "s": "NFLX"
+ },
+ {
+  "n": "Broadcom",
+  "t": "Aksjer",
+  "s": "AVGO"
+ },
+ {
+  "n": "Eli Lilly",
+  "t": "Aksjer",
+  "s": "LLY"
+ },
+ {
+  "n": "Walmart",
+  "t": "Aksjer",
+  "s": "WMT"
+ },
+ {
+  "n": "Exxon Mobil",
+  "t": "Aksjer",
+  "s": "XOM"
+ },
+ {
+  "n": "Disney",
+  "t": "Aksjer",
+  "s": "DIS"
+ },
+ {
+  "n": "ASML",
+  "t": "Aksjer",
+  "s": "ASML.AS"
+ },
+ {
+  "n": "Novo Nordisk B",
+  "t": "Aksjer",
+  "s": "NOVO-B.CO"
+ },
+ {
+  "n": "SAP",
+  "t": "Aksjer",
+  "s": "SAP.DE"
+ },
+ {
+  "n": "Equinor",
+  "t": "Aksjer",
+  "s": "EQNR.OL"
+ },
+ {
+  "n": "DNB Bank",
+  "t": "Aksjer",
+  "s": "DNB.OL"
+ },
+ {
+  "n": "Telenor",
+  "t": "Aksjer",
+  "s": "TEL.OL"
+ },
+ {
+  "n": "Yara",
+  "t": "Aksjer",
+  "s": "YAR.OL"
+ },
+ {
+  "n": "Norsk Hydro",
+  "t": "Aksjer",
+  "s": "NHY.OL"
+ },
+ {
+  "n": "Mowi",
+  "t": "Aksjer",
+  "s": "MOWI.OL"
+ },
+ {
+  "n": "Orkla",
+  "t": "Aksjer",
+  "s": "ORK.OL"
+ },
+ {
+  "n": "Aker BP",
+  "t": "Aksjer",
+  "s": "AKRBP.OL"
+ },
+ {
+  "n": "Kongsberg Gruppen",
+  "t": "Aksjer",
+  "s": "KOG.OL"
+ },
+ {
+  "n": "SalMar",
+  "t": "Aksjer",
+  "s": "SALM.OL"
+ },
+ {
+  "n": "Storebrand",
+  "t": "Aksjer",
+  "s": "STB.OL"
+ },
+ {
+  "n": "Gjensidige Forsikring",
+  "t": "Aksjer",
+  "s": "GJF.OL"
+ },
+ {
+  "n": "Nordic Semiconductor",
+  "t": "Aksjer",
+  "s": "NOD.OL"
+ },
+ {
+  "n": "Vår Energi",
+  "t": "Aksjer",
+  "s": "VAR.OL"
+ },
+ {
+  "n": "Tomra",
+  "t": "Aksjer",
+  "s": "TOM.OL"
+ },
+ {
+  "n": "Vanguard S&P 500 ETF",
+  "t": "Fond",
+  "s": "VOO"
+ },
+ {
+  "n": "Vanguard Total Stock Market ETF",
+  "t": "Fond",
+  "s": "VTI"
+ },
+ {
+  "n": "Invesco QQQ (Nasdaq 100)",
+  "t": "Fond",
+  "s": "QQQ"
+ },
+ {
+  "n": "SPDR S&P 500 ETF",
+  "t": "Fond",
+  "s": "SPY"
+ },
+ {
+  "n": "Vanguard Total World Stock ETF",
+  "t": "Fond",
+  "s": "VT"
+ },
+ {
+  "n": "iShares Core MSCI World (IWDA)",
+  "t": "Fond",
+  "s": "IWDA.AS"
+ },
+ {
+  "n": "DNB Global Indeks",
+  "t": "Fond",
+  "s": null
+ },
+ {
+  "n": "DNB Norge Indeks",
+  "t": "Fond",
+  "s": null
+ },
+ {
+  "n": "DNB Teknologi",
+  "t": "Fond",
+  "s": null
+ },
+ {
+  "n": "KLP AksjeGlobal Indeks",
+  "t": "Fond",
+  "s": null
+ },
+ {
+  "n": "KLP AksjeNorge Indeks",
+  "t": "Fond",
+  "s": null
+ },
+ {
+  "n": "Storebrand Indeks Alle Markeder",
+  "t": "Fond",
+  "s": null
+ },
+ {
+  "n": "Storebrand Global Indeks",
+  "t": "Fond",
+  "s": null
+ },
+ {
+  "n": "Nordnet Indeksfond Global",
+  "t": "Fond",
+  "s": null
+ },
+ {
+  "n": "Nordnet Indeksfond Norge",
+  "t": "Fond",
+  "s": null
+ },
+ {
+  "n": "Skagen Global",
+  "t": "Fond",
+  "s": null
+ },
+ {
+  "n": "Skagen Kon-Tiki",
+  "t": "Fond",
+  "s": null
+ },
+ {
+  "n": "Skagen Vekst",
+  "t": "Fond",
+  "s": null
+ },
+ {
+  "n": "ODIN Norge",
+  "t": "Fond",
+  "s": null
+ },
+ {
+  "n": "ODIN Global",
+  "t": "Fond",
+  "s": null
+ }
+]
