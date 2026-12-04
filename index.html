@@ -55,6 +55,8 @@ const TABS=[['ov','Oversikt'],['inc','Inntekt'],['exp','Utgifter'],['sav','Spari
 let S={inc:[],exp:[],sav:[],fc:{m:2000,y:20,r:7}},tab='ov',mon=new Date().toISOString().slice(0,7);
 try{const r=localStorage.getItem('okonomi-v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 if(!S.fc)S.fc={m:2000,y:20,r:7};
+if(!S.yr)S.yr=[];
+let yrOpen=false;
 const save=()=>{try{localStorage.setItem('okonomi-v1',JSON.stringify(S))}catch(e){}};
 const kr=n=>Math.round(n).toLocaleString('nb-NO')+' kr';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -80,7 +82,7 @@ function ov(){
  <details class="card"><summary>Sikkerhetskopi</summary><p class="k">Dataene lagres kun på denne enheten, i nettleseren. Kopier teksten for sikkerhetskopi eller for å flytte dem til en annen enhet, og lim inn der.</p>
  <textarea id="bk">${esc(JSON.stringify(S))}</textarea><div class="grid" style="margin-top:8px"><button class="b" onclick="cp()">Kopier</button><button class="b" onclick="imp()">Importer</button></div></details>`}
 function cp(){const t=document.getElementById('bk');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}}
-function imp(){try{const d=JSON.parse(document.getElementById('bk').value);if(d.inc&&d.exp&&d.sav){S=Object.assign({fc:{m:2000,y:20,r:7}},d);save();render()}}catch(e){}}
+function imp(){try{const d=JSON.parse(document.getElementById('bk').value);if(d.inc&&d.exp&&d.sav){S=Object.assign({fc:{m:2000,y:20,r:7},yr:[]},d);save();render()}}catch(e){}}
 const ICONS={ov:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',inc:'<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg>',exp:'<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',sav:'<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>'};
 function formHtml(k){const isS=k==='sav',cats=k==='inc'?INC:k==='exp'?EXP:SAV;
  return `<form onsubmit="add(event,'${k}')">
@@ -122,10 +124,22 @@ function forecast(){const f=S.fc;
  <div class="row" style="border:0;padding:0"><span class="k">Antall år</span><b id="fcy">${f.y} år</b></div><input type="range" min="1" max="40" step="1" value="${f.y}" oninput="fcSet('y',this.value)" style="padding:0;margin:6px 0 12px;border:0;background:none">
  <div class="row" style="border:0;padding:0"><span class="k">Avkastning per år</span><b id="fcr">${String(f.r).replace('.',',')} %</b></div><input type="range" min="0" max="15" step="0.5" value="${f.r}" oninput="fcSet('r',this.value)" style="padding:0;margin:6px 0 14px;border:0;background:none">
  <div id="fcout">${fcOut()}</div></div>`}
+function yearly(){const cy=new Date().getFullYear(),by={};S.yr.forEach(e=>{(by[e.year]=by[e.year]||[]).push(e)});
+ const ys=Object.keys(by).map(Number).sort((a,b)=>b-a),tot=S.yr.reduce((t,e)=>t+e.amt,0),sums=ys.map(y=>by[y].reduce((t,e)=>t+e.amt,0)),mx=Math.max(...sums,1);
+ return `<details class="card" ${yrOpen?'open':''} ontoggle="yrOpen=this.open"><summary><b>Innskudd per år</b> <span class="k">(statistikk)</span></summary>
+ <p class="k">Her kan du føre hvor mye du har satt inn hvert år. Dette påvirker ikke prognosen.</p>
+ <form onsubmit="addYr(event)"><div class="grid"><input name="year" type="number" inputmode="numeric" min="1990" max="2100" value="${cy}" required><input name="amt" type="number" inputmode="decimal" step="any" min="0" placeholder="Beløp (kr)" required></div>
+ <select name="post"><option value="">Alle poster</option>${S.sav.map(x=>`<option value="${x.id}">${esc(x.name||x.type)}</option>`).join('')}</select>
+ <button class="b" style="background:var(--sv)">Legg til innskudd</button></form>
+ ${ys.length?`<div class="k" style="margin-top:12px">Totalt registrert ${kr(tot)} · snitt ${kr(tot/ys.length)} per år</div>`+ys.map((y,i)=>`<div style="margin-top:12px"><div class="row" style="border:0;padding:0"><b>${y}</b><b>${kr(sums[i])}</b></div><div class="bar"><i style="width:${Math.max(2,sums[i]/mx*100)}%;background:var(--sv)"></i></div>
+ ${by[y].map(e=>`<div class="row" style="padding:6px 0"><span class="k">${esc(e.label||'Alle poster')}</span><span>${kr(e.amt)}</span><button onclick="delYr('${e.id}')" aria-label="Slett">×</button></div>`).join('')}</div>`).join(''):'<div class="em">Ingen innskudd registrert ennå</div>'}</details>`}
+function addYr(ev){ev.preventDefault();const f=new FormData(ev.target),y=parseInt(f.get('year')),a=parseFloat(f.get('amt')),pid=f.get('post'),p=S.sav.find(x=>x.id===pid);
+ if(!(y>=1990)||!(a>=0))return;S.yr.push({id:uid(),year:y,amt:a,post:pid||'',label:p?(p.name||p.type):''});save();yrOpen=true;render()}
+function delYr(id){S.yr=S.yr.filter(e=>e.id!==id);save();yrOpen=true;render()}
 function list(k){
  const isS=k==='sav',items=isS?S.sav:S[k].filter(inMon),tot=isS?totSav():sum(items);
  return (isS?'':monthBar())+`<div class="card"><div class="row" style="border:0"><span class="k">${isS?'Totalt':'Sum denne måneden'}</span><b class="v ${k==='inc'?'in':k==='exp'?'ex':''}">${kr(tot)}</b></div>
- ${items.length?items.map(i=>`<div class="row"><div>${esc(i.name||i.cat||i.type)}<small>${esc(isS?i.type:i.cat)}${i.rec===false?' · engang':i.rec?' · fast':''}${isS?' · innskutt '+kr(depOf(i)):''}${isS&&i.upd?' · oppdatert '+new Date(i.upd).toLocaleDateString('nb-NO',{day:'numeric',month:'short'}):''}</small></div><div style="text-align:right"><b>${kr(i.amt??i.val)}</b>${isS?`<button style="font-size:13px;color:var(--sv);display:block;margin-left:auto;padding:2px 0" onclick="openUpd('${i.id}')">Endre verdi</button>`:''}</div><button onclick="del('${k}','${i.id}')" aria-label="Slett">×</button></div>`).join(''):'<div class="em">Ingenting lagt inn ennå. Trykk + for å legge til.</div>'}</div>`+(isS?forecast():'')}
+ ${items.length?items.map(i=>`<div class="row"><div>${esc(i.name||i.cat||i.type)}<small>${esc(isS?i.type:i.cat)}${i.rec===false?' · engang':i.rec?' · fast':''}${isS?' · innskutt '+kr(depOf(i)):''}${isS&&i.upd?' · oppdatert '+new Date(i.upd).toLocaleDateString('nb-NO',{day:'numeric',month:'short'}):''}</small></div><div style="text-align:right"><b>${kr(i.amt??i.val)}</b>${isS?`<button style="font-size:13px;color:var(--sv);display:block;margin-left:auto;padding:2px 0" onclick="openUpd('${i.id}')">Endre verdi</button>`:''}</div><button onclick="del('${k}','${i.id}')" aria-label="Slett">×</button></div>`).join(''):'<div class="em">Ingenting lagt inn ennå. Trykk + for å legge til.</div>'}</div>`+(isS?forecast()+yearly():'')}
 function add(ev,k){ev.preventDefault();const f=new FormData(ev.target),a=parseFloat(f.get('amt'));if(!(a>=0))return;let o;
  if(k==='sav'){const d=parseFloat(f.get('dep'));o={id:uid(),type:f.get('cat'),name:f.get('name').trim(),val:a,dep:d>=0?d:a,upd:Date.now()}}
  else o={id:uid(),cat:f.get('cat'),name:f.get('name').trim(),amt:a,rec:f.get('rec')==='on',month:mon};
