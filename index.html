@@ -130,30 +130,35 @@ function qs(){const q=document.getElementById('q').value.trim().toLowerCase(),r=
 function pickMsg(t){const b=document.getElementById('pick');if(b)b.innerHTML=t?`<div class="k" style="margin-bottom:6px">${esc(t)}</div>`:''}
 async function pick(i){pk=hits[i];const f=fm();document.getElementById('res').innerHTML='';document.getElementById('q').value='';
  f.elements['name'].value=pk.n;f.cat.value=pk.t;f.sym.value=pk.s||'';f.pkey.value=pk.k||pk.s||'';f.url.value=pk.u||'';f.ccy.value=pk.c||'NOK';
- pickMsg(pk.s?'Trykk «Hent kurs» for å hente siste kurs, eller skriv inn kurs selv.':'Skriv inn kurs per stk, eller verdi i kr.');await cc()}
+ await cc();getQ()}
 async function cc(){const f=fm(),c=f.ccy.value,i=document.getElementById('fxi');
  if(c==='NOK'){curFx=1;i.textContent='';uc();return}
  i.textContent='Henter valutakurs …';
  try{const x=await fxRate(c);if(f.ccy.value!==c)return;curFx=x.r;i.textContent='1 '+c+' = '+x.r.toFixed(4).replace('.',',')+' kr ('+(x.d||'i dag')+')';uc()}
  catch(e){curFx=0;i.textContent='Fikk ikke valutakurs. Skriv inn verdi i kr selv.'}}
 function uc(){const f=fm();if(!f)return;const u=parseFloat(f.units.value),p=parseFloat(f.pxf.value);if(u>0&&p>0&&curFx>0)f.amt.value=Math.round(u*p*curFx)}
-async function getQ(){const f=fm();if(!pk||!pk.s){pickMsg('Ingen automatisk kurs for denne. Skriv inn kurs per stk selv.');return}
+async function fileQuote(key){if(!key)throw new Error('none');const P=await loadPrices(),it=P.items[key];if(!(it&&it.price>0))throw new Error('none');return {p:it.price,c:it.ccy||'NOK',d:it.date||P.updated||''}}
+async function getQ(){const f=fm();if(!pk){return}const key=pk.k||pk.s;
  pickMsg('Henter kurs …');
- try{const q=await avQuote(pk.s);f.pxf.value=q.p;f.ccy.value=pk.c;pickMsg('Kurs '+fmtN(q.p)+' '+pk.c+' (handelsdag '+q.d+')');await cc()}
- catch(e){pickMsg(errText(e))}}
+ try{const q=await fileQuote(key);f.pxf.value=q.p;f.ccy.value=q.c;pickMsg('Kurs '+fmtN(q.p)+' '+q.c+' (fra kursfilen, '+dshort(q.d)+')');await cc();return}
+ catch(e){}
+ if(pk.s&&getKey()){try{const q=await avQuote(pk.s);f.pxf.value=q.p;f.ccy.value=pk.c;pickMsg('Kurs '+fmtN(q.p)+' '+pk.c+' (handelsdag '+q.d+')');await cc();return}catch(e){pickMsg(errText(e));return}}
+ pickMsg('Fant ikke kurs i kursfilen. Skriv inn kurs per stk selv.')}
 function openUpd(id){const x=S.sav.find(i=>i.id===id);if(!x)return;
  const q=encodeURIComponent((x.name||x.type)+' kurs'),u=x.units>0,c=x.ccy||'NOK',lk=x.url||('https://www.google.com/search?q='+q);
  document.getElementById('sheet').innerHTML=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div>
  <b>${esc(x.name||x.type)}</b><div class="k" style="margin:2px 0 10px">Nåværende verdi ${kr(x.val)}${u?' · '+fmtN(x.units)+' stk':''}${x.pxf?' · kurs '+fmtN(x.pxf)+' '+c:''}</div>
  <a href="${esc(lk)}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;padding:12px;border:1px solid var(--bd);border-radius:10px;color:var(--sv);text-decoration:none;font-weight:650;margin-bottom:10px">${x.url?'Åpne kursside ↗':'Slå opp kurs ↗'}</a>
- <form onsubmit="saveUpd(event,'${id}')"><div class="grid"><input name="v" type="number" inputmode="decimal" step="any" min="0" required placeholder="${u?'Ny kurs per stk ('+c+')':'Ny verdi (kr)'}" oninput="updPv('${id}')">${u&&x.sym?`<button type="button" class="b" style="background:var(--bd);color:var(--tx)" onclick="getQU('${id}')">Hent kurs</button>`:'<span></span>'}</div><div id="upv" class="k"></div>
+ <form onsubmit="saveUpd(event,'${id}')"><div class="grid"><input name="v" type="number" inputmode="decimal" step="any" min="0" required placeholder="${u?'Ny kurs per stk ('+c+')':'Ny verdi (kr)'}" oninput="updPv('${id}')">${u&&keyOf(x)?`<button type="button" class="b" style="background:var(--bd);color:var(--tx)" onclick="getQU('${id}')">Hent kurs</button>`:'<span></span>'}</div><div id="upv" class="k"></div>
  <button class="b" style="background:var(--sv)">Lagre</button></form></div>`;
  setTimeout(()=>{const a=document.querySelector('#sheet [name=v]');if(a)a.focus()},50)}
 function updPv(id){const x=S.sav.find(i=>i.id===id),v=parseFloat(document.querySelector('#sheet [name=v]').value),c=x.ccy||'NOK',fx=c==='NOK'?1:(FX[c]?FX[c].r:x.fx);
  document.getElementById('upv').textContent=x.units>0&&v>=0&&fx>0?'Ny verdi: '+kr(x.units*v*fx):''}
 async function getQU(id){const x=S.sav.find(i=>i.id===id),m=document.getElementById('upv');m.textContent='Henter kurs …';
+ try{const q=await fileQuote(keyOf(x));if(q.c!==(x.ccy||'NOK'))throw new Error('ccy');document.querySelector('#sheet [name=v]').value=q.p;m.textContent='Kurs '+fmtN(q.p)+' (kursfilen, '+dshort(q.d)+')';try{await fxRate(x.ccy||'NOK')}catch(e){}updPv(id);return}
+ catch(e){}
  try{const q=await avQuote(x.sym);document.querySelector('#sheet [name=v]').value=q.p;m.textContent='Kurs '+fmtN(q.p)+' (handelsdag '+q.d+')';try{await fxRate(x.ccy||'NOK')}catch(e){}updPv(id)}
- catch(e){m.textContent=errText(e)}}
+ catch(e){m.textContent='Fant ikke kurs i kursfilen.'}}
 async function saveUpd(ev,id){ev.preventDefault();const x=S.sav.find(i=>i.id===id),v=parseFloat(new FormData(ev.target).get('v'));if(!x||!(v>=0))return;
  if(x.units>0){const c=x.ccy||'NOK';let fx=x.fx||(c==='NOK'?1:0);
   try{fx=(await fxRate(c)).r}catch(e){}
