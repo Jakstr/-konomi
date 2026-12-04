@@ -50,24 +50,24 @@ nav button.fab:active{transform:translateY(-20px) scale(.96)}
 <script>
 const INC=['Lønn','Salg','Ekstraarbeid','Overtid','Annet'];
 const EXP=['Huslån','Billån','Kommunale avgifter','Strøm','Forsikring','Mat','Transport','Mobil og internett','Annet'];
-const SAV=['Fond','Aksjer','Pensjon','BSU','Sparekonto','Krypto','Annet'];
+const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekt'],['exp','Utgifter'],['sav','Sparing']];
-let S={inc:[],exp:[],sav:[]},tab='ov',mon=new Date().toISOString().slice(0,7);
+let S={inc:[],exp:[],sav:[],fc:{m:2000,y:20,r:7}},tab='ov',mon=new Date().toISOString().slice(0,7);
 try{const r=localStorage.getItem('okonomi-v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-const loc=()=>{try{localStorage.setItem('okonomi-v1',JSON.stringify(S))}catch(e){}};
-const save=()=>loc();
-let syncMsg='Lagres på denne enheten';
+if(!S.fc)S.fc={m:2000,y:20,r:7};
+const save=()=>{try{localStorage.setItem('okonomi-v1',JSON.stringify(S))}catch(e){}};
 const kr=n=>Math.round(n).toLocaleString('nb-NO')+' kr';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const inMon=i=>i.rec||i.month===mon;
 const sum=a=>a.reduce((t,i)=>t+i.amt,0);
+const totSav=()=>S.sav.reduce((t,x)=>t+(x.val||0),0);
 function by(list,key){const m={};list.forEach(i=>m[i[key]]=(m[i[key]]||0)+(i.amt??i.val));return Object.entries(m).sort((a,b)=>b[1]-a[1])}
 function bars(entries,tot){return entries.map(([k,v])=>`<div style="margin-top:10px"><div class="row" style="border:0;padding:0"><span>${esc(k)}</span><b>${kr(v)}</b></div><div class="bar"><i style="width:${tot?Math.max(2,v/tot*100):0}%"></i></div></div>`).join('')}
 function monthBar(){return `<div class="mn"><button class="b" style="width:auto" onclick="shift(-1)">‹</button><input type="month" value="${mon}" onchange="mon=this.value||mon;render()"><button class="b" style="width:auto" onclick="shift(1)">›</button></div>`}
 function shift(d){const [y,m]=mon.split('-').map(Number);const t=new Date(y,m-1+d,1);mon=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');render()}
 function ov(){
- const i=S.inc.filter(inMon),e=S.exp.filter(inMon),ti=sum(i),te=sum(e),net=ti-te,ts=S.sav.reduce((t,x)=>t+x.val,0);
+ const i=S.inc.filter(inMon),e=S.exp.filter(inMon),ti=sum(i),te=sum(e),net=ti-te,ts=totSav();
  const rate=ti>0?Math.round(net/ti*100):0;
  return monthBar()+`<div class="grid"><div class="card"><div class="k">Inntekter</div><div class="v in">${kr(ti)}</div></div>
  <div class="card"><div class="k">Utgifter</div><div class="v ex">${kr(te)}</div></div>
@@ -75,124 +75,62 @@ function ov(){
  <div class="card"><div class="k">Sparerate</div><div class="v">${ti>0?rate+' %':'–'}</div></div></div>
  <div class="card"><div class="k">Total sparing</div><div class="v">${kr(ts)}</div>${bars(by(S.sav,'type'),ts)}</div>
  <div class="card"><div class="k">Utgifter etter kategori</div>${e.length?bars(by(e,'cat'),te):'<div class="em">Ingen utgifter denne måneden</div>'}</div>
- <details class="card"><summary>Kurstjeneste (valgfritt)</summary><p class="k">For kurser på amerikanske aksjer og ETF-er. Lag en gratis nøkkel hos Alpha Vantage og lim den inn her. Den lagres bare på denne enheten. Valutakurser hentes uten nøkkel.</p>
- <input id="avk" placeholder="Alpha Vantage-nøkkel" value="${esc(getKey())}" autocomplete="off"><button class="b" style="margin-top:8px" onclick="setKey()">Lagre nøkkel</button>
- <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;padding:10px;color:var(--sv)">Få gratis nøkkel ↗</a></details>
  <details class="card"><summary>Sikkerhetskopi</summary><p class="k">Dataene lagres kun på denne enheten, i nettleseren. Kopier teksten for sikkerhetskopi eller for å flytte dem til en annen enhet, og lim inn der.</p>
  <textarea id="bk">${esc(JSON.stringify(S))}</textarea><div class="grid" style="margin-top:8px"><button class="b" onclick="cp()">Kopier</button><button class="b" onclick="imp()">Importer</button></div></details>`}
 function cp(){const t=document.getElementById('bk');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}}
-function imp(){try{const d=JSON.parse(document.getElementById('bk').value);if(d.inc&&d.exp&&d.sav){S=d;save();render()}}catch(e){}}
+function imp(){try{const d=JSON.parse(document.getElementById('bk').value);if(d.inc&&d.exp&&d.sav){S=Object.assign({fc:{m:2000,y:20,r:7}},d);save();render()}}catch(e){}}
 const ICONS={ov:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',inc:'<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg>',exp:'<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',sav:'<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>'};
 function formHtml(k){const isS=k==='sav',cats=k==='inc'?INC:k==='exp'?EXP:SAV;
  return `<form onsubmit="add(event,'${k}')">
- ${isS?'<input id="q" placeholder="Søk aksje eller fond (f.eks. Equinor, Apple, DNB Global)" oninput="qs()" autocomplete="off"><div id="res"></div><div id="pick"></div><input type="hidden" name="sym"><input type="hidden" name="pkey">':''}
  <select name="cat">${cats.map(c=>`<option>${c}</option>`).join('')}</select>
- <input name="name" placeholder="${isS?'Navn (f.eks. Indeksfond DNB)':'Beskrivelse (valgfritt)'}">
- ${isS?'<input name="url" type="url" placeholder="Lenke til kursside (valgfritt)" autocomplete="off">':''}
- ${isS?`<div class="grid"><input name="units" type="number" inputmode="decimal" step="any" min="0" placeholder="Antall (valgfritt)" oninput="uc()"><select name="ccy" onchange="cc()">${CCY.map(c=>`<option>${c}</option>`).join('')}</select></div>
- <div class="grid"><input name="pxf" type="number" inputmode="decimal" step="any" min="0" placeholder="Kurs per stk (i valuta)" oninput="uc()"><button type="button" class="b" style="background:var(--bd);color:var(--tx)" onclick="getQ()">Hent kurs</button></div><div id="fxi" class="k"></div>`:''}
+ <input name="name" placeholder="${isS?'Navn (valgfritt, f.eks. Aksjefond)':'Beskrivelse (valgfritt)'}">
  <input name="amt" type="number" inputmode="decimal" step="any" min="0" placeholder="${isS?'Verdi (kr)':'Beløp (kr)'}" required>
  ${isS?'':'<label class="c"><input type="checkbox" name="rec" checked> Fast hver måned (ellers kun for valgt måned)</label>'}
  <button class="b" style="background:var(--${k==='inc'?'in':k==='exp'?'ex':'sv'})">Legg til</button></form>`}
-function openSheet(k){pk=null;curFx=1;k=k||(['inc','exp','sav'].includes(tab)?tab:'exp');
+function openSheet(k){k=k||(['inc','exp','sav'].includes(tab)?tab:'exp');
  const N={inc:'Inntekt',exp:'Utgift',sav:'Sparing'};
  document.getElementById('sheet').innerHTML=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><div class="seg">${['inc','exp','sav'].map(x=>`<button data-t="${x}" class="${x===k?'on':''}" onclick="openSheet('${x}')">${N[x]}</button>`).join('')}</div>${formHtml(k)}</div>`;
- setTimeout(()=>{const a=document.querySelector('#sheet #q,#sheet [name=amt]');if(a)a.focus()},50)}
+ setTimeout(()=>{const a=document.querySelector('#sheet [name=amt]');if(a)a.focus()},50)}
 function closeSheet(){document.getElementById('sheet').innerHTML=''}
-const fmtN=n=>Number(n).toLocaleString('nb-NO',{maximumFractionDigits:4});
-const CCY=['NOK','USD','EUR','GBP','SEK','DKK','CHF','CAD','JPY','AUD'];
-const CAT=[{"n":"Apple","t":"Aksjer","s":"AAPL","c":"USD"},{"n":"Microsoft","t":"Aksjer","s":"MSFT","c":"USD"},{"n":"NVIDIA","t":"Aksjer","s":"NVDA","c":"USD"},{"n":"Amazon","t":"Aksjer","s":"AMZN","c":"USD"},{"n":"Alphabet (Google)","t":"Aksjer","s":"GOOGL","c":"USD"},{"n":"Meta Platforms A","t":"Aksjer","s":"META","c":"USD"},{"n":"Tesla","t":"Aksjer","s":"TSLA","c":"USD"},{"n":"Berkshire Hathaway B","t":"Aksjer","s":"BRK-B","c":"USD"},{"n":"JPMorgan Chase","t":"Aksjer","s":"JPM","c":"USD"},{"n":"Visa","t":"Aksjer","s":"V","c":"USD"},{"n":"Mastercard","t":"Aksjer","s":"MA","c":"USD"},{"n":"Coca-Cola","t":"Aksjer","s":"KO","c":"USD"},{"n":"Netflix","t":"Aksjer","s":"NFLX","c":"USD"},{"n":"Broadcom","t":"Aksjer","s":"AVGO","c":"USD"},{"n":"Eli Lilly","t":"Aksjer","s":"LLY","c":"USD"},{"n":"Walmart","t":"Aksjer","s":"WMT","c":"USD"},{"n":"Exxon Mobil","t":"Aksjer","s":"XOM","c":"USD"},{"n":"Disney","t":"Aksjer","s":"DIS","c":"USD"},{"n":"Equinor (USA-notering, ADR)","t":"Aksjer","s":"EQNR","c":"USD"},{"n":"Vanguard S&P 500 ETF","t":"Fond","s":"VOO","c":"USD"},{"n":"Vanguard Total Stock Market ETF","t":"Fond","s":"VTI","c":"USD"},{"n":"Invesco QQQ (Nasdaq 100)","t":"Fond","s":"QQQ","c":"USD"},{"n":"SPDR S&P 500 ETF","t":"Fond","s":"SPY","c":"USD"},{"n":"Vanguard Total World Stock ETF","t":"Fond","s":"VT","c":"USD"},{"n":"ASML","t":"Aksjer","s":null,"c":"EUR"},{"n":"Novo Nordisk B","t":"Aksjer","s":null,"c":"DKK"},{"n":"SAP","t":"Aksjer","s":null,"c":"EUR"},{"n":"iShares Core MSCI World (IWDA)","t":"Fond","s":null,"c":"EUR"},{"n":"Equinor","t":"Aksjer","s":null,"c":"NOK"},{"n":"DNB Bank","t":"Aksjer","s":null,"c":"NOK"},{"n":"Telenor","t":"Aksjer","s":null,"c":"NOK"},{"n":"Yara","t":"Aksjer","s":null,"c":"NOK"},{"n":"Norsk Hydro","t":"Aksjer","s":null,"c":"NOK"},{"n":"Mowi","t":"Aksjer","s":null,"c":"NOK"},{"n":"Orkla","t":"Aksjer","s":null,"c":"NOK"},{"n":"Aker BP","t":"Aksjer","s":null,"c":"NOK"},{"n":"Kongsberg Gruppen","t":"Aksjer","s":null,"c":"NOK","k":"KOG"},{"n":"SalMar","t":"Aksjer","s":null,"c":"NOK"},{"n":"Storebrand","t":"Aksjer","s":null,"c":"NOK"},{"n":"Gjensidige Forsikring","t":"Aksjer","s":null,"c":"NOK"},{"n":"Nordic Semiconductor","t":"Aksjer","s":null,"c":"NOK"},{"n":"Vår Energi","t":"Aksjer","s":null,"c":"NOK"},{"n":"Tomra","t":"Aksjer","s":null,"c":"NOK"},{"n":"DNB Global Indeks","t":"Fond","s":null,"c":"NOK"},{"n":"DNB Norge Indeks","t":"Fond","s":null,"c":"NOK"},{"n":"DNB Teknologi","t":"Fond","s":null,"c":"NOK"},{"n":"KLP AksjeGlobal Indeks P","t":"Fond","s":null,"c":"NOK","u":"https://www.klp.no/fond/vare-fond/NO0010776040"},{"n":"KLP AksjeNorge Indeks","t":"Fond","s":null,"c":"NOK"},{"n":"Storebrand Indeks Alle Markeder","t":"Fond","s":null,"c":"NOK"},{"n":"Storebrand Global Indeks","t":"Fond","s":null,"c":"NOK"},{"n":"Nordnet Indeksfond Global","t":"Fond","s":null,"c":"NOK"},{"n":"Nordnet Indeksfond Norge","t":"Fond","s":null,"c":"NOK"},{"n":"Skagen Global","t":"Fond","s":null,"c":"NOK"},{"n":"Skagen Kon-Tiki","t":"Fond","s":null,"c":"NOK"},{"n":"Skagen Vekst","t":"Fond","s":null,"c":"NOK"},{"n":"ODIN Norge","t":"Fond","s":null,"c":"NOK"},{"n":"ODIN Global","t":"Fond","s":null,"c":"NOK"},{"n":"AMD (Advanced Micro Devices)","t":"Aksjer","s":"AMD","c":"USD"},{"n":"Kongsberg Maritime","t":"Aksjer","s":null,"c":"NOK","k":"KMAR"},{"n":"Circio Holding","t":"Aksjer","s":null,"c":"NOK","k":"CRNA"},{"n":"Norwegian Block Exchange","t":"Aksjer","s":null,"c":"NOK","k":"NBX"},{"n":"Softox Solutions","t":"Aksjer","s":null,"c":"NOK","k":"SOFTX"},{"n":"KLP AksjeGlobal Indeks N","t":"Fond","s":null,"c":"NOK","k":"KLP-GLOBAL-N","u":"https://www.klp.no/fond/vare-fond/NO0012445404"},{"n":"Nordnet Emerging Markets Indeks","t":"Fond","s":null,"c":"NOK","k":"NORDNET-EM"},{"n":"Nordnet Teknologi Indeks","t":"Fond","s":null,"c":"NOK","k":"NORDNET-TEK"},{"n":"Nordnet USA Indeks","t":"Fond","s":null,"c":"NOK","k":"NORDNET-USA"}];
-let hits=[],pk=null,curFx=1,busy=false,prMsg='',FX={};
-function keyOf(x){if(x.pkey)return x.pkey;if(x.sym)return x.sym;const c=CAT.find(c=>c.n===x.name);return c?(c.k||c.s||''):''}
-async function loadPrices(){const r=await fetch('prices.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('pf');const j=await r.json();if(!j||!j.items)throw new Error('pf');return j}
-const dshort=d=>{const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString('nb-NO',{day:'numeric',month:'short'})}
-const KEYN='okonomi-av';
-const getKey=()=>{try{return localStorage.getItem(KEYN)||''}catch(e){return ''}};
-function setKey(){const v=document.getElementById('avk').value.trim();try{v?localStorage.setItem(KEYN,v):localStorage.removeItem(KEYN)}catch(e){}prMsg='';render()}
-async function fxRate(c){if(c==='NOK')return {r:1,d:''};const h=FX[c];if(h&&Date.now()-h.t<3600000)return h;
- const r=await fetch('https://api.frankfurter.dev/v1/latest?base='+encodeURIComponent(c)+'&symbols=NOK');if(!r.ok)throw new Error('fx');
- const j=await r.json(),x=j&&j.rates&&j.rates.NOK;if(!(x>0))throw new Error('fx');return FX[c]={r:x,d:j.date||'',t:Date.now()}}
-async function avQuote(sym){const k=getKey();if(!k)throw new Error('nokey');
- const r=await fetch('https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol='+encodeURIComponent(sym)+'&apikey='+encodeURIComponent(k));if(!r.ok)throw new Error('net');
- const j=await r.json(),g=j['Global Quote'],p=g&&parseFloat(g['05. price']);if(p>0)return {p,d:g['07. latest trading day']||''};
- throw new Error((j.Note||j.Information)?'limit':'none')}
-function errText(e){const m=e&&e.message;
- if(m==='nokey')return 'Legg inn gratis nøkkel fra Alpha Vantage under Oversikt for å hente kurs.';
- if(m==='limit')return 'Grensen for gratis oppslag er nådd (25 per dag, 5 per minutt). Prøv igjen senere.';
- if(m==='none')return 'Fant ikke kurs for dette symbolet.';
- if(m==='fx')return 'Fikk ikke valutakurs akkurat nå.';
- return 'Kunne ikke hente kurs akkurat nå.'}
-function fm(){return document.querySelector('#sheet form')}
-function qs(){const q=document.getElementById('q').value.trim().toLowerCase(),r=document.getElementById('res');
- if(!q){r.innerHTML='';return}
- hits=CAT.filter(x=>(x.n+' '+(x.s||'')).toLowerCase().includes(q)).slice(0,8);
- r.innerHTML=hits.length?hits.map((x,i)=>`<div class="row" style="cursor:pointer" onclick="pick(${i})"><div>${esc(x.n)}<small>${esc(x.t)} · ${esc(x.c)}${x.s?' · '+esc(x.s):' · kurs skrives inn'}</small></div></div>`).join(''):'<div class="k" style="padding:6px 0">Ingen treff. Skriv navnet under og legg inn selv.</div>'}
-function pickMsg(t){const b=document.getElementById('pick');if(b)b.innerHTML=t?`<div class="k" style="margin-bottom:6px">${esc(t)}</div>`:''}
-async function pick(i){pk=hits[i];const f=fm();document.getElementById('res').innerHTML='';document.getElementById('q').value='';
- f.elements['name'].value=pk.n;f.cat.value=pk.t;f.sym.value=pk.s||'';f.pkey.value=pk.k||pk.s||'';f.url.value=pk.u||'';f.ccy.value=pk.c||'NOK';
- await cc();getQ()}
-async function cc(){const f=fm(),c=f.ccy.value,i=document.getElementById('fxi');
- if(c==='NOK'){curFx=1;i.textContent='';uc();return}
- i.textContent='Henter valutakurs …';
- try{const x=await fxRate(c);if(f.ccy.value!==c)return;curFx=x.r;i.textContent='1 '+c+' = '+x.r.toFixed(4).replace('.',',')+' kr ('+(x.d||'i dag')+')';uc()}
- catch(e){curFx=0;i.textContent='Fikk ikke valutakurs. Skriv inn verdi i kr selv.'}}
-function uc(){const f=fm();if(!f)return;const u=parseFloat(f.units.value),p=parseFloat(f.pxf.value);if(u>0&&p>0&&curFx>0)f.amt.value=Math.round(u*p*curFx)}
-async function fileQuote(key){if(!key)throw new Error('none');const P=await loadPrices(),it=P.items[key];if(!(it&&it.price>0))throw new Error('none');return {p:it.price,c:it.ccy||'NOK',d:it.date||P.updated||''}}
-async function getQ(){const f=fm();if(!pk){return}const key=pk.k||pk.s;
- pickMsg('Henter kurs …');
- try{const q=await fileQuote(key);f.pxf.value=q.p;f.ccy.value=q.c;pickMsg('Kurs '+fmtN(q.p)+' '+q.c+' (fra kursfilen, '+dshort(q.d)+')');await cc();return}
- catch(e){}
- if(pk.s&&getKey()){try{const q=await avQuote(pk.s);f.pxf.value=q.p;f.ccy.value=pk.c;pickMsg('Kurs '+fmtN(q.p)+' '+pk.c+' (handelsdag '+q.d+')');await cc();return}catch(e){pickMsg(errText(e));return}}
- pickMsg('Fant ikke kurs i kursfilen. Skriv inn kurs per stk selv.')}
 function openUpd(id){const x=S.sav.find(i=>i.id===id);if(!x)return;
- const q=encodeURIComponent((x.name||x.type)+' kurs'),u=x.units>0,c=x.ccy||'NOK',lk=x.url||('https://www.google.com/search?q='+q);
- document.getElementById('sheet').innerHTML=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div>
- <b>${esc(x.name||x.type)}</b><div class="k" style="margin:2px 0 10px">Nåværende verdi ${kr(x.val)}${u?' · '+fmtN(x.units)+' stk':''}${x.pxf?' · kurs '+fmtN(x.pxf)+' '+c:''}</div>
- <a href="${esc(lk)}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;padding:12px;border:1px solid var(--bd);border-radius:10px;color:var(--sv);text-decoration:none;font-weight:650;margin-bottom:10px">${x.url?'Åpne kursside ↗':'Slå opp kurs ↗'}</a>
- <form onsubmit="saveUpd(event,'${id}')"><div class="grid"><input name="v" type="number" inputmode="decimal" step="any" min="0" required placeholder="${u?'Ny kurs per stk ('+c+')':'Ny verdi (kr)'}" oninput="updPv('${id}')">${u&&keyOf(x)?`<button type="button" class="b" style="background:var(--bd);color:var(--tx)" onclick="getQU('${id}')">Hent kurs</button>`:'<span></span>'}</div><div id="upv" class="k"></div>
- <button class="b" style="background:var(--sv)">Lagre</button></form></div>`;
- setTimeout(()=>{const a=document.querySelector('#sheet [name=v]');if(a)a.focus()},50)}
-function updPv(id){const x=S.sav.find(i=>i.id===id),v=parseFloat(document.querySelector('#sheet [name=v]').value),c=x.ccy||'NOK',fx=c==='NOK'?1:(FX[c]?FX[c].r:x.fx);
- document.getElementById('upv').textContent=x.units>0&&v>=0&&fx>0?'Ny verdi: '+kr(x.units*v*fx):''}
-async function getQU(id){const x=S.sav.find(i=>i.id===id),m=document.getElementById('upv');m.textContent='Henter kurs …';
- try{const q=await fileQuote(keyOf(x));if(q.c!==(x.ccy||'NOK'))throw new Error('ccy');document.querySelector('#sheet [name=v]').value=q.p;m.textContent='Kurs '+fmtN(q.p)+' (kursfilen, '+dshort(q.d)+')';try{await fxRate(x.ccy||'NOK')}catch(e){}updPv(id);return}
- catch(e){}
- try{const q=await avQuote(x.sym);document.querySelector('#sheet [name=v]').value=q.p;m.textContent='Kurs '+fmtN(q.p)+' (handelsdag '+q.d+')';try{await fxRate(x.ccy||'NOK')}catch(e){}updPv(id)}
- catch(e){m.textContent='Fant ikke kurs i kursfilen.'}}
-async function saveUpd(ev,id){ev.preventDefault();const x=S.sav.find(i=>i.id===id),v=parseFloat(new FormData(ev.target).get('v'));if(!x||!(v>=0))return;
- if(x.units>0){const c=x.ccy||'NOK';let fx=x.fx||(c==='NOK'?1:0);
-  try{fx=(await fxRate(c)).r}catch(e){}
-  if(!(fx>0)){document.getElementById('upv').textContent=errText({message:'fx'});return}
-  x.pxf=v;x.fx=fx;x.val=x.units*v*fx}
- else x.val=v;
- x.upd=Date.now();save();closeSheet();render()}
-function priceBar(){if(!S.sav.some(x=>x.units>0&&x.pxf>0))return '';
- return `<div class="card"><div class="row" style="border:0"><span class="k">${esc(prMsg||'Henter kurser fra kursfilen og oppdaterer valutakurs.')}</span><button style="font-size:14px;color:var(--sv);border:0;background:none;cursor:pointer;white-space:nowrap" onclick="refreshAll()">${busy?'Henter …':'Hent kurser'}</button></div></div>`}
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function refreshAll(){if(busy)return;busy=true;prMsg='';render();
- const hs=S.sav.filter(x=>x.units>0&&x.pxf>0);let nq=0,nf=0,nm=0,err='',first=true,P=null,pd='';
- try{P=await loadPrices();pd=P.updated||''}catch(e){err='Fant ikke kursfilen.'}
- for(const x of hs){const c=x.ccy||'NOK',it=P&&P.items[keyOf(x)];let got=false;
-  if(it&&it.price>0){if((it.ccy||'NOK')===c){x.pxf=it.price;x.pdate=it.date||pd;nq++;got=true}}
-  if(!got&&x.sym&&getKey()&&!err){try{if(!first)await sleep(12500);first=false;prMsg='Henter '+x.name+' …';render();const q=await avQuote(x.sym);x.pxf=q.p;x.pdate=q.d;nq++;got=true}catch(e){err=errText(e)}}
-  if(!got&&!(x.sym&&getKey()))nm++;
-  try{x.fx=(await fxRate(c)).r;x.val=x.units*x.pxf*x.fx;x.upd=Date.now();nf++}catch(e){err=err||errText({message:'fx'})}}
- prMsg=(nq?nq+(nq===1?' kurs':' kurser')+' hentet'+(pd?' (kursfil '+dshort(pd)+')':'')+' · ':'')+nf+(nf===1?' verdi':' verdier')+' oppdatert'+(nm?' · '+nm+(nm===1?' post':' poster')+' uten kurs i filen':'')+(err?' · '+err:'');busy=false;save();render()}
+ document.getElementById('sheet').innerHTML=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>${esc(x.name||x.type)}</b><div class="k" style="margin:2px 0 10px">Nåværende verdi ${kr(x.val)}</div>
+ <form onsubmit="saveUpd(event,'${id}')"><input name="v" type="number" inputmode="decimal" step="any" min="0" required placeholder="Ny verdi (kr)" value="${Math.round(x.val)}"><button class="b" style="background:var(--sv)">Lagre</button></form></div>`;
+ setTimeout(()=>{const a=document.querySelector('#sheet [name=v]');if(a){a.focus();a.select()}},50)}
+function saveUpd(ev,id){ev.preventDefault();const x=S.sav.find(i=>i.id===id),v=parseFloat(new FormData(ev.target).get('v'));if(!x||!(v>=0))return;x.val=v;x.upd=Date.now();save();closeSheet();render()}
+function proj(start,m,y,r){const rm=Math.pow(1+r/100,1/12)-1,pts=[{t:0,v:start,d:start}];let v=start,d=start;
+ for(let i=1;i<=y*12;i++){v=v*(1+rm)+m;d+=m;if(i%12===0)pts.push({t:i/12,v,d})}return pts}
+function chart(p){const W=340,H=190,L=8,R=8,T=14,B=26,mx=Math.max(...p.map(x=>x.v),1),n=p.length-1||1;
+ const X=t=>L+(W-L-R)*t/n,Y=v=>T+(H-T-B)*(1-v/mx);
+ const line=k=>p.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x[k]).toFixed(1)).join(' ');
+ const area=line('v')+` L${X(n).toFixed(1)} ${Y(0)} L${X(0)} ${Y(0)} Z`;
+ const step=n>20?10:n>10?5:n>5?2:1,ticks=p.filter((x,i)=>i%step===0||i===n);
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Prognose for sparing"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sv)" stop-opacity=".35"/><stop offset="1" stop-color="var(--sv)" stop-opacity="0"/></linearGradient></defs>
+ <path d="M${L} ${Y(mx/2)} H${W-R}" stroke="var(--bd)" stroke-width="1"/><path d="M${L} ${Y(0)} H${W-R}" stroke="var(--bd)" stroke-width="1"/>
+ <path d="${area}" fill="url(#g)"/><path d="${line('d')}" fill="none" stroke="var(--mu)" stroke-width="2" stroke-dasharray="5 4"/><path d="${line('v')}" fill="none" stroke="var(--sv)" stroke-width="2.5" stroke-linejoin="round"/>
+ <circle cx="${X(n)}" cy="${Y(p[n].v)}" r="4" fill="var(--sv)"/>
+ ${ticks.map(x=>`<text x="${X(x.t*n/(p[n].t||1))}" y="${H-8}" font-size="11" fill="var(--mu)" text-anchor="middle">${x.t===0?'nå':x.t+' år'}</text>`).join('')}</svg>`}
+function fcOut(){const f=S.fc,st=totSav(),p=proj(st,f.m,f.y,f.r),e=p[p.length-1],gain=e.v-e.d;
+ return `${chart(p)}<div class="grid" style="margin-top:10px"><div><div class="k">Verdi om ${f.y} år</div><div class="v" style="color:var(--sv)">${kr(e.v)}</div></div><div><div class="k">Av dette avkastning</div><div class="v in">${kr(gain)}</div></div></div>
+ <div class="k" style="margin-top:8px">Innskutt totalt ${kr(e.d)} (start ${kr(st)} + ${kr(f.m)} per måned). <span style="color:var(--sv)">Blå linje</span>: verdi. Stiplet: innskutt.</div>`}
+function fcSet(key,v){const n=parseFloat(v);S.fc[key]=n>=0?n:0;document.getElementById('fcout').innerHTML=fcOut();document.getElementById('fcy').textContent=S.fc.y+' år';document.getElementById('fcr').textContent=String(S.fc.r).replace('.',',')+' %';save()}
+function forecast(){const f=S.fc;
+ return `<div class="card"><b>Prognose</b><div class="k" style="margin:2px 0 10px">Regnet fra total sparing i dag. Avkastning er et antagelse, ikke en garanti.</div>
+ <div class="k">Månedlig sparing (kr)</div><input type="number" inputmode="decimal" min="0" step="100" value="${f.m}" oninput="fcSet('m',this.value)" style="margin-bottom:12px">
+ <div class="row" style="border:0;padding:0"><span class="k">Antall år</span><b id="fcy">${f.y} år</b></div><input type="range" min="1" max="40" step="1" value="${f.y}" oninput="fcSet('y',this.value)" style="padding:0;margin:6px 0 12px;border:0;background:none">
+ <div class="row" style="border:0;padding:0"><span class="k">Avkastning per år</span><b id="fcr">${String(f.r).replace('.',',')} %</b></div><input type="range" min="0" max="15" step="0.5" value="${f.r}" oninput="fcSet('r',this.value)" style="padding:0;margin:6px 0 14px;border:0;background:none">
+ <div id="fcout">${fcOut()}</div></div>`}
 function list(k){
- const isS=k==='sav',cats=k==='inc'?INC:k==='exp'?EXP:SAV,items=isS?S.sav:S[k].filter(inMon);
- const tot=isS?S.sav.reduce((t,x)=>t+x.val,0):sum(items);
- const lbl=k==='inc'?'Ny inntekt':k==='exp'?'Ny utgift':'Ny sparepost';
- return (isS?priceBar():monthBar())+`<div class="card"><div class="row" style="border:0"><span class="k">${isS?'Totalt':'Sum denne måneden'}</span><b class="v ${k==='inc'?'in':k==='exp'?'ex':''}">${kr(tot)}</b></div>
- ${items.length?items.map(i=>`<div class="row"><div>${esc(i.name||i.cat)}<small>${esc(isS?i.type:i.cat)}${i.rec===false?' · engang':i.rec?' · fast':''}${isS&&i.units?' · '+fmtN(i.units)+' stk':''}${isS&&i.pxf?' · kurs '+fmtN(i.pxf)+' '+(i.ccy||'NOK')+(i.pdate?' ('+dshort(i.pdate)+')':''):''}${isS&&i.upd?' · oppdatert '+new Date(i.upd).toLocaleDateString('nb-NO',{day:'numeric',month:'short'}):''}</small></div><div style="text-align:right"><b>${kr(i.amt??i.val)}</b>${isS?`<button style="font-size:13px;color:var(--sv);display:block;margin-left:auto;padding:2px 0" onclick="openUpd('${i.id}')">↻ Oppdater</button>`:''}</div>${''}<button onclick="del('${k}','${i.id}')" aria-label="Slett">×</button></div>`).join(''):'<div class="em">Ingenting lagt inn ennå. Trykk + for å legge til.</div>'}</div>`}
+ const isS=k==='sav',items=isS?S.sav:S[k].filter(inMon),tot=isS?totSav():sum(items);
+ return (isS?'':monthBar())+`<div class="card"><div class="row" style="border:0"><span class="k">${isS?'Totalt':'Sum denne måneden'}</span><b class="v ${k==='inc'?'in':k==='exp'?'ex':''}">${kr(tot)}</b></div>
+ ${items.length?items.map(i=>`<div class="row"><div>${esc(i.name||i.cat||i.type)}<small>${esc(isS?i.type:i.cat)}${i.rec===false?' · engang':i.rec?' · fast':''}${isS&&i.upd?' · oppdatert '+new Date(i.upd).toLocaleDateString('nb-NO',{day:'numeric',month:'short'}):''}</small></div><div style="text-align:right"><b>${kr(i.amt??i.val)}</b>${isS?`<button style="font-size:13px;color:var(--sv);display:block;margin-left:auto;padding:2px 0" onclick="openUpd('${i.id}')">Endre verdi</button>`:''}</div><button onclick="del('${k}','${i.id}')" aria-label="Slett">×</button></div>`).join(''):'<div class="em">Ingenting lagt inn ennå. Trykk + for å legge til.</div>'}</div>`+(isS?forecast():'')}
 function add(ev,k){ev.preventDefault();const f=new FormData(ev.target),a=parseFloat(f.get('amt'));if(!(a>=0))return;let o;
- if(k==='sav'){const u=parseFloat(f.get('units')),p=parseFloat(f.get('pxf')),c=f.get('ccy')||'NOK';
-  o={id:uid(),type:f.get('cat'),name:f.get('name').trim(),val:a,units:u>0?u:0,ccy:c,pxf:p>0?p:0,fx:c==='NOK'?1:(curFx||0),sym:f.get('sym')||'',pkey:f.get('pkey')||'',url:/^https:\/\//.test((f.get('url')||'').trim())?f.get('url').trim():'',upd:Date.now()}}
+ if(k==='sav')o={id:uid(),type:f.get('cat'),name:f.get('name').trim(),val:a,upd:Date.now()};
  else o={id:uid(),cat:f.get('cat'),name:f.get('name').trim(),amt:a,rec:f.get('rec')==='on',month:mon};
  S[k].push(o);save();closeSheet();tab=k;render();scrollTo(0,0)}
 function del(k,id){S[k]=S[k].filter(i=>i.id!==id);save();render()}
 function render(){
  document.getElementById('nav').innerHTML=['ov','inc','+','exp','sav'].map(t=>t==='+'?`<button class="fab" onclick="openSheet()" aria-label="Legg til"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>`:`<button data-t="${t}" class="${t===tab?'on':''}" onclick="tab='${t}';render();scrollTo(0,0)"><span class="ic">${ICONS[t]}</span>${TABS.find(x=>x[0]===t)[1]}</button>`).join('');
- document.getElementById('app').innerHTML=`<h1>${TABS.find(t=>t[0]===tab)[1]}</h1><div class="k" style="margin:-6px 0 10px">${syncMsg}</div>`+(tab==='ov'?ov():list(tab));
+ document.getElementById('app').innerHTML=`<h1>${TABS.find(t=>t[0]===tab)[1]}</h1><div class="k" style="margin:-6px 0 10px">Lagres på denne enheten</div>`+(tab==='ov'?ov():list(tab));
 }
 render();
 </script></body></html>
