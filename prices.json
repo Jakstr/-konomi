@@ -1,0 +1,15 @@
+{
+  "updated": "2026-12-04",
+  "note": "Kurser slått opp manuelt av Claude. Dato per post viser når kursen gjelder.",
+  "items": {
+    "KLP-GLOBAL-N": {"price": 1909.56, "ccy": "NOK", "date": "2026-12-03", "source": "Nordnet (fra brukerens oversikt)"},
+    "NORDNET-EM":   {"price": 158.57,  "ccy": "NOK", "date": "2026-12-03", "source": "Nordnet (fra brukerens oversikt)"},
+    "NORDNET-TEK":  {"price": 284.50,  "ccy": "NOK", "date": "2026-12-03", "source": "Nordnet (fra brukerens oversikt)"},
+    "NORDNET-USA":  {"price": 259.69,  "ccy": "NOK", "date": "2026-12-03", "source": "Nordnet (fra brukerens oversikt)"},
+    "AMD":          {"price": 490.43,  "ccy": "USD", "date": "2026-12-03", "source": "sluttkurs Nasdaq, flere kilder"},
+    "NVDA":         {"price": 150.57,  "ccy": "USD", "date": "2026-12-03", "source": "sluttkurs Nasdaq, NVIDIA IR m.fl."},
+    "META":         {"price": 627.51,  "ccy": "USD", "date": "2026-12-03", "source": "sluttkurs Nasdaq"},
+    "KOG":          {"price": 388.60,  "ccy": "NOK", "date": "2026-12-04", "source": "Euronext Oslo, siste handel 16:29"},
+    "NBX":          {"price": 0.4575,  "ccy": "NOK", "date": "2026-12-03", "source": "Euronext Growth Oslo, siste handel kl 14:54 (ikke sluttkurs)"}
+  }
+}

@@ -7,3 +7,10 @@ Enkel personlig økonomi-app (norsk): inntekter, utgifter og sparing.
 - Valutakurser hentes fra [Frankfurter](https://frankfurter.dev) (ECB), uten nøkkel.
 - Aksje- og ETF-kurser for amerikanske papirer hentes fra Alpha Vantage med din egen gratis nøkkel (Oversikt → Kurstjeneste). Nøkkelen lagres kun på enheten.
 - Oslo Børs-aksjer og norske fond har ingen gratis, åpen kilde: kursen skrives inn selv (↻ Oppdater på posten).
+
+
+## Kurser (prices.json)
+
+Knappen «Hent kurser» under Sparing leser `prices.json` i dette repoet og oppdaterer kurs og verdi for postene dine.
+Filen oppdateres av Claude (kurs, valuta, dato og kilde per post). Poster uten kurs i filen får ikke ny kurs.
+Valutakurs hentes fra Frankfurter (ECB).
