@@ -64,6 +64,21 @@ def ft_isin(isin, ccy="NOK"):
         except Exception: pass
     return float(p.group(1).replace(",", "")), ccy, day, "Financial Times", re.sub("<.*?>", "", n.group(1)).strip() if n else ""
 
+FT_CODES = {"AMD": ["AMD:NSQ"], "NVDA": ["NVDA:NSQ"], "META": ["META:NSQ"], "KOG": ["KOG:OSL"],
+            "KMAR": ["KMAR:OSL"], "CRNA": ["CRNA:OSL"], "NBX": ["NBX:OSL", "NBX:OSG", "NBX:OSE"],
+            "SOFTX": ["SOFTX:OSL", "SOFTX:OSG", "SOFTX:OSE"]}
+
+def ft_equity(code):
+    h = get("https://markets.ft.com/data/equities/tearsheet/summary?s=" + code)
+    m = re.search(r'Price \(([A-Z]{3})\)</span><span class="mod-ui-data-list__value">([0-9,\.]+)', h)
+    if not m: raise ValueError("ft: ingen kurs for " + code)
+    day = dt.date.today().isoformat()
+    d = re.search(r"as of ([A-Za-z]{3} \d{1,2} \d{4})", h)
+    if d:
+        try: day = dt.datetime.strptime(d.group(1), "%b %d %Y").date().isoformat()
+        except Exception: pass
+    return float(m.group(2).replace(",", "")), m.group(1), day, "Financial Times"
+
 def sane(old, new):
     return new > 0 and (not old or old <= 0 or 0.4 < new / old < 2.5)
 
@@ -83,9 +98,10 @@ def main():
 
     for key, (ys, gs, want) in STOCKS.items():
         err = []
-        for fn, arg in ((yahoo, ys), (google, gs)):
+        tries = [(ft_equity, c) for c in FT_CODES.get(key, [])] + [(yahoo, ys), (google, gs)]
+        for fn, arg in tries:
             try: put(key, fn(arg), want); break
-            except Exception as e: err.append("%s: %s" % (fn.__name__, e))
+            except Exception as e: err.append("%s(%s): %s" % (fn.__name__, arg, e))
         else: problems.append("%s: %s" % (key, " | ".join(err)))
 
     for key, (isin, _) in FUNDS.items():
