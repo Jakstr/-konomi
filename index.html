@@ -354,18 +354,21 @@ function cutTips(){const ms=[0,1,2,3,4,5].map(k=>addM(mon,-k)),cs=ms.map(catSums
  if(sb.length>=2&&sy>=1200)t.push([sy*0.3,'Abonnement',`${sb.length} abonnementer koster ${kr(sy)} i året. Er alle i bruk? Sier du opp ett eller to, sparer du fort noen hundrelapper.`]);
  return t.sort((a,b)=>b[0]-a[0]).slice(0,4)}
 function cutCard(){const t=cutTips();if(!t.length)return '';return `<div class="card"><div class="k" style="margin-bottom:6px">Forslag til å kutte</div>${t.map(([n,c,m])=>`<div class="row" style="border:0;padding:6px 0;align-items:flex-start"><span class="lh" style="align-items:flex-start">${av(c==='Abonnement'?'Forsikring':c)}<div><b>${esc(c)}</b><small style="color:var(--mu);display:block">${m}</small></div></span></div>`).join('')}</div>`}
-function pig(mood){const w=mood==='w',g=mood==='g';return `<svg viewBox="0 0 80 80" class="pig" role="img" aria-label="Sparre, spareguiden">
- <ellipse cx="40" cy="73" rx="22" ry="3" fill="#000" opacity=".12"/>
- <path d="M14 46c-6-2-8-9-4-12" fill="none" stroke="#f472b6" stroke-width="3.5" stroke-linecap="round"/>
- <rect x="22" y="58" width="9" height="12" rx="4" fill="#f472b6"/><rect x="49" y="58" width="9" height="12" rx="4" fill="#f472b6"/>
- <ellipse cx="40" cy="44" rx="28" ry="22" fill="#f9a8d4"/><path d="M30 30c4-6 16-6 20 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
- <path d="M24 28l-2-12 11 6z" fill="#f472b6"/><path d="M56 28l2-12-11 6z" fill="#f472b6"/>
- <rect x="33" y="24" width="14" height="3.5" rx="1.7" fill="#be185d" opacity=".55"/>
- <ellipse cx="55" cy="49" rx="11" ry="8.5" fill="#fbcfe8"/><ellipse cx="52" cy="49" rx="1.8" ry="2.6" fill="#be185d"/><ellipse cx="58.5" cy="49" rx="1.8" ry="2.6" fill="#be185d"/>
- <circle cx="31" cy="40" r="6.5" fill="#fff" fill-opacity=".85" stroke="#334155" stroke-width="2"/><circle cx="46" cy="40" r="6.5" fill="#fff" fill-opacity=".85" stroke="#334155" stroke-width="2"/><path d="M37.5 40h2" stroke="#334155" stroke-width="2"/>
- <circle cx="32" cy="${w?41:40}" r="2.2" fill="#0f172a"/><circle cx="47" cy="${w?41:40}" r="2.2" fill="#0f172a"/>
- ${w?'<path d="M25 31l11 3M52 31l-11 3" stroke="#334155" stroke-width="2" stroke-linecap="round"/><path d="M48 58q6-4 12 0" fill="none" stroke="#be185d" stroke-width="2" stroke-linecap="round"/>':g?'<path d="M47 57q6 5 12 0" fill="none" stroke="#be185d" stroke-width="2" stroke-linecap="round"/><circle cx="26" cy="49" r="3" fill="#f472b6" opacity=".6"/>':'<path d="M47 57q6 3 12 0" fill="none" stroke="#be185d" stroke-width="2" stroke-linecap="round"/>'}
- <circle cx="62" cy="10" r="7" fill="#fbbf24"/><circle cx="62" cy="10" r="4.5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/></svg>`}
+function pig(mood){const w=mood==='w',g=mood==='g';return `<svg viewBox="0 0 80 80" class="pig" role="img" aria-label="Oliver, spareguiden">
+ <ellipse cx="40" cy="75" rx="20" ry="3" fill="#000" opacity=".12"/>
+ <path d="M60 66c10 0 14-10 8-17" fill="none" stroke="#f97316" stroke-width="6" stroke-linecap="round"/><path d="M66 52l3 4M64 58l4 1" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/>
+ <ellipse cx="40" cy="64" rx="18" ry="12" fill="#fb923c"/><ellipse cx="40" cy="68" rx="9" ry="7" fill="#fed7aa"/>
+ <rect x="26" y="68" width="9" height="7" rx="3.5" fill="#fdba74"/><rect x="45" y="68" width="9" height="7" rx="3.5" fill="#fdba74"/>
+ <path d="M17 33L15 10l17 11z" fill="#f97316"/><path d="M63 33l2-23-17 11z" fill="#f97316"/><path d="M20 28l-1-11 9 6z" fill="#fbcfe8"/><path d="M60 28l1-11-9 6z" fill="#fbcfe8"/>
+ <ellipse cx="40" cy="38" rx="25" ry="21" fill="#fb923c"/>
+ <path d="M40 18v8M32 19l2 6M48 19l-2 6" stroke="#c2410c" stroke-width="2.4" stroke-linecap="round"/><path d="M15 38h6M16 45h6M65 38h-6M64 45h-6" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round"/>
+ <ellipse cx="40" cy="47" rx="10" ry="7.5" fill="#fed7aa"/>
+ <ellipse cx="30" cy="35" rx="4.4" ry="${w?3.4:5}" fill="#fff"/><ellipse cx="50" cy="35" rx="4.4" ry="${w?3.4:5}" fill="#fff"/>
+ <ellipse cx="30.5" cy="${w?35.5:35.5}" rx="2.3" ry="${w?2.6:3.8}" fill="#0f172a"/><ellipse cx="50.5" cy="${w?35.5:35.5}" rx="2.3" ry="${w?2.6:3.8}" fill="#0f172a"/><circle cx="31.4" cy="33.8" r="1" fill="#fff"/><circle cx="51.4" cy="33.8" r="1" fill="#fff"/>
+ ${w?'<path d="M24 31l11-3M56 31l-11-3" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round"/>':''}
+ <path d="M37.5 43h5l-2.5 3z" fill="#be185d"/>
+ ${w?'<path d="M34 52q6-4 12 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>':g?'<path d="M34 47q3 6 6 0q3 6 6 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="44" r="3" fill="#f472b6" opacity=".5"/><circle cx="58" cy="44" r="3" fill="#f472b6" opacity=".5"/>':'<path d="M34 47q3 4 6 0q3 4 6 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'}
+ <circle cx="70" cy="12" r="7" fill="#fbbf24"/><circle cx="70" cy="12" r="4.5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/></svg>`}
 function guideTips(){const T=[],f=S.fc,cy=+nowM().slice(0,4),[ti,te]=monthSums(mon),net=ti-te,rate=ti>0?net/ti:0;
  const add=(kind,y,ic,t,x,yt)=>T.push({kind,y,ic,t,x,yt});
  const ex=Math.max(1000,Math.min(5000,Math.floor(Math.max(net,0)/2/500)*500));
@@ -396,9 +399,9 @@ function guideTips(){const T=[],f=S.fc,cy=+nowM().slice(0,4),[ti,te]=monthSums(m
 let gi=0;
 function guideInner(){const t=guideTips(),n=t.length;if(!n)return '';gi=gi%n;const x=t[gi],m=x.kind==='warn'?'w':x.kind==='good'?'g':'';
  return `<div class="gd">${pig(m)}<div class="gb ${m}"><h4>${x.ic} ${esc(x.t)}</h4><p>${esc(x.x)}</p>${x.yt?`<span class="ys">${esc(x.yt)}</span>`:''}<div class="k" style="margin-top:6px">${gi===0&&x.y>0?'Størst effekt på sparingen din':'Tips '+(gi+1)+' av '+n}</div><div class="gn"><button class="p" onclick="gNext()">Neste tips</button><button onclick="allTips()">Alle tips (${n})</button></div></div></div>`}
-function guideCard(){const h=guideInner();return h?`<div class="card" id="guide" style="padding-bottom:12px"><div class="k" style="margin-bottom:6px">Sparre, spareguiden din</div><div id="gin">${h}</div></div>`:''}
+function guideCard(){const h=guideInner();return h?`<div class="card" id="guide" style="padding-bottom:12px"><div class="k" style="margin-bottom:6px">Oliver, spareguiden din</div><div id="gin">${h}</div></div>`:''}
 function gNext(){gi++;const e=document.getElementById('gin');if(e)e.innerHTML=guideInner()}
-function allTips(){const t=guideTips();sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Alle tips fra Sparre</b><div class="k">Sortert etter hva som kan spare mest. Tallene er grove anslag.</div><div style="max-height:62vh;overflow:auto;margin-top:6px">${t.map(x=>`<div class="gt ${x.kind==='warn'?'w':x.kind==='good'?'g':''}"><b>${x.ic} ${esc(x.t)}</b><p>${esc(x.x)}</p>${x.yt?`<span class="ys">${esc(x.yt)}</span>`:''}</div>`).join('')}</div></div>`)}
+function allTips(){const t=guideTips();sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Alle tips fra Oliver</b><div class="k">Sortert etter hva som kan spare mest. Tallene er grove anslag.</div><div style="max-height:62vh;overflow:auto;margin-top:6px">${t.map(x=>`<div class="gt ${x.kind==='warn'?'w':x.kind==='good'?'g':''}"><b>${x.ic} ${esc(x.t)}</b><p>${esc(x.x)}</p>${x.yt?`<span class="ys">${esc(x.yt)}</span>`:''}</div>`).join('')}</div></div>`)}
 function copyPrev(k){const c=prevCand(k);c.forEach(i=>{const o=Object.assign({},i,{id:uid(),month:mon});delete o.ov;S[k].push(o)});save();render()}
 function list(k){
  const isS=k==='sav',items=isS?S.sav:S[k].filter(inMon),tot=isS?totSav():sum(items);
