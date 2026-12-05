@@ -110,16 +110,32 @@ nav button.fab:active{transform:translateY(-20px) scale(.96)}
 </style></head><body><main id="app"></main>
 <nav id="nav"></nav><div id="sheet"></div>
 <script>
+/* Sikkerhetsnett: egen liten script, uavhengig av hovedkoden. Viser gjenopprettingsskjerm hvis appen ikke starter. */
+window.recoverUI=function(why){if(document.getElementById('rcv'))return;var raw='';try{raw=localStorage.getItem('okonomi-v1')||localStorage.getItem('okonomi-corrupt')||''}catch(e){}
+var d=document.createElement('div');d.id='rcv';d.style.cssText='position:fixed;inset:0;z-index:99;background:#0b0f14;color:#e8edf3;font:16px/1.45 system-ui,-apple-system,sans-serif;padding:max(24px,env(safe-area-inset-top)) 22px 24px;overflow:auto';
+d.innerHTML='<h2 style="margin:8px 0 6px">Appen startet ikke som den skal</h2><p style="color:#93a0b0;margin:0 0 14px">Dataene dine er ikke slettet'+(raw?' og ligger fortsatt på denne enheten':'')+'. '+(why||'')+'</p>'
++(raw?'<button id="rcvd" style="width:100%;padding:14px;border:0;border-radius:14px;font:inherit;font-weight:650;background:#2dd4bf;color:#04120f;margin-bottom:10px">Lagre dataene som fil</button><button id="rcvc" style="width:100%;padding:14px;border:0;border-radius:14px;font:inherit;background:#262f39;color:#e8edf3;margin-bottom:10px">Kopier dataene som tekst</button>':'<p>Fant ingen lagrede data i denne appen. Hvis du bruker en snarvei på hjemmeskjermen, kan dataene ligge i en annen snarvei eller i Safari.</p>')
++'<button id="rcvr" style="width:100%;padding:14px;border:0;border-radius:14px;font:inherit;background:#262f39;color:#e8edf3">Prøv på nytt</button>';
+document.body.appendChild(d);
+document.getElementById('rcvr').onclick=function(){location.replace(location.pathname+'?v='+Date.now())};
+if(raw){document.getElementById('rcvd').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.download='okonomi-data.json';document.body.appendChild(a);a.click()};
+document.getElementById('rcvc').onclick=function(){try{navigator.clipboard.writeText(raw);this.textContent='Kopiert'}catch(e){}}}};
+setTimeout(function(){if(!window.__ok)window.recoverUI('Prøv på nytt, eller lagre dataene først.')},4000);
+window.addEventListener('error',function(){setTimeout(function(){if(!window.__ok)window.recoverUI('')},600)});
+</script>
+<script>
 const INC=['Lønn','Salg','Ekstraarbeid','Overtid','Annet'];
 const EXP=['Huslån','Billån','Kommunale avgifter','Strøm','Forsikring','Mat','Transport','Mobil og internett','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1796499404';
+const VERSION='0.6';const BUILD='1796499611';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
 let S={inc:[],exp:[],sav:[],fc:{m:2000,y:20,r:7}},tab='ov',mon=new Date().toISOString().slice(0,7);
-try{const r=localStorage.getItem('okonomi-v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+let NOSAVE=false;
+try{const r=localStorage.getItem('okonomi-v1');if(r){try{S=Object.assign(S,JSON.parse(r))}catch(e){NOSAVE=true;try{localStorage.setItem('okonomi-corrupt',r)}catch(e2){}}}}catch(e){}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 if(!S.fc)S.fc={m:2000,y:20,r:7};
 if(!S.yr)S.yr=[];
 if(!S.goals)S.goals=[];
@@ -128,7 +144,7 @@ if(!S.bud)S.bud={};
 if(!S.hist)S.hist={};
 if(S.fc.sc===undefined)S.fc.sc=true;
 let yrOpen=false;
-const save=()=>{if(S.sav.length)snapAll();try{localStorage.setItem('okonomi-v1',JSON.stringify(S))}catch(e){}};
+const save=()=>{if(NOSAVE)return;if(S.sav.length)snapAll();try{localStorage.setItem('okonomi-v1',JSON.stringify(S))}catch(e){}};
 const kr=n=>Math.round(n).toLocaleString('nb-NO')+' kr';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -520,4 +536,5 @@ autoSnap();
 if(S.sav.length)save();else save();
 render();
 welcome();
+window.__ok=true;if(NOSAVE)window.recoverUI('Lagringen er lest-bare til dette er løst, så ingenting blir overskrevet.');
 </script></body></html>
