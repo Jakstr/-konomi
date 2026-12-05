@@ -128,7 +128,7 @@ const INC=['Lønn','Salg','Ekstraarbeid','Overtid','Annet'];
 const EXP=['Huslån','Billån','Kommunale avgifter','Strøm','Forsikring','Mat','Transport','Mobil og internett','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1796501377';
+const VERSION='0.6';const BUILD='1796512405';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -427,6 +427,11 @@ function guideTips(){const T=[],f=S.fc,cy=+nowM().slice(0,4),[ti,te]=monthSums(m
   if(!a&&d.pay>0&&d.rate>0)add('warn',1e6,'⚠️',`Betalingen dekker ikke rentene på ${nm}`,`Månedlig betaling er lavere enn renten. Gjelden vokser. Øk betalingen eller snakk med banken om vilkårene.`,'');
   else if(a&&d.pay>0&&d.rate>0){const b=payoff(d,ex),sv=a.int-b.int,df=Math.ceil(a.n)-Math.ceil(b.n),eff=d.eff||d.rate;
    add('tip',sv/Math.max(1,a.n/12),'🏠',`Betal ${kr(ex)} ekstra på ${nm}`,`Du er ferdig ${df>0?dur(df)+' tidligere':'litt tidligere'} og sparer ca ${kr(sv)} i renter.${eff>f.r?` Renten (${String(eff).replace('.',',')} %) er høyere enn avkastningen i prognosen din (${String(f.r).replace('.',',')} %), så ekstra nedbetaling lønner seg trolig mer enn å spare ekstra.`:` Renten er lavere enn avkastningen i prognosen din, så å spare ekstra kan lønne seg mer. Vurder risikoen.`}`,`ca ${kr(sv)} i renter totalt`)}});
+ [...new Set(S.debt.map(d=>d.type))].filter(t=>EXP.includes(t)).forEach(t=>{const ds=S.debt.map(dmine).filter(d=>d.type===t&&d.bal>0),planned=ds.reduce((a,d)=>a+(d.pay||0),0),paid=S.exp.filter(x=>x.cat===t&&inMon(x)).reduce((a,x)=>a+amtOf(x),0),e=Math.round(paid-planned);
+  if(!ds.length||!(planned>0)||e<100)return;const d=ds[0],nm=ds.length===1?(d.name||t):t;
+  let txt=`Du har ${kr(paid)} i ${MNL(mon)} på ${nm}, men betalingen på gjeld er ${kr(planned)}. Det er ${kr(e)} ekstra.`,yt='';
+  if(ds.length===1&&d.rate>0&&d.pay>0){const a=payoff(d),b=payoff(Object.assign({},d,{bal:d.bal-e})),c=payoff(d,e);if(a&&b&&c){const sv=a.int-b.int,df=Math.ceil(a.n)-Math.ceil(b.n);txt+=` Betalt én gang er du ferdig ${df>0?dur(df)+' tidligere':'litt tidligere'} og sparer ca ${kr(sv)} i renter. Gjør du det hver måned, sparer du ca ${kr(a.int-c.int)} og er ferdig ${dur(Math.ceil(a.n)-Math.ceil(c.n))} tidligere. Husk å oppdatere gjelden når saldoen endrer seg.`;yt=`ca ${kr(sv)} i renter`}}
+  add('good',5e5,'💪',`Du betalte ekstra på ${nm}`,txt,yt)});
  const cash=S.sav.filter(x=>x.type==='Sparekonto').reduce((t,x)=>t+(x.val||0),0);
  S.debt.map(dmine).filter(d=>d.rate>=7&&d.bal>0&&cash>0).forEach(d=>{const m=Math.min(d.bal,cash),y=m*((d.eff||d.rate)-3)/100;add('tip',y,'💳',`Dyr gjeld: ${d.name||d.type} (${String(d.eff||d.rate).replace('.',',')} %)`,`Du har ${kr(cash)} på sparekonto, og renten du får der er trolig mye lavere enn renten på gjelden. Å bruke ${kr(m)} til å betale ned gjelden gir en sikker gevinst. Behold et nødfond.`,`ca ${kr(y)} i året`)});
  if(!S.debt.length&&S.exp.some(x=>inMon(x)&&(x.cat==='Huslån'||x.cat==='Billån')))add('tip',1,'📝','Legg inn lånene dine','Du har lån blant utgiftene. Legg dem inn under Sparing, Gjeld, så kan jeg regne ut hva ekstra nedbetaling sparer deg.','');
