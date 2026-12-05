@@ -2,6 +2,7 @@
 <html lang="nb"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Min økonomi</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0f766e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Økonomi"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f2f5f9;--card:#fff;--tx:#162029;--mu:#5f6b7a;--ac:#0f766e;--in:#15803d;--ex:#b91c1c;--sv:#2563eb;--btx:#fff;--bd:#e4e7ec}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0f14;--card:#141a21;--tx:#e8edf3;--mu:#93a0b0;--ac:#2dd4bf;--in:#4ade80;--ex:#f87171;--sv:#60a5fa;--btx:#04120f;--bd:#262f39}}
@@ -28,6 +29,15 @@ body,.card,input,select,textarea,nav,#sheet .pn{transition:background-color .25s
 button.b:active,.seg button:active,.gear:active{transform:scale(.96)}button.b,.seg button,.gear{transition:transform .12s ease,background-color .2s ease,color .2s ease}
 nav button{transition:color .2s ease,transform .12s ease}nav button:active:not(.fab){transform:scale(.92)}nav button .ic{transition:background-color .25s ease}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;flex:none;background:color-mix(in srgb,var(--c,var(--mu)) 18%,transparent)}
+.lh{display:flex;align-items:center;gap:11px;min-width:0}.lh>div{min-width:0}
+.hero{border-radius:22px;padding:18px 18px 16px;color:#fff;background:linear-gradient(135deg,#0d9488 0%,#2563eb 100%);margin-bottom:12px;box-shadow:0 10px 26px rgba(37,99,235,.25)}
+.hero .g{opacity:.85;font-size:14px}.hero .t{opacity:.8;font-size:13px;margin-top:10px}.hero .big{font-size:34px;font-weight:700;letter-spacing:-.5px;line-height:1.15}
+.hero .hr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.hero .hr>div{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 12px}.hero .hr span{display:block;font-size:12px;opacity:.85}.hero .hr b{font-size:17px}
+.dn{display:flex;gap:14px;align-items:center}.dn svg{width:128px;height:128px;flex:none}.lg{flex:1;min-width:0}.lg div{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0}.lg i{width:10px;height:10px;border-radius:3px;flex:none}.lg span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg b{font-weight:600}
+.empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 10px;color:var(--mu);text-align:center}
+.srch{margin:6px 0 4px}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--c,var(--mu)) 16%,transparent);color:var(--c,var(--mu))}
 .top{display:flex;justify-content:space-between;align-items:center}
 .gear{background:none;border:0;color:var(--mu);padding:8px;margin:-4px -8px 0 0;cursor:pointer;border-radius:12px}.gear.on{color:var(--ac)}.gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
@@ -80,13 +90,28 @@ let S={inc:[],exp:[],sav:[],fc:{m:2000,y:20,r:7}},tab='ov',mon=new Date().toISOS
 try{const r=localStorage.getItem('okonomi-v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 if(!S.fc)S.fc={m:2000,y:20,r:7};
 if(!S.yr)S.yr=[];
+if(!S.goals)S.goals=[];
+if(!S.bud)S.bud={};
+if(!S.hist)S.hist={};
+if(S.fc.sc===undefined)S.fc.sc=true;
 let yrOpen=false;
-const save=()=>{try{localStorage.setItem('okonomi-v1',JSON.stringify(S))}catch(e){}};
+const save=()=>{if(S.sav.length)snapAll();try{localStorage.setItem('okonomi-v1',JSON.stringify(S))}catch(e){}};
 const kr=n=>Math.round(n).toLocaleString('nb-NO')+' kr';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const inMon=i=>i.rec||i.month===mon;
-const amtOf=i=>i.ov&&i.ov[mon]!=null?i.ov[mon]:(i.amt??i.val);
+const inM=(i,m)=>i.rec||i.month===m,inMon=i=>inM(i,mon);
+const amtAt=(i,m)=>i.ov&&i.ov[m]!=null?i.ov[m]:(i.amt??i.val),amtOf=i=>amtAt(i,mon);
+const CV={'Lønn':['💼','#16a34a'],'Salg':['🏷️','#0d9488'],'Ekstraarbeid':['🛠️','#65a30d'],'Overtid':['⏱️','#0891b2'],
+'Huslån':['🏠','#dc2626'],'Billån':['🚗','#ea580c'],'Kommunale avgifter':['🏛️','#9333ea'],'Strøm':['⚡','#ca8a04'],'Forsikring':['🛡️','#2563eb'],'Mat':['🛒','#16a34a'],'Transport':['🚌','#0891b2'],'Mobil og internett':['📱','#7c3aed'],
+'Nordnet':['📈','#2563eb'],'IPS':['🏦','#0d9488'],'Pensjon':['🌴','#9333ea'],'BSU':['🔑','#ea580c'],'Sparekonto':['🐷','#db2777'],'Annet':['📦','#64748b']};
+const PAL=['#2563eb','#16a34a','#ea580c','#9333ea','#0891b2','#ca8a04','#db2777','#64748b','#dc2626','#65a30d'];
+const cvOf=c=>CV[c]||['📦','#64748b'];
+const av=c=>{const v=cvOf(c);return `<span class="av" style="--c:${v[1]}">${v[0]}</span>`};
+const colOf=(c,i)=>CV[c]?CV[c][1]:PAL[i%PAL.length];
+const MN=m=>new Date(m+'-01T12:00:00').toLocaleDateString('nb-NO',{month:'short'}).replace('.','');
+const MNL=m=>new Date(m+'-01T12:00:00').toLocaleDateString('nb-NO',{month:'long'});
+const addM=(m,d)=>{const [y,mm]=m.split('-').map(Number),t=new Date(y,mm-1+d,1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')};
+function snapAll(){const m=new Date().toISOString().slice(0,7);S.hist[m]=Math.round(S.sav.reduce((t,x)=>t+(x.val||0),0));S.sav.forEach(x=>{x.h=x.h||[];const l=x.h[x.h.length-1];if(l&&l.m===m)l.v=x.val;else x.h.push({m,v:x.val})})}
 const sum=a=>a.reduce((t,i)=>t+amtOf(i),0);
 const totSav=()=>S.sav.reduce((t,x)=>t+(x.val||0),0);
 const depOf=x=>x.dep>=0&&x.dep!==''&&x.dep!=null?x.dep:x.val||0;
@@ -94,25 +119,52 @@ const totDep=()=>S.sav.reduce((t,x)=>t+depOf(x),0);
 function by(list,key){const m={};list.forEach(i=>m[i[key]]=(m[i[key]]||0)+amtOf(i));return Object.entries(m).sort((a,b)=>b[1]-a[1])}
 function bars(entries,tot){return entries.map(([k,v])=>`<div style="margin-top:10px"><div class="row" style="border:0;padding:0"><span>${esc(k)}</span><b>${kr(v)}</b></div><div class="bar"><i style="width:${tot?Math.max(2,v/tot*100):0}%"></i></div></div>`).join('')}
 function monthBar(){return `<div class="mn"><button class="b" style="width:auto" onclick="shift(-1)">‹</button><input type="month" value="${mon}" onchange="mon=this.value||mon;render()"><button class="b" style="width:auto" onclick="shift(1)">›</button></div>`}
-function shift(d){dirOv=d>0?'go-r':'go-l';const [y,m]=mon.split('-').map(Number);const t=new Date(y,m-1+d,1);mon=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');render()}
+function shift(d){dirOv=d>0?'go-r':'go-l';mon=addM(mon,d);render()}
+function donut(entries,total,cols){if(!total)return '';const C=2*Math.PI*40;let acc=0;
+ const segs=entries.map(([k,v],i)=>{const len=Math.max(0,v/total*C-(entries.length>1?1.5:0)),o=`<circle cx="60" cy="60" r="40" fill="none" stroke="${cols[i]}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}" transform="rotate(-90 60 60)"/>`;acc+=v/total*C;return o}).join('');
+ return `<div class="dn"><svg viewBox="0 0 120 120" role="img" aria-label="Fordeling"><circle cx="60" cy="60" r="40" fill="none" stroke="var(--bd)" stroke-width="16"/>${segs}<text x="60" y="58" text-anchor="middle" font-size="9" fill="var(--mu)">Totalt</text><text x="60" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="var(--tx)">${Math.round(total).toLocaleString('nb-NO')}</text></svg>
+ <div class="lg">${entries.map(([k,v],i)=>`<div><i style="background:${cols[i]}"></i><span>${esc(k)}</span><b>${Math.round(v/total*100)} %</b></div>`).join('')}</div></div>`}
+function monthSums(m){return [S.inc.filter(i=>inM(i,m)).reduce((t,i)=>t+amtAt(i,m),0),S.exp.filter(i=>inM(i,m)).reduce((t,i)=>t+amtAt(i,m),0)]}
+function monthsChart(){const ms=[];for(let i=5;i>=0;i--)ms.push(addM(mon,-i));const d=ms.map(monthSums),mx=Math.max(...d.flat(),1),W=340,H=170,T=10,B=24,bw=14,gw=(W-16)/6;
+ const Y=v=>T+(H-T-B)*(1-v/mx);
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Inntekt mot utgift per måned"><path d="M8 ${Y(0)} H${W-8}" stroke="var(--bd)"/>
+ ${ms.map((m,i)=>{const x=8+gw*i+gw/2;return `<rect x="${x-bw-1}" y="${Y(d[i][0])}" width="${bw}" height="${Math.max(0,Y(0)-Y(d[i][0]))}" rx="3" fill="var(--in)"/><rect x="${x+1}" y="${Y(d[i][1])}" width="${bw}" height="${Math.max(0,Y(0)-Y(d[i][1]))}" rx="3" fill="var(--ex)"/><text x="${x}" y="${H-7}" font-size="11" text-anchor="middle" fill="${m===mon?'var(--tx)':'var(--mu)'}" ${m===mon?'font-weight="700"':''}>${MN(m)}</text>`}).join('')}</svg>`}
+function lineArea(vals,W,H,P){const mx=Math.max(...vals,1),mn=Math.min(...vals,mx),rg=(mx-mn)||mx,n=vals.length-1||1,X=i=>P+(W-2*P)*i/n,Y=v=>P+(H-2*P)*(1-(v-mn)/rg*0.85-0.0);
+ const ln=vals.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');return {ln,ar:ln+` L${X(n)} ${H-P} L${X(0)} ${H-P} Z`,x:X,y:Y}}
+function histChart(){const ks=Object.keys(S.hist).sort();if(ks.length<2)return '<div class="em" style="padding:14px 4px">Grafen vises når du har åpnet appen og lagret sparing i minst to ulike måneder.</div>';
+ const vals=ks.map(k=>S.hist[k]),W=340,H=140,l=lineArea(vals,W,H,12);
+ return `<svg viewBox="0 0 ${W} ${H+18}" style="width:100%;height:auto;display:block" role="img" aria-label="Sparing over tid"><defs><linearGradient id="gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sv)" stop-opacity=".35"/><stop offset="1" stop-color="var(--sv)" stop-opacity="0"/></linearGradient></defs>
+ <path d="${l.ar}" fill="url(#gh)"/><path d="${l.ln}" fill="none" stroke="var(--sv)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${l.x(vals.length-1)}" cy="${l.y(vals[vals.length-1])}" r="4" fill="var(--sv)"/>
+ <text x="12" y="${H+13}" font-size="11" fill="var(--mu)">${MN(ks[0])} ${ks[0].slice(2,4)}</text><text x="${W-12}" y="${H+13}" font-size="11" fill="var(--mu)" text-anchor="end">${MN(ks[ks.length-1])} ${ks[ks.length-1].slice(2,4)}</text></svg>
+ <div class="k" style="margin-top:6px">${kr(vals[0])} → ${kr(vals[vals.length-1])}</div>`}
+function greet(){const h=new Date().getHours();return h<5?'God natt':h<10?'God morgen':h<17?'God dag':'God kveld'}
+function over(){return EXP.filter(c=>S.bud[c]>0&&S.exp.filter(i=>inMon(i)&&i.cat===c).reduce((t,i)=>t+amtOf(i),0)>S.bud[c])}
 function ov(){
  const i=S.inc.filter(inMon),e=S.exp.filter(inMon),ti=sum(i),te=sum(e),net=ti-te,ts=totSav();
- const yy=mon.slice(0,4),dep=S.yr.filter(e=>String(e.year)===yy).reduce((t,e)=>t+e.amt,0);
- return monthBar()+`<div class="grid"><div class="card"><div class="k">Inntekter</div><div class="v in">${kr(ti)}</div></div>
- <div class="card"><div class="k">Utgifter</div><div class="v ex">${kr(te)}</div></div>
- <div class="card"><div class="k">Til overs</div><div class="v ${net<0?'ex':'in'}">${kr(net)}</div></div>
- <div class="card"><div class="k">Satt inn i sparing ${yy}</div><div class="v" style="color:var(--sv)">${kr(dep)}</div><div class="k" style="margin-top:2px">Faktisk innskutt i Nordnet, IPS m.m.</div></div></div>
+ const yy=mon.slice(0,4),dep=S.yr.filter(e=>String(e.year)===yy).reduce((t,e)=>t+e.amt,0),ent=by(e,'cat'),ov_=over();
+ return `<div class="hero"><div class="g">${greet()}</div><div class="t">Total sparing</div><div class="big">${kr(ts)}</div>
+ <div class="hr"><div><span>Til overs i ${MNL(mon)}</span><b>${kr(net)}</b></div><div><span>Satt inn i sparing ${yy}</span><b>${kr(dep)}</b></div></div></div>`+monthBar()+`<div class="grid"><div class="card"><div class="k">Inntekter</div><div class="v in">${kr(ti)}</div></div>
+ <div class="card"><div class="k">Utgifter</div><div class="v ex">${kr(te)}</div></div></div>
+ ${ov_.length?`<div class="card" style="border-color:var(--ex)"><b class="ex">Over budsjett</b><div class="k" style="margin-top:2px">${ov_.map(esc).join(', ')} denne måneden</div></div>`:''}
+ <div class="card"><div class="k" style="margin-bottom:10px">Utgifter etter kategori</div>${e.length?donut(ent,te,ent.map((x,j)=>colOf(x[0],j))):'<div class="em">Ingen utgifter denne måneden</div>'}</div>
+ <div class="card"><div class="row" style="border:0;padding:0"><span class="k">Inntekt mot utgift, 6 måneder</span><span class="k"><span style="color:var(--in)">●</span> inn <span style="color:var(--ex)">●</span> ut</span></div>${monthsChart()}</div>
+ <div class="card"><div class="k" style="margin-bottom:8px">Sparing over tid</div>${histChart()}</div>
  <div class="card"><div class="k">Total sparing</div><div class="v">${kr(ts)}</div>${bars(by(S.sav,'type'),ts)}</div>
- <div class="card"><div class="k">Utgifter etter kategori</div>${e.length?bars(by(e,'cat'),te):'<div class="em">Ingen utgifter denne måneden</div>'}</div>
 `}
 const swExp=new Set();
+function spark(v){const W=300,H=36,l=lineArea(v,W,H,3),c=v[v.length-1]>=v[0]?'var(--in)':'var(--ex)';return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:36px;display:block" preserveAspectRatio="none"><path d="${l.ln}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`}
 function swMore(i){const d=depOf(i),g=(i.val||0)-d,pc=d>0?' ('+(g>=0?'+':'−')+Math.abs(g/d*100).toFixed(1).replace('.',',')+' %)':'',col=g>0?'var(--in)':g<0?'var(--ex)':'var(--tx)';
- return `<div><span>Innskutt</span><span>${kr(d)}</span></div><div><span>Avkastning</span><b style="color:${col};font-weight:600">${g>0?'+':g<0?'−':''}${kr(Math.abs(g))}${pc}</b></div>${i.upd?`<div><span>Oppdatert</span><span>${new Date(i.upd).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})}</span></div>`:''}`}
+ return `<div><span>Innskutt</span><span>${kr(d)}</span></div><div><span>Avkastning</span><b style="color:${col};font-weight:600">${g>0?'+':g<0?'−':''}${kr(Math.abs(g))}${pc}</b></div>${i.h&&i.h.length>=2?`<div style="display:block"><span style="display:block;margin-bottom:2px">Utvikling</span>${spark(i.h.map(p=>p.v))}</div>`:''}${i.upd?`<div><span>Oppdatert</span><span>${new Date(i.upd).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})}</span></div>`:''}`}
 function settings(){const t=effTheme();
  return `<div class="card"><b>Utseende</b><div class="seg" style="grid-template-columns:1fr 1fr;margin:10px 0 0"><button class="${t==='light'?'on':''}" onclick="setTheme('light')">Lys modus</button><button class="${t==='dark'?'on':''}" onclick="setTheme('dark')">Mørk modus</button></div></div>
  <div class="card"><b>Sikkerhetskopi</b><p class="k">Dataene lagres kun på denne enheten, i nettleseren. Kopier teksten for sikkerhetskopi eller for å flytte dem til en annen enhet, og lim inn der.</p>
  <textarea id="bk">${esc(JSON.stringify(S))}</textarea><div class="grid" style="margin-top:8px"><button class="b" onclick="cp()">Kopier</button><button class="b" onclick="imp()">Importer</button></div></div>
+<div class="card"><b>Eksporter</b><div class="k" style="margin:2px 0 10px">Last ned alle poster som en CSV-fil du kan åpne i Excel.</div><button class="b" onclick="exportCsv()">Last ned CSV</button></div>
  <div style="text-align:right" class="k">Versjon ${VERSION}</div>`}
+function exportCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',r=[['Type','Kategori','Navn','Fast/engang (måned)','Beløp','Innskutt','Før skatt']];
+ S.inc.forEach(i=>r.push(['Inntekt',i.cat,i.name,i.rec?'fast':i.month,i.amt,'',i.gross||'']));S.exp.forEach(i=>r.push(['Utgift',i.cat,i.name,i.rec?'fast':i.month,i.amt,'','']));
+ S.sav.forEach(i=>r.push(['Sparing',i.type,i.name,'',i.val,depOf(i),'']));S.yr.forEach(e=>r.push(['Innskudd',e.year,e.label||'Alle poster','',e.amt,'','']));
+ const t='\ufeff'+r.map(x=>x.map(q).join(';')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='okonomi.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function cp(){const t=document.getElementById('bk');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}}
 function imp(){try{const d=JSON.parse(document.getElementById('bk').value);if(d.inc&&d.exp&&d.sav){S=Object.assign({fc:{m:2000,y:20,r:7},yr:[]},d);save();render()}}catch(e){}}
 const ICONS={ov:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',inc:'<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg>',exp:'<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',sav:'<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>'};
@@ -150,18 +202,18 @@ function saveAmt(ev,k,id){ev.preventDefault();const x=S[k].find(i=>i.id===id),fd
 function resetAmt(k,id){const x=S[k].find(i=>i.id===id);if(x&&x.ov)delete x.ov[mon];save();closeSheet();render()}
 function proj(start,dep,m,y,r){const rm=Math.pow(1+r/100,1/12)-1,pts=[{t:0,v:start,d:dep}];let v=start,d=dep;
  for(let i=1;i<=y*12;i++){v=v*(1+rm)+m;d+=m;if(i%12===0)pts.push({t:i/12,v,d})}return pts}
-function chart(p){const W=340,H=190,L=8,R=8,T=14,B=26,mx=Math.max(...p.map(x=>x.v),1),n=p.length-1||1;
+function chart(p,pl,ph){const W=340,H=190,L=8,R=8,T=14,B=26,mx=Math.max(...(ph||p).map(x=>x.v),1),n=p.length-1||1;
  const X=t=>L+(W-L-R)*t/n,Y=v=>T+(H-T-B)*(1-v/mx);
- const line=k=>p.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x[k]).toFixed(1)).join(' ');
+ const line=(k,q)=>(q||p).map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x[k]).toFixed(1)).join(' ');
  const area=line('v')+` L${X(n).toFixed(1)} ${Y(0)} L${X(0)} ${Y(0)} Z`;
  const step=n>20?10:n>10?5:n>5?2:1,ticks=p.filter((x,i)=>i%step===0||i===n);
  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Prognose for sparing"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sv)" stop-opacity=".35"/><stop offset="1" stop-color="var(--sv)" stop-opacity="0"/></linearGradient></defs>
  <path d="M${L} ${Y(mx/2)} H${W-R}" stroke="var(--bd)" stroke-width="1"/><path d="M${L} ${Y(0)} H${W-R}" stroke="var(--bd)" stroke-width="1"/>
- <path d="${area}" fill="url(#g)"/><path d="${line('d')}" fill="none" stroke="var(--mu)" stroke-width="2" stroke-dasharray="5 4"/><path d="${line('v')}" fill="none" stroke="var(--sv)" stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="${area}" fill="url(#g)"/>${ph?`<path d="${line('v',ph)}" fill="none" stroke="var(--in)" stroke-width="1.8" stroke-opacity=".75"/><path d="${line('v',pl)}" fill="none" stroke="var(--ex)" stroke-width="1.8" stroke-opacity=".75"/>`:''}<path d="${line('d')}" fill="none" stroke="var(--mu)" stroke-width="2" stroke-dasharray="5 4"/><path d="${line('v')}" fill="none" stroke="var(--sv)" stroke-width="2.5" stroke-linejoin="round"/>
  <circle cx="${X(n)}" cy="${Y(p[n].v)}" r="4" fill="var(--sv)"/>
  ${ticks.map(x=>`<text x="${X(x.t*n/(p[n].t||1))}" y="${H-8}" font-size="11" fill="var(--mu)" text-anchor="middle">${x.t===0?'nå':x.t+' år'}</text>`).join('')}</svg>`}
-function fcOut(){const f=S.fc,st=totSav(),d0=totDep(),p=proj(st,d0,f.m,f.y,f.r),e=p[p.length-1],gain=e.v-e.d;
- return `${chart(p)}<div class="grid" style="margin-top:10px"><div><div class="k">Verdi om ${f.y} år</div><div class="v" style="color:var(--sv)">${kr(e.v)}</div></div><div><div class="k">Av dette avkastning</div><div class="v in">${kr(gain)}</div></div></div>
+function fcOut(){const f=S.fc,st=totSav(),d0=totDep(),p=proj(st,d0,f.m,f.y,f.r),e=p[p.length-1],gain=e.v-e.d,lo=Math.max(0,f.r-2),hi=f.r+2,pl=f.sc?proj(st,d0,f.m,f.y,lo):null,ph=f.sc?proj(st,d0,f.m,f.y,hi):null,fp=x=>String(x).replace('.',',');
+ return `${chart(p,pl,ph)}${f.sc?`<div class="grid" style="margin-top:8px;grid-template-columns:1fr 1fr 1fr;text-align:center"><div class="chip" style="--c:var(--ex);padding:6px"><span style="display:block;font-size:11px">Lav ${fp(lo)} %</span><b>${kr(pl[pl.length-1].v)}</b></div><div class="chip" style="--c:var(--sv);padding:6px"><span style="display:block;font-size:11px">Middels ${fp(f.r)} %</span><b>${kr(e.v)}</b></div><div class="chip" style="--c:var(--in);padding:6px"><span style="display:block;font-size:11px">Høy ${fp(hi)} %</span><b>${kr(ph[ph.length-1].v)}</b></div></div>`:''}<div class="grid" style="margin-top:10px"><div><div class="k">Verdi om ${f.y} år</div><div class="v" style="color:var(--sv)">${kr(e.v)}</div></div><div><div class="k">Av dette avkastning</div><div class="v in">${kr(gain)}</div></div></div>
  <div class="k" style="margin-top:8px">I dag: verdi ${kr(st)}, innskutt ${kr(d0)} (avkastning hittil ${kr(st-d0)}). Innskutt om ${f.y} år: ${kr(e.d)} (+ ${kr(f.m)} per måned). <span style="color:var(--sv)">Blå linje</span>: verdi. Stiplet: innskutt.</div>`}
 function fcSet(key,v){const n=parseFloat(v);S.fc[key]=n>=0?n:0;document.getElementById('fcout').innerHTML=fcOut();document.getElementById('fcy').textContent=S.fc.y+' år';document.getElementById('fcr').textContent=String(S.fc.r).replace('.',',')+' %';save()}
 function forecast(){const f=S.fc;
@@ -169,7 +221,22 @@ function forecast(){const f=S.fc;
  <div class="k">Månedlig sparing (kr)</div><input type="number" inputmode="decimal" min="0" step="100" value="${f.m}" oninput="fcSet('m',this.value)" style="margin-bottom:12px">
  <div class="row" style="border:0;padding:0"><span class="k">Antall år</span><b id="fcy">${f.y} år</b></div><input type="range" min="1" max="40" step="1" value="${f.y}" oninput="fcSet('y',this.value)" style="padding:0;margin:6px 0 12px;border:0;background:none">
  <div class="row" style="border:0;padding:0"><span class="k">Avkastning per år</span><b id="fcr">${String(f.r).replace('.',',')} %</b></div><input type="range" min="0" max="15" step="0.5" value="${f.r}" oninput="fcSet('r',this.value)" style="padding:0;margin:6px 0 14px;border:0;background:none">
+<label class="c" style="margin:0 0 12px"><input type="checkbox" ${f.sc?'checked':''} onchange="S.fc.sc=this.checked;save();document.getElementById('fcout').innerHTML=fcOut()"> Vis lav og høy scenario (±2 prosentpoeng)</label>
  <div id="fcout">${fcOut()}</div></div>`}
+function goalMsg(g){const cur=totSav(),f=S.fc,rm=Math.pow(1+f.r/100,1/12)-1,left=g.target-cur;
+ if(left<=0)return 'Målet er nådd';
+ if(g.date){const n=(()=>{const [y,m]=g.date.split('-').map(Number),t=new Date();return (y-t.getFullYear())*12+(m-1-t.getMonth())})();
+  if(n<=0)return 'Fristen er passert. Mangler '+kr(left);
+  const need=rm>0?(g.target-cur*Math.pow(1+rm,n))*rm/(Math.pow(1+rm,n)-1):left/n;
+  return need<=0?'Nås til fristen uten ekstra sparing':'Må spare ca '+kr(need)+' per måned til '+MNL(g.date)+' '+g.date.slice(0,4)+' (med '+String(f.r).replace('.',',')+' % avkastning)'}
+ let v=cur,n=0;while(v<g.target&&n<1200){v=v*(1+rm)+f.m;n++}
+ if(n>=1200)return 'Nås ikke med dagens månedlige sparing ('+kr(f.m)+')';
+ return 'Nås om ca '+(n>=12?Math.floor(n/12)+' år og '+n%12+' mnd':n+' mnd')+' med '+kr(f.m)+' per måned'}
+function goalsCard(){return `<div class="card"><div class="row" style="border:0;padding:0"><b>Sparemål</b><button style="font-size:14px;color:var(--sv)" onclick="openGoal()">+ Nytt mål</button></div>
+ ${S.goals.length?S.goals.map(g=>{const pc=Math.min(100,totSav()/g.target*100);return `<div style="margin-top:14px"><div class="row" style="border:0;padding:0"><b>${esc(g.name)}</b><span class="k">${kr(Math.min(totSav(),g.target))} av ${kr(g.target)}</span><button onclick="delGoal('${g.id}')" aria-label="Slett mål">×</button></div><div class="bar" style="height:10px"><i style="width:${Math.max(2,pc)}%;background:var(--sv)"></i></div><div class="k" style="margin-top:4px">${Math.floor(pc)} % · ${esc(goalMsg(g))}</div></div>`}).join(''):'<div class="k" style="margin-top:6px">Sett et mål, for eksempel «Depositum» på 300 000 kr. Fremdriften regnes av total sparing.</div>'}</div>`}
+function openGoal(){sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Nytt sparemål</b><form onsubmit="addGoal(event)" style="margin-top:10px"><input name="name" placeholder="Navn (f.eks. Depositum)" required><input name="target" type="number" inputmode="decimal" min="1" step="any" placeholder="Målbeløp (kr)" required><div class="k">Frist (valgfritt)</div><input name="date" type="month"><button class="b" style="background:var(--sv)">Legg til mål</button></form></div>`);setTimeout(()=>{const a=document.querySelector('#sheet [name=name]');if(a)a.focus()},50)}
+function addGoal(ev){ev.preventDefault();const f=new FormData(ev.target),t=parseFloat(f.get('target'));if(!(t>0))return;S.goals.push({id:uid(),name:f.get('name').trim(),target:t,date:f.get('date')||''});save();closeSheet();render()}
+function delGoal(id){S.goals=S.goals.filter(g=>g.id!==id);save();render()}
 function yearly(){const cy=new Date().getFullYear(),by={};S.yr.forEach(e=>{(by[e.year]=by[e.year]||[]).push(e)});
  const ys=Object.keys(by).map(Number).sort((a,b)=>b-a),tot=S.yr.reduce((t,e)=>t+e.amt,0),sums=ys.map(y=>by[y].reduce((t,e)=>t+e.amt,0)),mx=Math.max(...sums,1);
  return `<details class="card" ${yrOpen?'open':''} ontoggle="yrOpen=this.open"><summary><b>Innskudd per år</b> <span class="k">(statistikk)</span></summary>
@@ -182,10 +249,24 @@ function yearly(){const cy=new Date().getFullYear(),by={};S.yr.forEach(e=>{(by[e
 function addYr(ev){ev.preventDefault();const f=new FormData(ev.target),y=parseInt(f.get('year')),a=parseFloat(f.get('amt')),pid=f.get('post'),p=S.sav.find(x=>x.id===pid);
  if(!(y>=1990)||!(a>=0))return;S.yr.push({id:uid(),year:y,amt:a,post:pid||'',label:p?(p.name||p.type):''});save();yrOpen=true;render()}
 function delYr(id){S.yr=S.yr.filter(e=>e.id!==id);save();yrOpen=true;render()}
+function emptyBox(k){const T={inc:['Ingen inntekter ennå','Legg til inntekt'],exp:['Ingen utgifter ennå','Legg til utgift'],sav:['Ingen sparing lagt inn ennå','Legg til sparepost']}[k];
+ return `<div class="empty"><svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="14" width="44" height="36" rx="8"/><path d="M10 26h44M22 38h10"/></svg><div>${T[0]}</div><button class="b" style="width:auto;padding:10px 18px;background:var(--${k==='inc'?'in':k==='exp'?'ex':'sv'})" onclick="openSheet('${k}')">${T[1]}</button></div>`}
+function flt(v){const q=v.toLowerCase().trim();document.querySelectorAll('#app [data-s]').forEach(e=>{e.style.display=e.dataset.s.includes(q)?'':'none'})}
+function budgetCard(){const sp={};S.exp.filter(inMon).forEach(i=>sp[i.cat]=(sp[i.cat]||0)+amtOf(i));const cs=EXP.filter(c=>S.bud[c]>0||sp[c]>0);
+ return `<div class="card"><div class="row" style="border:0;padding:0"><b>Budsjett</b><button style="font-size:14px;color:var(--ex)" onclick="openBud()">Sett budsjett</button></div>
+ ${cs.length?cs.map(c=>{const b=S.bud[c]||0,x=sp[c]||0,pc=b>0?x/b:0,col=b<=0?'var(--mu)':pc>1?'var(--ex)':pc>.8?'#ea580c':'var(--in)';
+ return `<div style="margin-top:12px"><div class="row" style="border:0;padding:0"><span class="lh">${av(c)}<span>${esc(c)}</span></span><span class="k">${kr(x)}${b>0?' av '+kr(b):''}</span></div>${b>0?`<div class="bar" style="height:8px"><i style="width:${Math.min(100,Math.max(2,pc*100))}%;background:${col}"></i></div><div class="k" style="margin-top:3px;color:${pc>1?'var(--ex)':'var(--mu)'}">${pc>1?'Over budsjett med '+kr(x-b):kr(b-x)+' igjen'}</div>`:''}</div>`}).join(''):'<div class="k" style="margin-top:6px">Sett et månedlig budsjett per kategori for å følge med på forbruket.</div>'}</div>`}
+function openBud(){sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Månedlig budsjett</b><div class="k" style="margin:2px 0 10px">La stå tomt for ingen grense.</div><form onsubmit="saveBud(event)">${EXP.map(c=>`<div class="row" style="padding:6px 0;border:0"><span class="lh">${av(c)}<span>${esc(c)}</span></span><input name="${esc(c)}" type="number" inputmode="decimal" min="0" step="any" value="${S.bud[c]||''}" placeholder="kr" style="width:120px"></div>`).join('')}<button class="b" style="background:var(--ex)">Lagre</button></form></div>`)}
+function saveBud(ev){ev.preventDefault();const f=new FormData(ev.target);EXP.forEach(c=>{const v=parseFloat(f.get(c));if(v>0)S.bud[c]=v;else delete S.bud[c]});save();closeSheet();render()}
 function list(k){
  const isS=k==='sav',items=isS?S.sav:S[k].filter(inMon),tot=isS?totSav():sum(items);
- return (isS?'':monthBar())+`<div class="card"><div class="row" style="border:0"><span class="k">${isS?'Totalt':'Sum denne måneden'}</span><b class="v ${k==='inc'?'in':k==='exp'?'ex':''}">${kr(tot)}</b></div>
- ${items.length?items.map(i=>isS?`<div class="sw${swExp.has(i.id)?' xp':''}" data-id="${i.id}"><div class="sw-act"><button onclick="openUpd('${i.id}')">Endre</button><button class="d" onclick="del('sav','${i.id}')">Slett</button></div><div class="sw-front"><div class="sw-main"><div>${esc(i.name||i.type)}<small>${esc(i.type)}</small></div><b>${kr(amtOf(i))}</b></div><div class="sw-more"><div class="mi"><div class="mi-in">${swMore(i)}</div></div></div></div></div>`:`<div class="row"><div>${esc(i.name||i.cat||i.type)}<small>${esc(i.cat)}${i.rec===false?' · engang':i.rec?(i.ov&&i.ov[mon]!=null?' · fast, endret denne måneden (fast '+kr(i.amt)+')':' · fast'):''}</small></div><div style="text-align:right"><b>${kr(amtOf(i))}</b><button style="font-size:13px;color:var(--${k==='inc'?'in':'ex'});display:block;margin-left:auto;padding:2px 0" onclick="openAmt('${k}','${i.id}')">${i.rec?'Endre denne måneden':'Endre'}</button></div><button onclick="del('${k}','${i.id}')" aria-label="Slett">×</button></div>`).join(''):'<div class="em">Ingenting lagt inn ennå. Trykk + for å legge til.</div>'}${isS&&items.length?'<div class="k" style="text-align:center;padding-top:8px">Dra en post mot venstre for å endre eller slette</div>':''}</div>`+(isS?forecast()+yearly():'')}
+ const fx=k==='exp'?`<div class="k" style="margin-top:-4px;margin-bottom:6px;text-align:right">Faste ${kr(sum(items.filter(i=>i.rec)))} · Engang ${kr(sum(items.filter(i=>!i.rec)))}</div>`:'';
+ const row=i=>isS?`<div class="sw${swExp.has(i.id)?' xp':''}" data-id="${i.id}" data-s="${esc(((i.name||'')+' '+i.type).toLowerCase())}"><div class="sw-act"><button onclick="openUpd('${i.id}')">Endre</button><button class="d" onclick="del('sav','${i.id}')">Slett</button></div><div class="sw-front"><div class="sw-main"><div class="lh">${av(i.type)}<div>${esc(i.name||i.type)}<small>${esc(i.type)}</small></div></div><b>${kr(amtOf(i))}</b></div><div class="sw-more"><div class="mi"><div class="mi-in">${swMore(i)}</div></div></div></div></div>`
+ :`<div class="row" data-s="${esc(((i.name||'')+' '+i.cat).toLowerCase())}"><div class="lh">${av(i.cat)}<div>${esc(i.name||i.cat)}<small>${esc(i.cat)}${i.rec===false?' · engang':i.rec?(i.ov&&i.ov[mon]!=null?' · fast, endret denne måneden (fast '+kr(i.amt)+')':' · fast'):''}</small></div></div><div style="text-align:right"><b>${kr(amtOf(i))}</b><button style="font-size:13px;color:var(--${k==='inc'?'in':'ex'});display:block;margin-left:auto;padding:2px 0" onclick="openAmt('${k}','${i.id}')">${i.rec?'Endre denne måneden':'Endre'}</button></div><button onclick="del('${k}','${i.id}')" aria-label="Slett">×</button></div>`;
+ const sv=isS&&items.length?(()=>{const e=by(S.sav,'type');return `<div class="card"><div class="k" style="margin-bottom:10px">Fordeling</div>${donut(e,tot,e.map((x,j)=>colOf(x[0],j)))}</div>`})():'';
+ return (isS?'':monthBar())+`<div class="card"><div class="row" style="border:0"><span class="k">${isS?'Totalt':'Sum denne måneden'}</span><b class="v ${k==='inc'?'in':k==='exp'?'ex':''}">${kr(tot)}</b></div>${fx}
+ ${items.length>=5?'<input class="srch" placeholder="Søk" oninput="flt(this.value)">':''}
+ ${items.length?items.map(row).join('')+(isS?'<div class="k" style="text-align:center;padding-top:8px">Trykk på en post for detaljer. Dra mot venstre for å endre eller slette.</div>':''):emptyBox(k)}</div>`+(k==='exp'?budgetCard():'')+(isS?sv+goalsCard()+forecast()+yearly():'')}
 function add(ev,k){ev.preventDefault();const f=new FormData(ev.target),a=parseFloat(f.get('amt'));if(!(a>=0))return;let o;
  if(k==='sav'){const d=parseFloat(f.get('dep'));o={id:uid(),type:f.get('cat'),name:f.get('name').trim(),val:a,dep:d>=0?d:a,upd:Date.now()}}
  else{o={id:uid(),cat:f.get('cat'),name:f.get('name').trim(),amt:a,rec:f.get('rec')==='on',month:mon};const g=parseFloat(f.get('gross'));if(k==='inc'&&g>0)o.gross=g}
@@ -213,5 +294,6 @@ function render(){swOpen=null;
  document.getElementById('nav').innerHTML=['ov','inc','+','exp','sav'].map(t=>t==='+'?`<button class="fab" onclick="openSheet()" aria-label="Legg til"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>`:`<button data-t="${t}" class="${t===tab?'on':''}" onclick="tab='${t}';render();scrollTo(0,0)"><span class="ic">${ICONS[t]}</span>${TABS.find(x=>x[0]===t)[1]}</button>`).join('');
  document.getElementById('app').innerHTML=`<div class="top"><h1>${TABS.find(t=>t[0]===tab)[1]}</h1><button class="gear ${tab==='set'?'on':''}" onclick="tab=tab==='set'?'ov':'set';render();scrollTo(0,0)" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div><div class="k" style="margin:-6px 0 10px">Lagres på denne enheten</div>`+(tab==='ov'?ov():tab==='set'?settings():list(tab));
 }
+if(S.sav.length)save();
 render();
 </script></body></html>
