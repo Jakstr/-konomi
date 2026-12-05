@@ -87,7 +87,7 @@ const INC=['Lønn','Salg','Ekstraarbeid','Overtid','Annet'];
 const EXP=['Huslån','Billån','Kommunale avgifter','Strøm','Forsikring','Mat','Transport','Mobil og internett','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekt'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.3';
+const VERSION='0.4';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -104,7 +104,7 @@ const save=()=>{if(S.sav.length)snapAll();try{localStorage.setItem('okonomi-v1',
 const kr=n=>Math.round(n).toLocaleString('nb-NO')+' kr';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const inM=(i,m)=>i.rec||i.month===m,inMon=i=>inM(i,mon);
+const inM=(i,m)=>i.rec?(!i.month||m>=i.month)&&(!i.end||m<=i.end):i.month===m,inMon=i=>inM(i,mon);
 const amtAt=(i,m)=>i.ov&&i.ov[m]!=null?i.ov[m]:(i.amt??i.val),amtOf=i=>amtAt(i,mon);
 const CV={'Lønn':['💼','#16a34a'],'Salg':['🏷️','#0d9488'],'Ekstraarbeid':['🛠️','#65a30d'],'Overtid':['⏱️','#0891b2'],
 'Huslån':['🏠','#dc2626'],'Billån':['🚗','#ea580c'],'Kommunale avgifter':['🏛️','#9333ea'],'Strøm':['⚡','#ca8a04'],'Forsikring':['🛡️','#2563eb'],'Mat':['🛒','#16a34a'],'Transport':['🚌','#0891b2'],'Mobil og internett':['📱','#7c3aed'],
@@ -220,11 +220,11 @@ function saveUpd(ev,id){ev.preventDefault();const x=S.sav.find(i=>i.id===id);con
 function openAmt(k,id){const x=S[k].find(i=>i.id===id);if(!x)return;const ch=x.rec&&x.ov&&x.ov[mon]!=null,mn=new Date(mon+'-01T12:00:00').toLocaleDateString('nb-NO',{month:'long',year:'numeric'});
  sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>${esc(x.name||x.cat)}</b><div class="k" style="margin:2px 0 10px">${x.rec?`Fast beløp ${kr(x.amt)}. Endringen gjelder bare ${mn}.`:'Endrer beløpet.'}</div>
  <form onsubmit="saveAmt(event,'${k}','${id}')"><div class="k">${x.rec?'Faktisk beløp for '+mn+' (kr)':'Beløp (kr)'}</div><input name="v" type="number" inputmode="decimal" step="any" min="0" required value="${Math.round(amtOf(x))}"><div class="k">Notat</div><input name="note" value="${esc(x.note||'')}" placeholder="Notat (valgfritt)"><button class="b" style="background:var(--${k==='inc'?'in':'ex'})">Lagre</button>
- ${x.rec&&ch?`<button type="button" class="b" style="background:var(--bd);color:var(--tx)" onclick="resetAmt('${k}','${id}')">Tilbake til fast beløp</button>`:''}${x.rec?`<label class="c"><input type="checkbox" name="all"> Gjør dette til nytt fast beløp for alle måneder</label>`:''}</form></div>`);
+ ${x.rec&&ch?`<button type="button" class="b" style="background:var(--bd);color:var(--tx)" onclick="resetAmt('${k}','${id}')">Tilbake til fast beløp</button>`:''}${x.rec?`<label class="c"><input type="checkbox" name="all"> Gjør dette til nytt fast beløp fra og med denne måneden</label>`:''}</form></div>`);
  setTimeout(()=>{const a=document.querySelector('#sheet [name=v]');if(a){a.focus();a.select()}},50)}
 function saveAmt(ev,k,id){ev.preventDefault();const x=S[k].find(i=>i.id===id),fd=new FormData(ev.target),v=parseFloat(fd.get('v'));if(!x||!(v>=0))return;
  const nt=fd.get('note').trim();if(nt)x.note=nt;else delete x.note;
- if(!x.rec||fd.get('all')==='on'){x.amt=v;if(x.ov)delete x.ov[mon]}else{x.ov=x.ov||{};x.ov[mon]=v}save();closeSheet();render()}
+ if(!x.rec||fd.get('all')==='on'){if(x.rec&&x.month){x.ov=x.ov||{};let m=x.month,n=0;while(m<mon&&n++<240){if(x.ov[m]==null)x.ov[m]=x.amt;m=addM(m,1)}}x.amt=v;if(x.ov)delete x.ov[mon]}else{x.ov=x.ov||{};x.ov[mon]=v}save();closeSheet();render()}
 function resetAmt(k,id){const x=S[k].find(i=>i.id===id);if(x&&x.ov)delete x.ov[mon];save();closeSheet();render()}
 function proj(start,dep,m,y,r){const rm=Math.pow(1+r/100,1/12)-1,pts=[{t:0,v:start,d:dep}];let v=start,d=dep;
  for(let i=1;i<=y*12;i++){v=v*(1+rm)+m;d+=m;if(i%12===0)pts.push({t:i/12,v,d})}return pts}
@@ -303,7 +303,11 @@ function add(ev,k){ev.preventDefault();const f=new FormData(ev.target),a=parseFl
  const nt=f.get('note').trim();if(nt)o.note=nt;S[k].push(o);save();closeSheet();tab=k;render();scrollTo(0,0)}
 let _cd=null;
 function confirmDel(name,fn,ti,tx,bt){_cd=fn;sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>${ti||'Slette'+(name?' «'+esc(name)+'»':'')+'?'}</b><div class="k" style="margin-top:4px">${tx||'Dette kan ikke angres.'}</div><div class="cf"><button class="n" onclick="closeSheet()">Avbryt</button><button onclick="const f=_cd;_cd=null;closeSheet();f&&f()">${bt||'Slett'}</button></div></div>`)}
-function del(k,id){const x=S[k].find(i=>i.id===id);if(!x)return;confirmDel(x.name||x.cat||x.type,()=>{S[k]=S[k].filter(i=>i.id!==id);save();render()})}
+function endRec(k,id){const x=S[k].find(i=>i.id===id);if(!x)return;closeSheet();x.end=addM(mon,-1);save();render()}
+function delAll(k,id){closeSheet();S[k]=S[k].filter(i=>i.id!==id);save();render()}
+function del(k,id){const x=S[k].find(i=>i.id===id);if(!x)return;
+ if(k!=='sav'&&x.rec&&x.month&&x.month<mon){sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Slette «${esc(x.name||x.cat)}»?</b><div class="k" style="margin-top:4px">Dette er en fast post som også gjelder tidligere måneder.</div><div style="display:grid;gap:10px;margin-top:14px"><button class="b" style="background:#dc2626" onclick="endRec('${k}','${id}')">Fjern fra og med ${MNL(mon)}</button><button class="b" style="background:#7f1d1d" onclick="delAll('${k}','${id}')">Slett helt, også tidligere måneder</button><button class="b" style="background:var(--bd);color:var(--tx)" onclick="closeSheet()">Avbryt</button></div></div>`);return}
+confirmDel(x.name||x.cat||x.type,()=>{S[k]=S[k].filter(i=>i.id!==id);save();render()})}
 const ICS=['📈','🏦','🌴','🔑','🐷','📦','💰','🏠','🚗','✈️','🎓','👶','💎','🪙','📊','🏝️','🛡️','🎯','⭐','❤️','🌱','🏖️','🧾','🎁'];
 function avS(i){const ic=i.ic||cvOf(i.type)[0];return `<span class="av pk" style="--c:${cvOf(i.type)[1]}" onclick="pickIcon('${i.id}')" aria-label="Bytt ikon">${ic}</span>`}
 function pickIcon(id){const x=S.sav.find(i=>i.id===id);if(!x)return;sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Velg ikon</b><div class="ig">${ICS.map(e=>`<button class="${(x.ic||cvOf(x.type)[0])===e?'on':''}" onclick="setIcon('${id}','${e}')">${e}</button>`).join('')}</div><button class="b" style="background:var(--bd);color:var(--tx)" onclick="setIcon('${id}','')">Bruk standard ikon</button></div>`)}
