@@ -84,7 +84,7 @@ label.c{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mu)}l
 .row:first-child{border-top:0}.row small{color:var(--mu);display:block}
 .row button{background:none;border:0;color:var(--mu);font-size:20px;padding:4px 8px;cursor:pointer}
 .bar{height:8px;border-radius:4px;background:var(--bd);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--ac)}
-.mn{display:flex;gap:8px;align-items:center;margin-bottom:12px}.mn input{flex:1}
+.mn{display:flex;gap:8px;align-items:center;margin-bottom:12px}.mn input{flex:1}.mn .mb{flex:none;width:72px;padding:12px 0;font-size:22px;line-height:1}@keyframes mvR{from{opacity:0;transform:translateX(16px)}}@keyframes mvL{from{opacity:0;transform:translateX(-16px)}}@keyframes mvF{from{opacity:.2}}#app>.mvr{animation:mvR .26s cubic-bezier(.2,.8,.2,1) both}#app>.mvl{animation:mvL .26s cubic-bezier(.2,.8,.2,1) both}.mn .mp span{animation:mvF .22s ease both}
 textarea{width:100%;height:90px;font:12px monospace;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px}
 .em{color:var(--mu);text-align:center;padding:10px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;align-items:center;height:calc(76px + env(safe-area-inset-bottom,0px));padding:0 8px env(safe-area-inset-bottom,0px);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--bd);border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.08)}
@@ -128,7 +128,7 @@ const INC=['Lønn','Salg','Ekstraarbeid','Overtid','Annet'];
 const EXP=['Huslån','Billån','Kommunale avgifter','Strøm','Forsikring','Mat','Transport','Mobil og internett','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1796500830';
+const VERSION='0.6';const BUILD='1796501217';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -172,7 +172,7 @@ const depOf=x=>x.dep>=0&&x.dep!==''&&x.dep!=null?x.dep:x.val||0;
 const totDep=()=>S.sav.reduce((t,x)=>t+depOf(x),0);
 function by(list,key){const m={};list.forEach(i=>m[i[key]]=(m[i[key]]||0)+amtOf(i));return Object.entries(m).sort((a,b)=>b[1]-a[1])}
 function bars(entries,tot){return entries.map(([k,v])=>`<div style="margin-top:10px"><div class="row" style="border:0;padding:0"><span>${esc(k)}</span><b>${kr(v)}</b></div><div class="bar"><i style="width:${tot?Math.max(2,v/tot*100):0}%"></i></div></div>`).join('')}
-function monthBar(){return `<div class="mn"><button class="b" style="width:auto" onclick="shift(-1)">‹</button><label class="mp"><span>${cap(MNL(mon))} ${mon.slice(0,4)}</span><input type="month" value="${mon}" onclick="try{this.showPicker()}catch(e){}" onchange="mon=this.value||mon;render()"></label><button class="b" style="width:auto" onclick="shift(1)">›</button></div>`}
+function monthBar(){return `<div class="mn"><button class="b mb" aria-label="Forrige måned" onclick="shift(-1)">‹</button><label class="mp"><span>${cap(MNL(mon))} ${mon.slice(0,4)}</span><input type="month" value="${mon}" onclick="try{this.showPicker()}catch(e){}" onchange="mon=this.value||mon;render()"></label><button class="b mb" aria-label="Neste måned" onclick="shift(1)">›</button></div>`}
 function shift(d){dirOv=d>0?'go-r':'go-l';mon=addM(mon,d);render()}
 function donut(entries,total,cols){if(!total)return '';const C=2*Math.PI*40;let acc=0;
  const segs=entries.map(([k,v],i)=>{const len=Math.max(0,v/total*C-(entries.length>1?1.5:0)),o=`<circle cx="60" cy="60" r="40" fill="none" stroke="${cols[i]}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}" transform="rotate(-90 60 60)"/>`;acc+=v/total*C;return o}).join('');
@@ -498,6 +498,11 @@ function swEnd(){if(!drag)return;const d=drag;drag=null;
  if(d.lock==='h'){const open=d.cur<-SWW/2;swSet(d.f,open?-SWW:0,true);swOpen=open?d.f:null}
  else if(!d.lock){if(d.t.closest&&d.t.closest('.av.pk'))return;if(d.f===swOpen)swClose();else if(d.f.parentElement.classList.contains('nt'))return;else{const w=d.f.parentElement,id=w.dataset.id;w.classList.toggle('xp');w.classList.contains('xp')?swExp.add(id):swExp.delete(id)}}}
 document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',swEnd);
+let pgs=null;
+document.addEventListener('pointerdown',e=>{pgs=null;if(tab!=='inc'&&tab!=='exp')return;if(!e.target.closest('#app')||e.target.closest('.sw-front,input,select,textarea,#sheet,.wl'))return;if(e.clientX<24)return;pgs={x:e.clientX,y:e.clientY,t:Date.now()}});
+document.addEventListener('pointerup',e=>{const g=pgs;pgs=null;if(!g||(tab!=='inc'&&tab!=='exp'))return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+ if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2&&Date.now()-g.t<800)shift(dx<0?1:-1)});
+document.addEventListener('pointercancel',()=>{pgs=null});
 const AK='okonomi-auto';
 function autoList(){try{return JSON.parse(localStorage.getItem(AK))||[]}catch(e){return[]}}
 function autoSnap(why){if(!(S.inc.length||S.exp.length||S.sav.length||(S.debt||[]).length))return;const l=autoList(),d=JSON.stringify(S),day=new Date().toISOString().slice(0,10);
@@ -526,10 +531,11 @@ function impFile(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{docume
 const ORDER=['ov','inc','exp','sav','set'];let lastTab=tab,dirOv=null;
 function render(){swOpen=null;
  const app0=document.getElementById('app');
- if(tab!==lastTab||dirOv){const dir=dirOv||(ORDER.indexOf(tab)>ORDER.indexOf(lastTab)?'go-r':'go-l');app0.className='';void app0.offsetWidth;app0.className=dir;setTimeout(()=>{app0.className=''},300)}
+ const mv=dirOv&&tab===lastTab?dirOv:null;if(tab!==lastTab||(dirOv&&!mv)){const dir=dirOv||(ORDER.indexOf(tab)>ORDER.indexOf(lastTab)?'go-r':'go-l');app0.className='';void app0.offsetWidth;app0.className=dir;setTimeout(()=>{app0.className=''},300)}
  lastTab=tab;dirOv=null;
  document.getElementById('nav').innerHTML=['ov','inc','+','exp','sav'].map(t=>t==='+'?`<button class="fab" onclick="openSheet()" aria-label="Legg til"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>`:`<button data-t="${t}" class="${t===tab?'on':''}" onclick="tab='${t}';render();scrollTo(0,0)"><span class="ic">${ICONS[t]}</span>${TABS.find(x=>x[0]===t)[1]}</button>`).join('');
  document.getElementById('app').innerHTML=`<div class="top"><h1>${TABS.find(t=>t[0]===tab)[1]}</h1><button class="gear ${tab==='set'?'on':''}" onclick="tab=tab==='set'?'ov':'set';render();scrollTo(0,0)" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>`+(tab==='ov'?ov():tab==='set'?settings():list(tab));
+ if(mv){const c=mv==='go-r'?'mvr':'mvl';[...document.getElementById('app').children].forEach(e=>{if(!e.matches('.top,.mn'))e.classList.add(c)})}
 }
 if(!S.mig2){normRec('inc');normRec('exp');S.mig2=true}
 autoSnap();
