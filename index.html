@@ -45,6 +45,12 @@ nav button{transition:color .2s ease,transform .12s ease}nav button:active:not(.
 .cf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.cf button{border:0;border-radius:12px;padding:13px;font:inherit;font-weight:650;color:#fff;cursor:pointer;background:#dc2626}.cf button.n{background:var(--bd);color:var(--tx)}
 .dl{display:flex;justify-content:space-between;gap:10px}.sw-more .dl,.sw-more>.mi>.mi-in>div{align-items:flex-start}
 .fb{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd);font-size:14px}.fb button{border:0;background:var(--bd);color:var(--tx);border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.gd{display:flex;gap:10px;align-items:flex-end}.gd svg{width:74px;height:74px;flex:none}.gd .pig{animation:bob 3.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
+.gb{flex:1;min-width:0;position:relative;background:var(--card);border:1px solid var(--bd);border-radius:18px 18px 18px 6px;padding:12px 14px}
+.gb h4{margin:0 0 3px;font-size:15px}.gb p{margin:0;font-size:14px;color:var(--tx)}.ys{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:650;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--in) 16%,transparent);color:var(--in)}
+.gb.w{border-color:color-mix(in srgb,var(--ex) 55%,var(--bd))}.gb.g{border-color:color-mix(in srgb,var(--in) 55%,var(--bd))}
+.gn{display:flex;gap:8px;margin-top:8px}.gn button{border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;background:var(--bd);color:var(--tx)}.gn button.p{background:var(--ac);color:var(--btx)}
+.gt{border-left:4px solid var(--sv);padding:4px 0 4px 10px;margin:12px 0}.gt.w{border-color:var(--ex)}.gt.g{border-color:var(--in)}.gt b{display:block}.gt p{margin:2px 0 0;font-size:14px;color:var(--mu)}
 .top{display:flex;justify-content:space-between;align-items:center}
 .gear{background:none;border:0;color:var(--mu);padding:8px;margin:-4px -8px 0 0;cursor:pointer;border-radius:12px}.gear.on{color:var(--ac)}.gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
@@ -168,7 +174,7 @@ function ov(){
  const i=S.inc.filter(inMon),e=S.exp.filter(inMon),ti=sum(i),te=sum(e),net=ti-te,ts=totSav();
  const yy=mon.slice(0,4),dep=S.yr.filter(e=>String(e.year)===yy).reduce((t,e)=>t+e.amt,0),ent=by(e,'cat'),ov_=over();
  return `<div class="hero"><div class="g">${greet()}</div><div class="t">Total sparing</div><div class="big">${kr(ts)}</div>
- <div class="hr"><div><span>Til overs i ${MNL(mon)}</span><b>${kr(net)}</b></div><div><span>Satt inn i sparing ${yy}</span><b>${kr(dep)}</b></div></div></div>`+monthBar()+`<div class="grid"><div class="card"><div class="k">Inntekter</div><div class="v in">${kr(ti)}</div></div>
+ <div class="hr"><div><span>Til overs i ${MNL(mon)}</span><b>${kr(net)}</b></div><div><span>Satt inn i sparing ${yy}</span><b>${kr(dep)}</b></div></div></div>`+guideCard()+monthBar()+`<div class="grid"><div class="card"><div class="k">Inntekter</div><div class="v in">${kr(ti)}</div></div>
  <div class="card"><div class="k">Utgifter</div><div class="v ex">${kr(te)}</div></div></div>
  ${leftCard(i,e)}
  ${compareCard()}
@@ -348,6 +354,51 @@ function cutTips(){const ms=[0,1,2,3,4,5].map(k=>addM(mon,-k)),cs=ms.map(catSums
  if(sb.length>=2&&sy>=1200)t.push([sy*0.3,'Abonnement',`${sb.length} abonnementer koster ${kr(sy)} i året. Er alle i bruk? Sier du opp ett eller to, sparer du fort noen hundrelapper.`]);
  return t.sort((a,b)=>b[0]-a[0]).slice(0,4)}
 function cutCard(){const t=cutTips();if(!t.length)return '';return `<div class="card"><div class="k" style="margin-bottom:6px">Forslag til å kutte</div>${t.map(([n,c,m])=>`<div class="row" style="border:0;padding:6px 0;align-items:flex-start"><span class="lh" style="align-items:flex-start">${av(c==='Abonnement'?'Forsikring':c)}<div><b>${esc(c)}</b><small style="color:var(--mu);display:block">${m}</small></div></span></div>`).join('')}</div>`}
+function pig(mood){const w=mood==='w',g=mood==='g';return `<svg viewBox="0 0 80 80" class="pig" role="img" aria-label="Sparre, spareguiden">
+ <ellipse cx="40" cy="73" rx="22" ry="3" fill="#000" opacity=".12"/>
+ <path d="M14 46c-6-2-8-9-4-12" fill="none" stroke="#f472b6" stroke-width="3.5" stroke-linecap="round"/>
+ <rect x="22" y="58" width="9" height="12" rx="4" fill="#f472b6"/><rect x="49" y="58" width="9" height="12" rx="4" fill="#f472b6"/>
+ <ellipse cx="40" cy="44" rx="28" ry="22" fill="#f9a8d4"/><path d="M30 30c4-6 16-6 20 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+ <path d="M24 28l-2-12 11 6z" fill="#f472b6"/><path d="M56 28l2-12-11 6z" fill="#f472b6"/>
+ <rect x="33" y="24" width="14" height="3.5" rx="1.7" fill="#be185d" opacity=".55"/>
+ <ellipse cx="55" cy="49" rx="11" ry="8.5" fill="#fbcfe8"/><ellipse cx="52" cy="49" rx="1.8" ry="2.6" fill="#be185d"/><ellipse cx="58.5" cy="49" rx="1.8" ry="2.6" fill="#be185d"/>
+ <circle cx="31" cy="40" r="6.5" fill="#fff" fill-opacity=".85" stroke="#334155" stroke-width="2"/><circle cx="46" cy="40" r="6.5" fill="#fff" fill-opacity=".85" stroke="#334155" stroke-width="2"/><path d="M37.5 40h2" stroke="#334155" stroke-width="2"/>
+ <circle cx="32" cy="${w?41:40}" r="2.2" fill="#0f172a"/><circle cx="47" cy="${w?41:40}" r="2.2" fill="#0f172a"/>
+ ${w?'<path d="M25 31l11 3M52 31l-11 3" stroke="#334155" stroke-width="2" stroke-linecap="round"/><path d="M48 58q6-4 12 0" fill="none" stroke="#be185d" stroke-width="2" stroke-linecap="round"/>':g?'<path d="M47 57q6 5 12 0" fill="none" stroke="#be185d" stroke-width="2" stroke-linecap="round"/><circle cx="26" cy="49" r="3" fill="#f472b6" opacity=".6"/>':'<path d="M47 57q6 3 12 0" fill="none" stroke="#be185d" stroke-width="2" stroke-linecap="round"/>'}
+ <circle cx="62" cy="10" r="7" fill="#fbbf24"/><circle cx="62" cy="10" r="4.5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/></svg>`}
+function guideTips(){const T=[],f=S.fc,cy=+nowM().slice(0,4),[ti,te]=monthSums(mon),net=ti-te,rate=ti>0?net/ti:0;
+ const add=(kind,y,ic,t,x,yt)=>T.push({kind,y,ic,t,x,yt});
+ const ex=Math.max(1000,Math.min(5000,Math.floor(Math.max(net,0)/2/500)*500));
+ S.debt.forEach(d=>{if(!(d.bal>0))return;const a=payoff(d),nm=d.name||d.type;
+  if(!a&&d.pay>0&&d.rate>0)add('warn',1e6,'⚠️',`Betalingen dekker ikke rentene på ${nm}`,`Månedlig betaling er lavere enn renten. Gjelden vokser. Øk betalingen eller snakk med banken om vilkårene.`,'');
+  else if(a&&d.pay>0&&d.rate>0){const b=payoff(d,ex),sv=a.int-b.int,df=Math.ceil(a.n)-Math.ceil(b.n),eff=d.eff||d.rate;
+   add('tip',sv/Math.max(1,a.n/12),'🏠',`Betal ${kr(ex)} ekstra på ${nm}`,`Du er ferdig ${df>0?dur(df)+' tidligere':'litt tidligere'} og sparer ca ${kr(sv)} i renter.${eff>f.r?` Renten (${String(eff).replace('.',',')} %) er høyere enn avkastningen i prognosen din (${String(f.r).replace('.',',')} %), så ekstra nedbetaling lønner seg trolig mer enn å spare ekstra.`:` Renten er lavere enn avkastningen i prognosen din, så å spare ekstra kan lønne seg mer. Vurder risikoen.`}`,`ca ${kr(sv)} i renter totalt`)}});
+ const cash=S.sav.filter(x=>x.type==='Sparekonto').reduce((t,x)=>t+(x.val||0),0);
+ S.debt.filter(d=>d.rate>=7&&d.bal>0&&cash>0).forEach(d=>{const m=Math.min(d.bal,cash),y=m*((d.eff||d.rate)-3)/100;add('tip',y,'💳',`Dyr gjeld: ${d.name||d.type} (${String(d.eff||d.rate).replace('.',',')} %)`,`Du har ${kr(cash)} på sparekonto, og renten du får der er trolig mye lavere enn renten på gjelden. Å bruke ${kr(m)} til å betale ned gjelden gir en sikker gevinst. Behold et nødfond.`,`ca ${kr(y)} i året`)});
+ if(!S.debt.length&&S.exp.some(x=>inMon(x)&&(x.cat==='Huslån'||x.cat==='Billån')))add('tip',1,'📝','Legg inn lånene dine','Du har lån blant utgiftene. Legg dem inn under Sparing, Gjeld, så kan jeg regne ut hva ekstra nedbetaling sparer deg.','');
+ const pm=[1,2,3].map(k=>monthSums(addM(mon,-k))[1]).filter(v=>v>0);
+ if(pm.length){const av3=pm.reduce((a,b)=>a+b,0)/pm.length;if(te>av3*1.1&&te-av3>=1000){const c0=catSums(mon),cp=[1,2,3].map(k=>catSums(addM(mon,-k)));let best=null;Object.keys(c0).forEach(c=>{const p=cp.map(x=>x[c]||0).filter(v=>v>0),a=p.length?p.reduce((x,y)=>x+y,0)/p.length:0,df=c0[c]-a;if(!best||df>best[1])best=[c,df]});
+  add('warn',(te-av3)*12,'📈','Forbruket har økt',`Utgiftene dine er ${kr(te-av3)} (${Math.round((te/av3-1)*100)} %) over snittet de siste månedene.${best&&best[1]>0?` Mest økning i ${best[0]} (+${kr(best[1])}).`:''} Holder du deg på snittet, sparer du det du ser under.`,`ca ${kr((te-av3)*12)} i året`)}}
+ if(ti>0){if(net<0)add('warn',-net*12,'🚨','Du bruker mer enn du tjener',`Utgiftene er ${kr(-net)} høyere enn inntektene denne måneden. Se på forslagene til å kutte, og gå gjennom faste utgifter først.`,`ca ${kr(-net*12)} i året`);
+  else if(rate<0.1)add('tip',(0.15*ti-net)*12,'🎯','Lav sparerate',`Du har ${Math.round(rate*100)} % igjen av inntekten. Et vanlig mål er 10–20 %. Å nå 15 % betyr ${kr(0.15*ti)} per måned.`,`ca ${kr((0.15*ti-net)*12)} mer i året`);
+  else if(rate>=0.2)add('good',0,'🎉','Flott sparerate',`Du har ${Math.round(rate*100)} % igjen av inntekten denne måneden. Det er et sterkt nivå, så fortsett slik.`,'');
+  if(net>0&&f.m<net*0.7)add('tip',(net-f.m)*12*f.r/100,'🔁','Automatiser sparingen',`Du har ca ${kr(net)} til overs, men prognosen bruker ${kr(f.m)} i måneden. Sett opp fast overføring til sparing samme dag som lønna kommer, så blir pengene ikke brukt opp.`,`ca ${kr((net-f.m)*12)} mer i sparing per år`)}
+ const sb=S.exp.filter(x=>x.sub&&inMon(x)),sy=sb.reduce((a,x)=>a+amtOf(x)*(x.rec?12:1),0);
+ if(sb.length>=2&&sy>=1200)add('tip',sy*0.3,'🔔','Gå gjennom abonnementene',`${sb.length} abonnementer koster ${kr(sy)} i året. Sier du opp de du sjelden bruker, sparer du fort tusenvis.`,`ca ${kr(sy*0.3)} i året`);
+ cutTips().forEach(([y,c,m])=>{if(c!=='Abonnement')add('warn',y,'✂️',`Kutt i ${c}`,m,`ca ${kr(y)} i året`)});
+ if(te>0){if(cash<3*te)add('tip',500,'🛟','Bygg et nødfond',`Et vanlig råd er tre måneder med utgifter på en sparekonto, altså ${kr(3*te)}. Du har ${kr(cash)}.`,'');
+  else if(cash>6*te&&cash>50000){const e=cash-6*te,y=e*Math.max(0,f.r-3)/100;add('tip',y,'🌱','Mye står på sparekonto',`Du har over seks måneder med utgifter på sparekonto. Flytter du ${kr(e)} til fond over tid, kan det gi mer avkastning, men med risiko og svingninger.`,`ca ${kr(y)} i året, ikke garantert`)}}
+ const own=S.debt.some(d=>d.type==='Huslån')||S.exp.some(x=>x.cat==='Huslån'),dep=t=>S.yr.filter(e=>e.year===cy&&(S.sav.find(x=>x.id===e.post)||{}).type===t).reduce((a,e)=>a+e.amt,0);
+ const ips=S.sav.some(x=>x.type==='IPS'),bsu=S.sav.some(x=>x.type==='BSU'),mi=Math.max(0,25000-dep('IPS')),mb=Math.max(0,27500-dep('BSU'));
+ if(mi>0)add('tip',mi*0.22,'🏦','IPS: skattefradrag',`${ips?'':'Du har ingen IPS-post. '}Du kan få fradrag for inntil 25 000 kr i 2026, som gir inntil 5 500 kr lavere skatt (22 %). Det er utsatt skatt, og pengene er bundet til pensjon. ${dep('IPS')>0?`Du har ført inn ${kr(dep('IPS'))} i år.`:'Husk å sette inn før nyttår.'}`,`inntil ${kr(mi*0.22)} i skatt`);
+ if(!own&&mb>0)add('tip',mb*0.1,'🔑','BSU: skattefradrag og høy rente',`Er du under 34 år og eier ikke bolig, gir BSU 10 % fradrag på inntil 27 500 kr i året, altså 2 750 kr, og ofte bankens beste rente. Maks 300 000 kr totalt.${bsu&&dep('BSU')>0?` Du har ført inn ${kr(dep('BSU'))} i år.`:''}`,`inntil ${kr(mb*0.1)} i skatt`);
+ return T.sort((a,b)=>b.y-a.y)}
+let gi=0;
+function guideInner(){const t=guideTips(),n=t.length;if(!n)return '';gi=gi%n;const x=t[gi],m=x.kind==='warn'?'w':x.kind==='good'?'g':'';
+ return `<div class="gd">${pig(m)}<div class="gb ${m}"><h4>${x.ic} ${esc(x.t)}</h4><p>${esc(x.x)}</p>${x.yt?`<span class="ys">${esc(x.yt)}</span>`:''}<div class="k" style="margin-top:6px">${gi===0&&x.y>0?'Størst effekt på sparingen din':'Tips '+(gi+1)+' av '+n}</div><div class="gn"><button class="p" onclick="gNext()">Neste tips</button><button onclick="allTips()">Alle tips (${n})</button></div></div></div>`}
+function guideCard(){const h=guideInner();return h?`<div class="card" id="guide" style="padding-bottom:12px"><div class="k" style="margin-bottom:6px">Sparre, spareguiden din</div><div id="gin">${h}</div></div>`:''}
+function gNext(){gi++;const e=document.getElementById('gin');if(e)e.innerHTML=guideInner()}
+function allTips(){const t=guideTips();sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Alle tips fra Sparre</b><div class="k">Sortert etter hva som kan spare mest. Tallene er grove anslag.</div><div style="max-height:62vh;overflow:auto;margin-top:6px">${t.map(x=>`<div class="gt ${x.kind==='warn'?'w':x.kind==='good'?'g':''}"><b>${x.ic} ${esc(x.t)}</b><p>${esc(x.x)}</p>${x.yt?`<span class="ys">${esc(x.yt)}</span>`:''}</div>`).join('')}</div></div>`)}
 function copyPrev(k){const c=prevCand(k);c.forEach(i=>{const o=Object.assign({},i,{id:uid(),month:mon});delete o.ov;S[k].push(o)});save();render()}
 function list(k){
  const isS=k==='sav',items=isS?S.sav:S[k].filter(inMon),tot=isS?totSav():sum(items);
