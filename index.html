@@ -60,6 +60,8 @@ nav button{transition:color .2s ease,transform .12s ease}nav button:active:not(.
 @keyframes wag{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(12deg)}}@keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}@keyframes bob{50%{transform:translateY(-3px)}}
 .pig{animation:bob 3.4s ease-in-out infinite}.pig .tl{transform-box:fill-box;transform-origin:0% 100%;animation:wag 2.2s ease-in-out infinite}.pig .ey{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
 @media (prefers-reduced-motion:reduce){.pig,.pig .tl,.pig .ey,.gb{animation:none!important}}
+.gcard{position:relative;overflow:hidden}.snow{position:absolute;inset:0;pointer-events:none;z-index:0}.snow i{position:absolute;top:-8px;border-radius:50%;background:#fff;opacity:.75;animation:snowf linear infinite}@keyframes snowf{to{transform:translate(14px,330px)}}.gcard>*{position:relative}.gcard>.snow{position:absolute}
+@media (prefers-reduced-motion:reduce){.snow{display:none}}
 .wl .tt svg{width:96px;height:96px;flex:none;overflow:visible}
 .gt{border-left:4px solid var(--sv);padding:4px 0 4px 10px;margin:12px 0}.gt.w{border-color:var(--ex)}.gt.g{border-color:var(--in)}.gt b{display:block}.gt p{margin:2px 0 0;font-size:14px;color:var(--mu)}
 .wl{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px max(24px,env(safe-area-inset-right)) 24px max(24px,env(safe-area-inset-left));animation:fadeIn .35s ease both;transition:opacity .3s ease,transform .3s ease}.wl.out{opacity:0;transform:scale(1.03)}
@@ -217,7 +219,8 @@ function swMore(i){const d=depOf(i),g=(i.val||0)-d,pc=d>0?' ('+(g>=0?'+':'−')+
  return `${i.note?`<div><span>Notat</span><span style="text-align:right">${esc(i.note)}</span></div>`:''}<div><span>Innskutt</span><span>${kr(d)}</span></div><div><span>Avkastning</span><b style="color:${col};font-weight:600">${g>0?'+':g<0?'−':''}${kr(Math.abs(g))}${pc}</b></div>${ar!==null?`<div><span>Avkastning per år</span><b style="color:var(--${ar>=0?'in':'ex'});font-weight:600">ca ${fp1(ar)}</b></div>`:''}${i.h&&i.h.length>=2?`<div style="display:block"><span style="display:block;margin-bottom:2px">Utvikling</span>${spark(i.h.map(p=>p.v))}</div>`:''}${i.upd?`<div><span>Oppdatert</span><span>${new Date(i.upd).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})}</span></div>`:''}`}
 function settings(){const t=effTheme();
  return `<div class="card"><b>Utseende</b><div class="seg" style="grid-template-columns:1fr 1fr;margin:10px 0 0"><button class="${t==='light'?'on':''}" onclick="setTheme('light')">Lys modus</button><button class="${t==='dark'?'on':''}" onclick="setTheme('dark')">Mørk modus</button></div></div>
- <div class="card"><b>Oliver, spareguiden</b><div class="k" style="margin:2px 0 0">Tips på Oversikt om hvordan du kan spare mest.</div><div class="seg" style="grid-template-columns:1fr 1fr;margin:10px 0 0"><button class="${S.guideOff?'':'on'}" onclick="setGuide(true)">På</button><button class="${S.guideOff?'on':''}" onclick="setGuide(false)">Av</button></div></div>
+ <div class="card"><b>Oliver, spareguiden</b><div class="k" style="margin:2px 0 0">Tips på Oversikt om hvordan du kan spare mest.</div><div class="seg" style="grid-template-columns:1fr 1fr;margin:10px 0 0"><button class="${S.guideOff?'':'on'}" onclick="setGuide(true)">På</button><button class="${S.guideOff?'on':''}" onclick="setGuide(false)">Av</button></div>
+ <div class="k" style="margin:14px 0 0">Julekåpe og nisselue på Oliver. Vises som standard i desember og begynnelsen av januar.</div><div class="seg" style="grid-template-columns:1fr 1fr;margin:10px 0 0"><button class="${S.xmasOff?'':'on'}" onclick="setXmas(true)">På</button><button class="${S.xmasOff?'on':''}" onclick="setXmas(false)">Av</button></div></div>
  <div class="card"><b>Automatisk sikkerhetskopi</b><p class="k">Nettleseren kan ikke lagre filer av seg selv. Appen tar derfor en kopi på denne enheten én gang per dag (de ti siste), og tar også en kopi før import og gjenoppretting. Kopiene forsvinner hvis du tømmer nettleserdata, så lagre jevnlig en fil også.</p>
  ${autoList().length?autoList().map((e,i)=>`<div class="fb"><span>${new Date(e.t).toLocaleDateString('nb-NO',{day:'numeric',month:'short'})} kl. ${new Date(e.t).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})}${e.why?' · '+esc(e.why):''}</span><button onclick="restoreAuto(${i})">Gjenopprett</button></div>`).join(''):'<div class="k">Ingen kopier ennå.</div>'}
  <button class="b" style="margin-top:12px" onclick="backupFile()">Lagre sikkerhetskopi som fil</button>
@@ -375,25 +378,30 @@ function cutTips(){const ms=[0,1,2,3,4,5].map(k=>addM(mon,-k)),cs=ms.map(catSums
  if(sb.length>=2&&sy>=1200)t.push([sy*0.3,'Abonnement',`${sb.length} abonnementer koster ${kr(sy)} i året. Er alle i bruk? Sier du opp ett eller to, sparer du fort noen hundrelapper.`]);
  return t.sort((a,b)=>b[0]-a[0]).slice(0,4)}
 function cutCard(){const t=cutTips();if(!t.length)return '';return `<div class="card"><div class="k" style="margin-bottom:6px">Forslag til å kutte</div>${t.map(([n,c,m])=>`<div class="row" style="border:0;padding:6px 0;align-items:flex-start"><span class="lh" style="align-items:flex-start">${av(c==='Abonnement'?'Forsikring':c)}<div><b>${esc(c)}</b><small style="color:var(--mu);display:block">${m}</small></div></span></div>`).join('')}</div>`}
-function pig(mood){const w=mood==='w',g=mood==='g';return `<svg viewBox="0 0 80 80" class="pig" role="img" aria-label="Oliver, spareguiden">
+const xmas=()=>{if(S.xmasOff)return false;const d=new Date(),m=d.getMonth()+1;return m===12||(m===1&&d.getDate()<=6)};
+function pig(mood){const w=mood==='w',g=mood==='g',x=xmas();
+ const body=x?`<ellipse cx="40" cy="65" rx="19" ry="12.5" fill="#dc2626"/><path d="M22 71q18 9 36 0l1 3q-19 10-38 0z" fill="#fff"/><g fill="#fff"><circle cx="24" cy="73" r="2.2"/><circle cx="31" cy="76" r="2.4"/><circle cx="40" cy="77.2" r="2.4"/><circle cx="49" cy="76" r="2.4"/><circle cx="56" cy="73" r="2.2"/></g><rect x="21.5" y="63.5" width="37" height="4.4" rx="1" fill="#1f2937"/><rect x="36.5" y="62.8" width="7" height="5.8" rx="1" fill="none" stroke="#fbbf24" stroke-width="1.3"/>`
+ :`<ellipse cx="40" cy="65" rx="19" ry="12.5" fill="#fb923c"/><ellipse cx="40" cy="69" rx="10" ry="7" fill="#fed7aa"/><path d="M25 60c-2 4-1 9 2 11M55 60c2 4 1 9-2 11" fill="none" stroke="#c2410c" stroke-width="2" stroke-linecap="round" opacity=".7"/>`;
+ const collar=x?`<path d="M22.5 54Q40 66 57.5 54L58 60Q40 73 22 60Z" fill="#fff"/><g fill="#fff"><circle cx="24" cy="58.2" r="2.6"/><circle cx="30" cy="62.5" r="2.7"/><circle cx="40" cy="66.4" r="2.8"/><circle cx="50" cy="62.5" r="2.7"/><circle cx="56" cy="58.2" r="2.6"/></g><path d="M27 57.5Q40 66 53 57.5" fill="none" stroke="#e5e7eb" stroke-width="1"/>`
+ :`<path d="M23.5 54.5Q40 65 56.5 54.5L55.5 59Q40 69.5 24.5 59Z" fill="#dc2626"/><path d="M26 56.5Q40 66 54 56.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".9" stroke-dasharray="2 2"/><circle cx="40" cy="64.3" r="1.7" fill="#fbbf24" stroke="#b45309" stroke-width=".7"/>`;
+ const hat=x?`<path d="M27 18C26 8 35 -1 49 -1c9 0 15 5 17 12-5-4-10-2-10 7z" fill="#dc2626"/><path d="M33 8C38 3 45 1 51 2" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/><circle cx="66.5" cy="11" r="5" fill="#fff"/><rect x="23" y="15" width="37" height="8" rx="4" fill="#fff"/><g fill="#fff"><circle cx="27" cy="22" r="2.4"/><circle cx="35" cy="23.4" r="2.5"/><circle cx="44" cy="23.6" r="2.5"/><circle cx="53" cy="23.2" r="2.5"/><circle cx="58" cy="21.5" r="2.2"/></g>`:'';
+ const tag=`<rect x="27.5" y="65.5" width="25" height="10.5" rx="5.2" fill="#fbbf24" stroke="#b45309" stroke-width=".9"/><text x="40" y="73.2" text-anchor="middle" font-size="6.3" font-weight="800" font-family="system-ui,-apple-system,sans-serif" fill="#7c2d12">Oliver</text><circle cx="40" cy="64.6" r="1.6" fill="#fbbf24" stroke="#b45309" stroke-width=".7"/>`;
+ const eye=(cx)=>`<ellipse cx="${cx}" cy="35" rx="4.8" ry="${w?3.7:5.3}" fill="#fff"/><ellipse cx="${cx+.5}" cy="35.4" rx="3.5" ry="${w?2.9:4.4}" fill="#a3b86c"/><ellipse cx="${cx+.5}" cy="35.5" rx="2" ry="${w?2.6:3.8}" fill="#0f172a"/><circle cx="${cx+1.4}" cy="33.8" r="1.1" fill="#fff"/>`;
+ return `<svg viewBox="0 0 80 80" class="pig" role="img" aria-label="Oliver, spareguiden">
  <ellipse cx="40" cy="76" rx="21" ry="3" fill="#000" opacity=".14"/>
  <g class="tl"><path d="M58 68c11 1 15-10 8-18" fill="none" stroke="#f97316" stroke-width="6.5" stroke-linecap="round"/><path d="M65 54l3 4M64 60l4 1" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/></g>
- <ellipse cx="40" cy="65" rx="19" ry="12.5" fill="#fb923c"/><ellipse cx="40" cy="69" rx="10" ry="7" fill="#fed7aa"/>
- <path d="M25 60c-2 4-1 9 2 11M55 60c2 4 1 9-2 11" fill="none" stroke="#c2410c" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+ ${body}
  <rect x="25" y="69" width="10" height="8" rx="4" fill="#fdba74"/><rect x="45" y="69" width="10" height="8" rx="4" fill="#fdba74"/>
  <path d="M17 33L15 9l17 12z" fill="#f97316"/><path d="M63 33l2-24-17 12z" fill="#f97316"/><path d="M20 28l-1-12 9 7z" fill="#fbcfe8"/><path d="M60 28l1-12-9 7z" fill="#fbcfe8"/>
  <ellipse cx="40" cy="38" rx="25.5" ry="21.5" fill="#fb923c"/><ellipse cx="40" cy="30" rx="14" ry="8" fill="#fff" opacity=".12"/>
  <path d="M40 17.5v8M32 18.5l2 6M48 18.5l-2 6" stroke="#c2410c" stroke-width="2.4" stroke-linecap="round"/><path d="M14.5 38h6.5M15.5 45h6.5M65.5 38H59M64.5 45H58" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round"/>
- <ellipse cx="40" cy="47" rx="10.5" ry="7.5" fill="#fed7aa"/>
- <g class="ey"><ellipse cx="30" cy="35" rx="4.6" ry="${w?3.6:5.2}" fill="#fff"/><ellipse cx="50" cy="35" rx="4.6" ry="${w?3.6:5.2}" fill="#fff"/>
- <ellipse cx="30.5" cy="35.5" rx="2.4" ry="${w?2.7:3.9}" fill="#0f172a"/><ellipse cx="50.5" cy="35.5" rx="2.4" ry="${w?2.7:3.9}" fill="#0f172a"/><circle cx="31.4" cy="33.8" r="1.1" fill="#fff"/><circle cx="51.4" cy="33.8" r="1.1" fill="#fff"/></g>
+ <ellipse cx="40" cy="47" rx="10.5" ry="7.5" fill="#fed7aa"/><ellipse cx="40" cy="53" rx="6" ry="3" fill="#fff" opacity=".85"/>
+ <g class="ey">${eye(30)}${eye(50)}</g>
  ${w?'<path d="M24 31l11-3M56 31l-11-3" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round"/>':''}
- <path d="M37.5 43h5l-2.5 3z" fill="#be185d"/>
+ <path d="M37.5 43h5l-2.5 3z" fill="#f472b6" stroke="#be185d" stroke-width=".6" stroke-linejoin="round"/>
  ${w?'<path d="M34 52q6-4 12 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>':g?'<path d="M34 47q3 6 6 0q3 6 6 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="44" r="3" fill="#f472b6" opacity=".5"/><circle cx="58" cy="44" r="3" fill="#f472b6" opacity=".5"/>':'<path d="M34 47q3 4 6 0q3 4 6 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'}
- <path d="M23.5 54.5Q40 65 56.5 54.5L55.5 59Q40 69.5 24.5 59Z" fill="#dc2626"/><path d="M26 56.5Q40 66 54 56.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".9" stroke-dasharray="2 2"/>
- <circle cx="40" cy="64.3" r="1.7" fill="#fbbf24" stroke="#b45309" stroke-width=".7"/>
- <rect x="27.5" y="65.5" width="25" height="10.5" rx="5.2" fill="#fbbf24" stroke="#b45309" stroke-width=".9"/><text x="40" y="73.2" text-anchor="middle" font-size="6.3" font-weight="800" font-family="system-ui,-apple-system,sans-serif" fill="#7c2d12">Oliver</text>
- <circle cx="70" cy="12" r="7" fill="#fbbf24"/><circle cx="70" cy="12" r="4.5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/></svg>`}
+ ${collar}${tag}${hat}
+ ${x?'':'<circle cx="70" cy="12" r="7" fill="#fbbf24"/><circle cx="70" cy="12" r="4.5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>'}</svg>`}
 function guideTips(){const T=[],f=S.fc,cy=+nowM().slice(0,4),[ti,te]=monthSums(mon),net=ti-te,rate=ti>0?net/ti:0;
  const add=(kind,y,ic,t,x,yt)=>T.push({kind,y,ic,t,x,yt});
  const ex=Math.max(1000,Math.min(5000,Math.floor(Math.max(net,0)/2/500)*500));
@@ -422,9 +430,10 @@ function guideTips(){const T=[],f=S.fc,cy=+nowM().slice(0,4),[ti,te]=monthSums(m
  if(!own&&mb>0)add('tip',mb*0.1,'🔑','BSU: skattefradrag og høy rente',`Er du under 34 år og eier ikke bolig, gir BSU 10 % fradrag på inntil 27 500 kr i året, altså 2 750 kr, og ofte bankens beste rente. Maks 300 000 kr totalt.${bsu&&dep('BSU')>0?` Du har ført inn ${kr(dep('BSU'))} i år.`:''}`,`inntil ${kr(mb*0.1)} i skatt`);
  return T.sort((a,b)=>b.y-a.y)}
 let gi=0;
+function snowHtml(){return '<div class="snow">'+Array.from({length:14},(_,i)=>`<i style="left:${(i*37+11)%100}%;animation-delay:${-(i*0.9)%7}s;animation-duration:${6+(i%4)*1.5}s;width:${3+(i%3)}px;height:${3+(i%3)}px"></i>`).join('')+'</div>'}
 function guideInner(){const t=guideTips(),n=t.length;if(!n)return '';gi=gi%n;const x=t[gi],m=x.kind==='warn'?'w':x.kind==='good'?'g':'';
- const hi=m==='w'?'Her er noe du bør se på':m==='g'?'Bra jobbet!':'Slik kan du spare mer',dots=n>1?Array.from({length:Math.min(n,9)},(_,i)=>`<i class="${i===gi%9?'on':''}" onclick="gSet(${i})"></i>`).join(''):'';
- return `<div class="gh">${pig(m)}<div class="gi"><div class="gname">Oliver</div><div class="gsub">${hi}</div><div class="gdots">${dots}</div></div></div>
+ const hi=m==='w'?'Her er noe du bør se på':m==='g'?'Bra jobbet!':xmas()?'God jul! Slik kan du spare mer':'Slik kan du spare mer',dots=n>1?Array.from({length:Math.min(n,9)},(_,i)=>`<i class="${i===gi%9?'on':''}" onclick="gSet(${i})"></i>`).join(''):'';
+ return `${xmas()?snowHtml():''}<div class="gh">${pig(m)}<div class="gi"><div class="gname">Oliver</div><div class="gsub">${hi}</div><div class="gdots">${dots}</div></div></div>
  <div class="gb ${m}"><h4>${x.ic} ${esc(x.t)}</h4><p>${esc(x.x)}</p>${x.yt?`<span class="ys">${esc(x.yt)}</span>`:''}<div class="gf"><span class="k">${gi===0&&x.y>0?'Størst effekt':'Tips '+(gi+1)+' av '+n}</span><div class="gn"><button onclick="allTips()">Alle (${n})</button>${n>1?'<button class="p" onclick="gNext()">Neste ›</button>':''}</div></div></div>`}
 function guideCard(){if(S.guideOff)return '';const h=guideInner();return h?`<div class="card gcard" id="guide"><div id="gin">${h}</div></div>`:''}
 function gNext(){gi++;const e=document.getElementById('gin');if(e)e.innerHTML=guideInner()}
@@ -477,6 +486,7 @@ function restoreAuto(i){const e=autoList()[i];if(!e)return;confirmDel('',()=>{au
 async function backupFile(){const day=new Date().toISOString().slice(0,10),f=new File([JSON.stringify(S)],'okonomi-sikkerhetskopi-'+day+'.json',{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Sikkerhetskopi'});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
  localStorage.setItem('okonomi-lastfile',String(Date.now()));render()}catch(e){}}
+function setXmas(v){if(v)delete S.xmasOff;else S.xmasOff=true;save();render()}
 function setGuide(v){if(v)delete S.guideOff;else S.guideOff=true;save();render()}
 function welcome(){try{if(localStorage.getItem('okonomi-welcome'))return;if(S.inc.length||S.exp.length||S.sav.length||(S.debt||[]).length||localStorage.getItem('okonomi-theme')){localStorage.setItem('okonomi-welcome','1');return}}catch(e){return}
  const pv=(bg,cd,ac)=>`<div class="pv" style="background:${bg}"><i style="height:10px;width:60%;background:${ac}"></i><i style="flex:1;background:${cd}"></i><i style="flex:1;background:${cd}"></i></div>`;
