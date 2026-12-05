@@ -45,11 +45,22 @@ nav button{transition:color .2s ease,transform .12s ease}nav button:active:not(.
 .cf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.cf button{border:0;border-radius:12px;padding:13px;font:inherit;font-weight:650;color:#fff;cursor:pointer;background:#dc2626}.cf button.n{background:var(--bd);color:var(--tx)}
 .dl{display:flex;justify-content:space-between;gap:10px}.sw-more .dl,.sw-more>.mi>.mi-in>div{align-items:flex-start}
 .fb{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd);font-size:14px}.fb button{border:0;background:var(--bd);color:var(--tx);border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
-.gd{display:flex;gap:10px;align-items:flex-end}.gd svg{width:74px;height:74px;flex:none}.gd .pig{animation:bob 3.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
-.gb{flex:1;min-width:0;position:relative;background:var(--card);border:1px solid var(--bd);border-radius:18px 18px 18px 6px;padding:12px 14px}
-.gb h4{margin:0 0 3px;font-size:15px}.gb p{margin:0;font-size:14px;color:var(--tx)}.ys{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:650;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--in) 16%,transparent);color:var(--in)}
+.gcard{background:linear-gradient(145deg,color-mix(in srgb,#fb923c 16%,var(--card)) 0%,var(--card) 62%);border-color:color-mix(in srgb,#fb923c 28%,var(--bd))}
+.gh{display:flex;align-items:center;gap:6px}.gh svg{width:124px;height:124px;flex:none;margin:-6px 0 2px -6px;overflow:visible}
+.gi{min-width:0;flex:1}.gname{font-size:22px;font-weight:750;letter-spacing:-.3px}.gsub{color:var(--mu);font-size:13.5px;margin-top:1px}
+.gdots{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}.gdots i{width:8px;height:8px;border-radius:99px;background:var(--bd);cursor:pointer;transition:width .25s,background .25s}.gdots i.on{width:22px;background:#f97316}
+.gb{position:relative;margin-top:6px;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:14px 15px;box-shadow:0 6px 18px rgba(0,0,0,.08);animation:gin .35s cubic-bezier(.2,.8,.2,1) both}
+.gb::before{content:'';position:absolute;left:46px;top:-7px;width:12px;height:12px;background:var(--card);border-style:solid;border-width:1px 0 0 1px;border-color:inherit;transform:rotate(45deg)}
+.gb h4{margin:0 0 5px;font-size:16px;line-height:1.25}.gb p{margin:0;font-size:14.5px;line-height:1.45;color:var(--tx)}
 .gb.w{border-color:color-mix(in srgb,var(--ex) 55%,var(--bd))}.gb.g{border-color:color-mix(in srgb,var(--in) 55%,var(--bd))}
-.gn{display:flex;gap:8px;margin-top:8px}.gn button{border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;background:var(--bd);color:var(--tx)}.gn button.p{background:var(--ac);color:var(--btx)}
+.ys{display:inline-block;margin-top:9px;font-size:13px;font-weight:700;padding:4px 11px;border-radius:99px;background:color-mix(in srgb,var(--in) 16%,transparent);color:var(--in)}
+.gf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)}.gf .k{font-size:12.5px}
+.gn{display:flex;gap:8px}.gn button{border:0;border-radius:11px;padding:9px 13px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;background:var(--bd);color:var(--tx)}.gn button.p{background:#f97316;color:#fff}.gn button:active{transform:scale(.95)}
+@keyframes gin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes wag{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(12deg)}}@keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}@keyframes bob{50%{transform:translateY(-3px)}}
+.pig{animation:bob 3.4s ease-in-out infinite}.pig .tl{transform-box:fill-box;transform-origin:0% 100%;animation:wag 2.2s ease-in-out infinite}.pig .ey{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+@media (prefers-reduced-motion:reduce){.pig,.pig .tl,.pig .ey,.gb{animation:none!important}}
+.wl .tt svg{width:96px;height:96px;flex:none;overflow:visible}
 .gt{border-left:4px solid var(--sv);padding:4px 0 4px 10px;margin:12px 0}.gt.w{border-color:var(--ex)}.gt.g{border-color:var(--in)}.gt b{display:block}.gt p{margin:2px 0 0;font-size:14px;color:var(--mu)}
 .wl{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px max(24px,env(safe-area-inset-right)) 24px max(24px,env(safe-area-inset-left));animation:fadeIn .35s ease both;transition:opacity .3s ease,transform .3s ease}.wl.out{opacity:0;transform:scale(1.03)}
 .wl .tt{display:flex;gap:12px;align-items:flex-end}.wl h2{margin:0 0 4px;font-size:22px}.wl p{margin:0;color:var(--mu)}
@@ -365,19 +376,23 @@ function cutTips(){const ms=[0,1,2,3,4,5].map(k=>addM(mon,-k)),cs=ms.map(catSums
  return t.sort((a,b)=>b[0]-a[0]).slice(0,4)}
 function cutCard(){const t=cutTips();if(!t.length)return '';return `<div class="card"><div class="k" style="margin-bottom:6px">Forslag til å kutte</div>${t.map(([n,c,m])=>`<div class="row" style="border:0;padding:6px 0;align-items:flex-start"><span class="lh" style="align-items:flex-start">${av(c==='Abonnement'?'Forsikring':c)}<div><b>${esc(c)}</b><small style="color:var(--mu);display:block">${m}</small></div></span></div>`).join('')}</div>`}
 function pig(mood){const w=mood==='w',g=mood==='g';return `<svg viewBox="0 0 80 80" class="pig" role="img" aria-label="Oliver, spareguiden">
- <ellipse cx="40" cy="75" rx="20" ry="3" fill="#000" opacity=".12"/>
- <path d="M60 66c10 0 14-10 8-17" fill="none" stroke="#f97316" stroke-width="6" stroke-linecap="round"/><path d="M66 52l3 4M64 58l4 1" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/>
- <ellipse cx="40" cy="64" rx="18" ry="12" fill="#fb923c"/><ellipse cx="40" cy="68" rx="9" ry="7" fill="#fed7aa"/>
- <rect x="26" y="68" width="9" height="7" rx="3.5" fill="#fdba74"/><rect x="45" y="68" width="9" height="7" rx="3.5" fill="#fdba74"/>
- <path d="M17 33L15 10l17 11z" fill="#f97316"/><path d="M63 33l2-23-17 11z" fill="#f97316"/><path d="M20 28l-1-11 9 6z" fill="#fbcfe8"/><path d="M60 28l1-11-9 6z" fill="#fbcfe8"/>
- <ellipse cx="40" cy="38" rx="25" ry="21" fill="#fb923c"/>
- <path d="M40 18v8M32 19l2 6M48 19l-2 6" stroke="#c2410c" stroke-width="2.4" stroke-linecap="round"/><path d="M15 38h6M16 45h6M65 38h-6M64 45h-6" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round"/>
- <ellipse cx="40" cy="47" rx="10" ry="7.5" fill="#fed7aa"/>
- <ellipse cx="30" cy="35" rx="4.4" ry="${w?3.4:5}" fill="#fff"/><ellipse cx="50" cy="35" rx="4.4" ry="${w?3.4:5}" fill="#fff"/>
- <ellipse cx="30.5" cy="${w?35.5:35.5}" rx="2.3" ry="${w?2.6:3.8}" fill="#0f172a"/><ellipse cx="50.5" cy="${w?35.5:35.5}" rx="2.3" ry="${w?2.6:3.8}" fill="#0f172a"/><circle cx="31.4" cy="33.8" r="1" fill="#fff"/><circle cx="51.4" cy="33.8" r="1" fill="#fff"/>
+ <ellipse cx="40" cy="76" rx="21" ry="3" fill="#000" opacity=".14"/>
+ <g class="tl"><path d="M58 68c11 1 15-10 8-18" fill="none" stroke="#f97316" stroke-width="6.5" stroke-linecap="round"/><path d="M65 54l3 4M64 60l4 1" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/></g>
+ <ellipse cx="40" cy="65" rx="19" ry="12.5" fill="#fb923c"/><ellipse cx="40" cy="69" rx="10" ry="7" fill="#fed7aa"/>
+ <path d="M25 60c-2 4-1 9 2 11M55 60c2 4 1 9-2 11" fill="none" stroke="#c2410c" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+ <rect x="25" y="69" width="10" height="8" rx="4" fill="#fdba74"/><rect x="45" y="69" width="10" height="8" rx="4" fill="#fdba74"/>
+ <path d="M17 33L15 9l17 12z" fill="#f97316"/><path d="M63 33l2-24-17 12z" fill="#f97316"/><path d="M20 28l-1-12 9 7z" fill="#fbcfe8"/><path d="M60 28l1-12-9 7z" fill="#fbcfe8"/>
+ <ellipse cx="40" cy="38" rx="25.5" ry="21.5" fill="#fb923c"/><ellipse cx="40" cy="30" rx="14" ry="8" fill="#fff" opacity=".12"/>
+ <path d="M40 17.5v8M32 18.5l2 6M48 18.5l-2 6" stroke="#c2410c" stroke-width="2.4" stroke-linecap="round"/><path d="M14.5 38h6.5M15.5 45h6.5M65.5 38H59M64.5 45H58" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round"/>
+ <ellipse cx="40" cy="47" rx="10.5" ry="7.5" fill="#fed7aa"/>
+ <g class="ey"><ellipse cx="30" cy="35" rx="4.6" ry="${w?3.6:5.2}" fill="#fff"/><ellipse cx="50" cy="35" rx="4.6" ry="${w?3.6:5.2}" fill="#fff"/>
+ <ellipse cx="30.5" cy="35.5" rx="2.4" ry="${w?2.7:3.9}" fill="#0f172a"/><ellipse cx="50.5" cy="35.5" rx="2.4" ry="${w?2.7:3.9}" fill="#0f172a"/><circle cx="31.4" cy="33.8" r="1.1" fill="#fff"/><circle cx="51.4" cy="33.8" r="1.1" fill="#fff"/></g>
  ${w?'<path d="M24 31l11-3M56 31l-11-3" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round"/>':''}
  <path d="M37.5 43h5l-2.5 3z" fill="#be185d"/>
  ${w?'<path d="M34 52q6-4 12 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>':g?'<path d="M34 47q3 6 6 0q3 6 6 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="44" r="3" fill="#f472b6" opacity=".5"/><circle cx="58" cy="44" r="3" fill="#f472b6" opacity=".5"/>':'<path d="M34 47q3 4 6 0q3 4 6 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'}
+ <path d="M23.5 54.5Q40 65 56.5 54.5L55.5 59Q40 69.5 24.5 59Z" fill="#dc2626"/><path d="M26 56.5Q40 66 54 56.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".9" stroke-dasharray="2 2"/>
+ <circle cx="40" cy="64.3" r="1.7" fill="#fbbf24" stroke="#b45309" stroke-width=".7"/>
+ <rect x="27.5" y="65.5" width="25" height="10.5" rx="5.2" fill="#fbbf24" stroke="#b45309" stroke-width=".9"/><text x="40" y="73.2" text-anchor="middle" font-size="6.3" font-weight="800" font-family="system-ui,-apple-system,sans-serif" fill="#7c2d12">Oliver</text>
  <circle cx="70" cy="12" r="7" fill="#fbbf24"/><circle cx="70" cy="12" r="4.5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/></svg>`}
 function guideTips(){const T=[],f=S.fc,cy=+nowM().slice(0,4),[ti,te]=monthSums(mon),net=ti-te,rate=ti>0?net/ti:0;
  const add=(kind,y,ic,t,x,yt)=>T.push({kind,y,ic,t,x,yt});
@@ -408,9 +423,12 @@ function guideTips(){const T=[],f=S.fc,cy=+nowM().slice(0,4),[ti,te]=monthSums(m
  return T.sort((a,b)=>b.y-a.y)}
 let gi=0;
 function guideInner(){const t=guideTips(),n=t.length;if(!n)return '';gi=gi%n;const x=t[gi],m=x.kind==='warn'?'w':x.kind==='good'?'g':'';
- return `<div class="gd">${pig(m)}<div class="gb ${m}"><h4>${x.ic} ${esc(x.t)}</h4><p>${esc(x.x)}</p>${x.yt?`<span class="ys">${esc(x.yt)}</span>`:''}<div class="k" style="margin-top:6px">${gi===0&&x.y>0?'Størst effekt på sparingen din':'Tips '+(gi+1)+' av '+n}</div><div class="gn"><button class="p" onclick="gNext()">Neste tips</button><button onclick="allTips()">Alle tips (${n})</button></div></div></div>`}
-function guideCard(){if(S.guideOff)return '';const h=guideInner();return h?`<div class="card" id="guide" style="padding-bottom:12px"><div class="k" style="margin-bottom:6px">Oliver, spareguiden din</div><div id="gin">${h}</div></div>`:''}
+ const hi=m==='w'?'Her er noe du bør se på':m==='g'?'Bra jobbet!':'Slik kan du spare mer',dots=n>1?Array.from({length:Math.min(n,9)},(_,i)=>`<i class="${i===gi%9?'on':''}" onclick="gSet(${i})"></i>`).join(''):'';
+ return `<div class="gh">${pig(m)}<div class="gi"><div class="gname">Oliver</div><div class="gsub">${hi}</div><div class="gdots">${dots}</div></div></div>
+ <div class="gb ${m}"><h4>${x.ic} ${esc(x.t)}</h4><p>${esc(x.x)}</p>${x.yt?`<span class="ys">${esc(x.yt)}</span>`:''}<div class="gf"><span class="k">${gi===0&&x.y>0?'Størst effekt':'Tips '+(gi+1)+' av '+n}</span><div class="gn"><button onclick="allTips()">Alle (${n})</button>${n>1?'<button class="p" onclick="gNext()">Neste ›</button>':''}</div></div></div>`}
+function guideCard(){if(S.guideOff)return '';const h=guideInner();return h?`<div class="card gcard" id="guide"><div id="gin">${h}</div></div>`:''}
 function gNext(){gi++;const e=document.getElementById('gin');if(e)e.innerHTML=guideInner()}
+function gSet(i){gi=i;const e=document.getElementById('gin');if(e)e.innerHTML=guideInner()}
 function allTips(){const t=guideTips();sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Alle tips fra Oliver</b><div class="k">Sortert etter hva som kan spare mest. Tallene er grove anslag.</div><div style="max-height:62vh;overflow:auto;margin-top:6px">${t.map(x=>`<div class="gt ${x.kind==='warn'?'w':x.kind==='good'?'g':''}"><b>${x.ic} ${esc(x.t)}</b><p>${esc(x.x)}</p>${x.yt?`<span class="ys">${esc(x.yt)}</span>`:''}</div>`).join('')}</div></div>`)}
 function copyPrev(k){const c=prevCand(k);c.forEach(i=>{const o=Object.assign({},i,{id:uid(),month:mon});delete o.ov;S[k].push(o)});save();render()}
 function list(k){
