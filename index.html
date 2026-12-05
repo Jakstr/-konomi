@@ -128,7 +128,7 @@ const INC=['Lønn','Salg','Ekstraarbeid','Overtid','Annet'];
 const EXP=['Huslån','Billån','Kommunale avgifter','Strøm','Forsikring','Mat','Transport','Mobil og internett','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1796501217';
+const VERSION='0.6';const BUILD='1796501377';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -499,7 +499,7 @@ function swEnd(){if(!drag)return;const d=drag;drag=null;
  else if(!d.lock){if(d.t.closest&&d.t.closest('.av.pk'))return;if(d.f===swOpen)swClose();else if(d.f.parentElement.classList.contains('nt'))return;else{const w=d.f.parentElement,id=w.dataset.id;w.classList.toggle('xp');w.classList.contains('xp')?swExp.add(id):swExp.delete(id)}}}
 document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',swEnd);
 let pgs=null;
-document.addEventListener('pointerdown',e=>{pgs=null;if(tab!=='inc'&&tab!=='exp')return;if(!e.target.closest('#app')||e.target.closest('.sw-front,input,select,textarea,#sheet,.wl'))return;if(e.clientX<24)return;pgs={x:e.clientX,y:e.clientY,t:Date.now()}});
+document.addEventListener('pointerdown',e=>{pgs=null;if(tab!=='inc'&&tab!=='exp')return;if(e.target.closest('.sw-front,input,select,textarea,button,#sheet,.wl,.upd,nav,#rcv'))return;if(e.clientX<24)return;pgs={x:e.clientX,y:e.clientY,t:Date.now()}});
 document.addEventListener('pointerup',e=>{const g=pgs;pgs=null;if(!g||(tab!=='inc'&&tab!=='exp'))return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2&&Date.now()-g.t<800)shift(dx<0?1:-1)});
 document.addEventListener('pointercancel',()=>{pgs=null});
