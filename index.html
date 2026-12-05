@@ -89,7 +89,9 @@ function formHtml(k){const isS=k==='sav',cats=k==='inc'?INC:k==='exp'?EXP:SAV;
  return `<form onsubmit="add(event,'${k}')">
  <select name="cat">${cats.map(c=>`<option>${c}</option>`).join('')}</select>
  <input name="name" placeholder="${isS?'Navn (valgfritt, f.eks. Aksjefond)':'Beskrivelse (valgfritt)'}">
- <input name="amt" type="number" inputmode="decimal" step="any" min="0" placeholder="${isS?'Verdi (kr)':'Beløp (kr)'}" required>
+ ${k==='inc'?'<input name="gross" type="number" inputmode="decimal" step="any" min="0" placeholder="Før skatt (kr, valgfritt)" oninput="taxPv()">':''}
+ <input name="amt" type="number" inputmode="decimal" step="any" min="0" placeholder="${isS?'Verdi (kr)':k==='inc'?'Etter skatt (kr)':'Beløp (kr)'}" ${k==='inc'?'oninput="taxPv()"':''} required>
+ ${k==='inc'?'<div id="taxpv" class="k"></div>':''}
  ${isS?'<input name="dep" type="number" inputmode="decimal" step="any" min="0" placeholder="Innskutt hittil i kr (valgfritt)">':''}
  ${isS?'':'<label class="c"><input type="checkbox" name="rec" checked> Fast hver måned (kan justeres for enkeltmåneder etterpå)</label>'}
  <button class="b" style="background:var(--${k==='inc'?'in':k==='exp'?'ex':'sv'})">Legg til</button></form>`}
@@ -97,6 +99,8 @@ function openSheet(k){k=k||(['inc','exp','sav'].includes(tab)?tab:'exp');
  const N={inc:'Inntekt',exp:'Utgift',sav:'Sparing'};
  document.getElementById('sheet').innerHTML=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><div class="seg">${['inc','exp','sav'].map(x=>`<button data-t="${x}" class="${x===k?'on':''}" onclick="openSheet('${x}')">${N[x]}</button>`).join('')}</div>${formHtml(k)}</div>`;
  setTimeout(()=>{const a=document.querySelector('#sheet [name=amt]');if(a)a.focus()},50)}
+function taxPv(){const f=document.querySelector('#sheet form'),el=document.getElementById('taxpv');if(!f||!el)return;const g=parseFloat(f.gross.value),n=parseFloat(f.amt.value);
+ el.textContent=g>0&&n>=0?(n>g?'Etter skatt er høyere enn før skatt':'Beregnet skatteprosent: '+((1-n/g)*100).toFixed(1).replace('.',',')+' % (trekk '+kr(g-n)+')'):''}
 function closeSheet(){document.getElementById('sheet').innerHTML=''}
 function openUpd(id){const x=S.sav.find(i=>i.id===id);if(!x)return;
  document.getElementById('sheet').innerHTML=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>${esc(x.name||x.type)}</b><div class="k" style="margin:2px 0 10px">Nåværende verdi ${kr(x.val)}</div>
@@ -151,7 +155,7 @@ function list(k){
  ${items.length?items.map(i=>`<div class="row"><div>${esc(i.name||i.cat||i.type)}<small>${esc(isS?i.type:i.cat)}${i.rec===false?' · engang':i.rec?(i.ov&&i.ov[mon]!=null?' · fast, endret denne måneden (fast '+kr(i.amt)+')':' · fast'):''}${isS?' · innskutt '+kr(depOf(i)):''}${isS&&i.upd?' · oppdatert '+new Date(i.upd).toLocaleDateString('nb-NO',{day:'numeric',month:'short'}):''}</small></div><div style="text-align:right"><b>${kr(amtOf(i))}</b>${isS?`<button style="font-size:13px;color:var(--sv);display:block;margin-left:auto;padding:2px 0" onclick="openUpd('${i.id}')">Endre verdi</button>`:`<button style="font-size:13px;color:var(--${k==='inc'?'in':'ex'});display:block;margin-left:auto;padding:2px 0" onclick="openAmt('${k}','${i.id}')">${i.rec?'Endre denne måneden':'Endre'}</button>`}</div><button onclick="del('${k}','${i.id}')" aria-label="Slett">×</button></div>`).join(''):'<div class="em">Ingenting lagt inn ennå. Trykk + for å legge til.</div>'}</div>`+(isS?forecast()+yearly():'')}
 function add(ev,k){ev.preventDefault();const f=new FormData(ev.target),a=parseFloat(f.get('amt'));if(!(a>=0))return;let o;
  if(k==='sav'){const d=parseFloat(f.get('dep'));o={id:uid(),type:f.get('cat'),name:f.get('name').trim(),val:a,dep:d>=0?d:a,upd:Date.now()}}
- else o={id:uid(),cat:f.get('cat'),name:f.get('name').trim(),amt:a,rec:f.get('rec')==='on',month:mon};
+ else{o={id:uid(),cat:f.get('cat'),name:f.get('name').trim(),amt:a,rec:f.get('rec')==='on',month:mon};const g=parseFloat(f.get('gross'));if(k==='inc'&&g>0)o.gross=g}
  S[k].push(o);save();closeSheet();tab=k;render();scrollTo(0,0)}
 function del(k,id){S[k]=S[k].filter(i=>i.id!==id);save();render()}
 function render(){
