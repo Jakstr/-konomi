@@ -439,6 +439,8 @@ function guideCard(){if(S.guideOff)return '';const h=guideInner();return h?`<div
 function gNext(){gi++;const e=document.getElementById('gin');if(e)e.innerHTML=guideInner()}
 function gSet(i){gi=i;const e=document.getElementById('gin');if(e)e.innerHTML=guideInner()}
 function allTips(){const t=guideTips();sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Alle tips fra Oliver</b><div class="k">Sortert etter hva som kan spare mest. Tallene er grove anslag.</div><div style="max-height:62vh;overflow:auto;margin-top:6px">${t.map(x=>`<div class="gt ${x.kind==='warn'?'w':x.kind==='good'?'g':''}"><b>${x.ic} ${esc(x.t)}</b><p>${esc(x.x)}</p>${x.yt?`<span class="ys">${esc(x.yt)}</span>`:''}</div>`).join('')}</div></div>`)}
+function normRec(k){const g={};(S[k]||[]).forEach(i=>{if(i.rec&&i.name&&i.month)(g[i.cat+'|'+i.name.trim().toLowerCase()]=g[i.cat+'|'+i.name.trim().toLowerCase()]||[]).push(i)});
+ Object.values(g).forEach(l=>{l.sort((a,b)=>a.month<b.month?-1:a.month>b.month?1:0);for(let n=0;n<l.length-1;n++){const nx=l.slice(n+1).find(x=>x.month>l[n].month);if(!nx)continue;const e=addM(nx.month,-1);if(!l[n].end||l[n].end>e)l[n].end=e}})}
 function copyPrev(k){const c=prevCand(k);c.forEach(i=>{const o=Object.assign({},i,{id:uid(),month:mon});delete o.ov;S[k].push(o)});save();render()}
 function list(k){
  const isS=k==='sav',items=isS?S.sav:S[k].filter(inMon),tot=isS?totSav():sum(items);
@@ -452,7 +454,7 @@ function list(k){
 function add(ev,k){ev.preventDefault();const f=new FormData(ev.target),a=parseFloat(f.get('amt'));if(!(a>=0))return;let o;
  if(k==='sav'){const d=parseFloat(f.get('dep'));o={id:uid(),type:f.get('cat'),name:f.get('name').trim(),val:a,dep:d>=0?d:a,upd:Date.now()}}
  else{o={id:uid(),cat:f.get('cat'),name:f.get('name').trim(),amt:a,rec:f.get('rec')==='on',month:mon};const g=parseFloat(f.get('gross'));if(k==='inc'&&g>0)o.gross=g}
- if(k==='sav'&&f.get('start'))o.start=f.get('start');const nt=f.get('note').trim();if(nt)o.note=nt;if(k==='exp'&&f.get('sub')==='on')o.sub=true;const shv=shFrom(f);if(k==='exp'&&shv)o.sh=shv;S[k].push(o);save();closeSheet();tab=k;render();scrollTo(0,0)}
+ if(k==='sav'&&f.get('start'))o.start=f.get('start');const nt=f.get('note').trim();if(nt)o.note=nt;if(k==='exp'&&f.get('sub')==='on')o.sub=true;const shv=shFrom(f);if(k==='exp'&&shv)o.sh=shv;S[k].push(o);if(o.rec&&o.name)normRec(k);save();closeSheet();tab=k;render();scrollTo(0,0)}
 let _cd=null;
 function confirmDel(name,fn,ti,tx,bt){_cd=fn;sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>${ti||'Slette'+(name?' «'+esc(name)+'»':'')+'?'}</b><div class="k" style="margin-top:4px">${tx||'Dette kan ikke angres.'}</div><div class="cf"><button class="n" onclick="closeSheet()">Avbryt</button><button onclick="const f=_cd;_cd=null;closeSheet();f&&f()">${bt||'Slett'}</button></div></div>`)}
 function endRec(k,id){const x=S[k].find(i=>i.id===id);if(!x)return;closeSheet();x.end=addM(mon,-1);save();render()}
@@ -506,8 +508,9 @@ function render(){swOpen=null;
  document.getElementById('nav').innerHTML=['ov','inc','+','exp','sav'].map(t=>t==='+'?`<button class="fab" onclick="openSheet()" aria-label="Legg til"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>`:`<button data-t="${t}" class="${t===tab?'on':''}" onclick="tab='${t}';render();scrollTo(0,0)"><span class="ic">${ICONS[t]}</span>${TABS.find(x=>x[0]===t)[1]}</button>`).join('');
  document.getElementById('app').innerHTML=`<div class="top"><h1>${TABS.find(t=>t[0]===tab)[1]}</h1><button class="gear ${tab==='set'?'on':''}" onclick="tab=tab==='set'?'ov':'set';render();scrollTo(0,0)" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>`+(tab==='ov'?ov():tab==='set'?settings():list(tab));
 }
+if(!S.mig2){normRec('inc');normRec('exp');S.mig2=true}
 autoSnap();
-if(S.sav.length)save();
+if(S.sav.length)save();else save();
 render();
 welcome();
 </script></body></html>
