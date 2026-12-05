@@ -114,7 +114,7 @@ const INC=['Lønn','Salg','Ekstraarbeid','Overtid','Annet'];
 const EXP=['Huslån','Billån','Kommunale avgifter','Strøm','Forsikring','Mat','Transport','Mobil og internett','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1796499278';
+const VERSION='0.6';const BUILD='1796499404';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -492,7 +492,7 @@ async function backupFile(){const day=new Date().toISOString().slice(0,10),f=new
  localStorage.setItem('okonomi-lastfile',String(Date.now()));render()}catch(e){}}
 function setXmas(v){if(v)delete S.xmasOff;else S.xmasOff=true;save();render()}
 let updShown=false;
-async function checkUpd(){if(updShown||location.protocol==='file:')return;try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),b=(t.match(/const BUILD='1796499278']*)'/)||[])[1],v=(t.match(/const VERSION='([^']*)'/)||[])[1];
+async function checkUpd(){if(updShown||location.protocol==='file:')return;try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),b=(t.match(/BUILD='([^']*)'/)||[])[1],v=(t.match(/VERSION='([^']*)'/)||[])[1];
  if(b&&b!==BUILD){updShown=true;const d=document.createElement('div');d.className='upd';d.id='updbar';d.innerHTML=`<span><b>Ny versjon er klar${v&&v!==VERSION?' ('+esc(v)+')':''}</b>Oppdater for å få siste endringer. Dataene dine beholdes.</span><button class="n" onclick="document.getElementById('updbar').remove();updShown=false;setTimeout(()=>{updShown=false},600000)">Senere</button><button onclick="doUpd()">Oppdater</button>`;document.body.appendChild(d)}}catch(e){}}
 function doUpd(){try{save()}catch(e){}location.replace(location.pathname+'?v='+Date.now())}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);setTimeout(checkUpd,2500);
