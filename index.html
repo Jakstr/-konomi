@@ -87,7 +87,7 @@ const INC=['Lønn','Salg','Ekstraarbeid','Overtid','Annet'];
 const EXP=['Huslån','Billån','Kommunale avgifter','Strøm','Forsikring','Mat','Transport','Mobil og internett','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekt'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.2';
+const VERSION='0.3';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -145,22 +145,40 @@ function histChart(){const ks=Object.keys(S.hist).sort();if(ks.length<2)return '
  <div class="k" style="margin-top:6px">${kr(vals[0])} → ${kr(vals[vals.length-1])}</div>`}
 function greet(){const h=new Date().getHours();return h<5?'God natt':h<10?'God morgen':h<17?'God dag':'God kveld'}
 function over(){return EXP.filter(c=>S.bud[c]>0&&S.exp.filter(i=>inMon(i)&&i.cat===c).reduce((t,i)=>t+amtOf(i),0)>S.bud[c])}
+function leftCard(i,e){const ti=sum(i),fx=sum(e.filter(x=>x.rec)),one=sum(e.filter(x=>!x.rec)),after=ti-fx,left=after-one,now=new Date(),cur=mon===now.toISOString().slice(0,7),dl=cur?new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1:0;
+ if(!i.length&&!e.length)return '';
+ return `<div class="card"><div class="k" style="margin-bottom:6px">Igjen å bruke</div>
+ <div class="row" style="border:0;padding:3px 0"><span>Inntekter</span><span>${kr(ti)}</span></div><div class="row" style="border:0;padding:3px 0"><span>Faste utgifter</span><span class="ex">−${kr(fx)}</span></div>
+ <div class="row" style="border:0;padding:3px 0"><b>Etter faste utgifter</b><b>${kr(after)}</b></div><div class="row" style="border:0;padding:3px 0"><span>Engangsutgifter</span><span class="ex">−${kr(one)}</span></div>
+ <div class="row" style="border-top:1px solid var(--bd);margin-top:4px;padding:8px 0 0"><b>Igjen</b><b class="v ${left<0?'ex':'in'}" style="font-size:20px">${kr(left)}</b></div>
+ ${cur&&left>0?`<div class="k" style="margin-top:4px">Det tilsvarer ca ${kr(left/dl)} per dag resten av måneden (${dl} dager).</div>`:''}</div>`}
+function yearCard(){const y=mon.slice(0,4),nm=new Date().toISOString().slice(0,7),ms=Array.from({length:12},(_,k)=>y+'-'+String(k+1).padStart(2,'0')).filter(m=>m<=nm),d=ms.map(monthSums),ti=d.reduce((t,x)=>t+x[0],0),te=d.reduce((t,x)=>t+x[1],0);
+ if(!ti&&!te)return '';
+ const cat={};ms.forEach(m=>S.exp.filter(x=>inM(x,m)).forEach(x=>cat[x.cat]=(cat[x.cat]||0)+amtAt(x,m)));
+ const top=Object.entries(cat).sort((a,b)=>b[1]-a[1]).slice(0,3),act=d.map((x,k)=>[k,x]).filter(x=>x[1][0]||x[1][1]),best=act.reduce((b,x)=>x[1][0]-x[1][1]>b[1][0]-b[1][1]?x:b,act[0]),rate=ti>0?Math.round((ti-te)/ti*100):0;
+ return `<div class="card"><div class="k" style="margin-bottom:6px">Året ${y}${y===nm.slice(0,4)?' hittil':''}</div>
+ <div class="grid"><div><div class="k">Inntekt</div><b class="in">${kr(ti)}</b></div><div><div class="k">Utgift</div><b class="ex">${kr(te)}</b></div></div>
+ <div class="row" style="border:0;padding:8px 0 0"><span>Overskudd</span><b>${kr(ti-te)}${ti>0?' ('+rate+' %)':''}</b></div>
+ ${best?`<div class="row" style="border:0;padding:3px 0"><span>Beste måned</span><span>${cap(MNL(ms[best[0]]))}</span></div>`:''}
+ ${top.length?`<div class="k" style="margin-top:8px">Største utgifter</div>`+top.map(([c,v])=>`<div class="row" style="border:0;padding:3px 0"><span class="lh">${av(c)}<span>${esc(c)}</span></span><span>${kr(v)}</span></div>`).join(''):''}</div>`}
 function ov(){
  const i=S.inc.filter(inMon),e=S.exp.filter(inMon),ti=sum(i),te=sum(e),net=ti-te,ts=totSav();
  const yy=mon.slice(0,4),dep=S.yr.filter(e=>String(e.year)===yy).reduce((t,e)=>t+e.amt,0),ent=by(e,'cat'),ov_=over();
  return `<div class="hero"><div class="g">${greet()}</div><div class="t">Total sparing</div><div class="big">${kr(ts)}</div>
  <div class="hr"><div><span>Til overs i ${MNL(mon)}</span><b>${kr(net)}</b></div><div><span>Satt inn i sparing ${yy}</span><b>${kr(dep)}</b></div></div></div>`+monthBar()+`<div class="grid"><div class="card"><div class="k">Inntekter</div><div class="v in">${kr(ti)}</div></div>
  <div class="card"><div class="k">Utgifter</div><div class="v ex">${kr(te)}</div></div></div>
+ ${leftCard(i,e)}
  ${ov_.length?`<div class="card" style="border-color:var(--ex)"><b class="ex">Over budsjett</b><div class="k" style="margin-top:2px">${ov_.map(esc).join(', ')} denne måneden</div></div>`:''}
  <div class="card"><div class="k" style="margin-bottom:10px">Utgifter etter kategori</div>${e.length?donut(ent,te,ent.map((x,j)=>colOf(x[0],j))):'<div class="em">Ingen utgifter denne måneden</div>'}</div>
  <div class="card"><div class="row" style="border:0;padding:0"><span class="k">Inntekt mot utgift, 6 måneder</span><span class="k"><span style="color:var(--in)">●</span> inn <span style="color:var(--ex)">●</span> ut</span></div>${monthsChart()}</div>
+ ${yearCard()}
  <div class="card"><div class="k" style="margin-bottom:8px">Sparing over tid</div>${histChart()}</div>
  <div class="card"><div class="k">Total sparing</div><div class="v">${kr(ts)}</div>${bars(by(S.sav,'type'),ts)}</div>
 `}
 const swExp=new Set();
 function spark(v){const W=300,H=36,l=lineArea(v,W,H,3),c=v[v.length-1]>=v[0]?'var(--in)':'var(--ex)';return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:36px;display:block" preserveAspectRatio="none"><path d="${l.ln}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`}
 function swMore(i){const d=depOf(i),g=(i.val||0)-d,pc=d>0?' ('+(g>=0?'+':'−')+Math.abs(g/d*100).toFixed(1).replace('.',',')+' %)':'',col=g>0?'var(--in)':g<0?'var(--ex)':'var(--tx)';
- return `<div><span>Innskutt</span><span>${kr(d)}</span></div><div><span>Avkastning</span><b style="color:${col};font-weight:600">${g>0?'+':g<0?'−':''}${kr(Math.abs(g))}${pc}</b></div>${i.h&&i.h.length>=2?`<div style="display:block"><span style="display:block;margin-bottom:2px">Utvikling</span>${spark(i.h.map(p=>p.v))}</div>`:''}${i.upd?`<div><span>Oppdatert</span><span>${new Date(i.upd).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})}</span></div>`:''}`}
+ return `${i.note?`<div><span>Notat</span><span style="text-align:right">${esc(i.note)}</span></div>`:''}<div><span>Innskutt</span><span>${kr(d)}</span></div><div><span>Avkastning</span><b style="color:${col};font-weight:600">${g>0?'+':g<0?'−':''}${kr(Math.abs(g))}${pc}</b></div>${i.h&&i.h.length>=2?`<div style="display:block"><span style="display:block;margin-bottom:2px">Utvikling</span>${spark(i.h.map(p=>p.v))}</div>`:''}${i.upd?`<div><span>Oppdatert</span><span>${new Date(i.upd).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})}</span></div>`:''}`}
 function settings(){const t=effTheme();
  return `<div class="card"><b>Utseende</b><div class="seg" style="grid-template-columns:1fr 1fr;margin:10px 0 0"><button class="${t==='light'?'on':''}" onclick="setTheme('light')">Lys modus</button><button class="${t==='dark'?'on':''}" onclick="setTheme('dark')">Mørk modus</button></div></div>
  <div class="card"><b>Sikkerhetskopi</b><p class="k">Dataene lagres kun på denne enheten, i nettleseren. Kopier teksten for sikkerhetskopi eller for å flytte dem til en annen enhet, og lim inn der.</p>
@@ -181,6 +199,7 @@ function formHtml(k){const isS=k==='sav',cats=k==='inc'?INC:k==='exp'?EXP:SAV;
  ${k==='inc'?'<input name="gross" type="number" inputmode="decimal" step="any" min="0" placeholder="Før skatt (kr, valgfritt)" oninput="taxPv()">':''}
  <input name="amt" type="number" inputmode="decimal" step="any" min="0" placeholder="${isS?'Verdi (kr)':k==='inc'?'Etter skatt (kr)':'Beløp (kr)'}" ${k==='inc'?'oninput="taxPv()"':''} required>
  ${k==='inc'?'<div id="taxpv" class="k"></div>':''}
+ <input name="note" placeholder="Notat (valgfritt)">
  ${isS?'<input name="dep" type="number" inputmode="decimal" step="any" min="0" placeholder="Innskutt hittil i kr (valgfritt)">':''}
  ${isS?'':'<label class="c"><input type="checkbox" name="rec" checked> Fast hver måned (kan justeres for enkeltmåneder etterpå)</label>'}
  <button class="b" style="background:var(--${k==='inc'?'in':k==='exp'?'ex':'sv'})">Legg til</button></form>`}
@@ -195,15 +214,16 @@ function sheetShow(html){const sh=document.getElementById('sheet'),was=sh.innerH
 function closeSheet(){const sh=document.getElementById('sheet');if(!sh.innerHTML.trim())return;sh.classList.add('closing');setTimeout(()=>{if(sh.classList.contains('closing')){sh.innerHTML='';sh.classList.remove('closing')}},220)}
 function openUpd(id){const x=S.sav.find(i=>i.id===id);if(!x)return;
  sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>${esc(x.name||x.type)}</b><div class="k" style="margin:2px 0 10px">Nåværende verdi ${kr(x.val)}</div>
- <form onsubmit="saveUpd(event,'${id}')"><div class="k">Verdi i dag (kr)</div><input name="v" type="number" inputmode="decimal" step="any" min="0" required value="${Math.round(x.val)}"><div class="k">Innskutt totalt hittil (kr)</div><input name="d" type="number" inputmode="decimal" step="any" min="0" value="${Math.round(depOf(x))}"><button class="b" style="background:var(--sv)">Lagre</button></form></div>`);
+ <form onsubmit="saveUpd(event,'${id}')"><div class="k">Verdi i dag (kr)</div><input name="v" type="number" inputmode="decimal" step="any" min="0" required value="${Math.round(x.val)}"><div class="k">Innskutt totalt hittil (kr)</div><input name="d" type="number" inputmode="decimal" step="any" min="0" value="${Math.round(depOf(x))}"><div class="k">Notat</div><input name="note" value="${esc(x.note||'')}" placeholder="Notat (valgfritt)"><button class="b" style="background:var(--sv)">Lagre</button></form></div>`);
  setTimeout(()=>{const a=document.querySelector('#sheet [name=v]');if(a){a.focus();a.select()}},50)}
-function saveUpd(ev,id){ev.preventDefault();const x=S.sav.find(i=>i.id===id);const fd=new FormData(ev.target),v=parseFloat(fd.get('v')),d=parseFloat(fd.get('d'));if(!x||!(v>=0))return;x.val=v;x.dep=d>=0?d:v;x.upd=Date.now();save();closeSheet();render()}
+function saveUpd(ev,id){ev.preventDefault();const x=S.sav.find(i=>i.id===id);const fd=new FormData(ev.target),v=parseFloat(fd.get('v')),d=parseFloat(fd.get('d'));if(!x||!(v>=0))return;const nt=fd.get('note').trim();if(nt)x.note=nt;else delete x.note;x.val=v;x.dep=d>=0?d:v;x.upd=Date.now();save();closeSheet();render()}
 function openAmt(k,id){const x=S[k].find(i=>i.id===id);if(!x)return;const ch=x.rec&&x.ov&&x.ov[mon]!=null,mn=new Date(mon+'-01T12:00:00').toLocaleDateString('nb-NO',{month:'long',year:'numeric'});
  sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>${esc(x.name||x.cat)}</b><div class="k" style="margin:2px 0 10px">${x.rec?`Fast beløp ${kr(x.amt)}. Endringen gjelder bare ${mn}.`:'Endrer beløpet.'}</div>
- <form onsubmit="saveAmt(event,'${k}','${id}')"><div class="k">${x.rec?'Faktisk beløp for '+mn+' (kr)':'Beløp (kr)'}</div><input name="v" type="number" inputmode="decimal" step="any" min="0" required value="${Math.round(amtOf(x))}"><button class="b" style="background:var(--${k==='inc'?'in':'ex'})">Lagre</button>
+ <form onsubmit="saveAmt(event,'${k}','${id}')"><div class="k">${x.rec?'Faktisk beløp for '+mn+' (kr)':'Beløp (kr)'}</div><input name="v" type="number" inputmode="decimal" step="any" min="0" required value="${Math.round(amtOf(x))}"><div class="k">Notat</div><input name="note" value="${esc(x.note||'')}" placeholder="Notat (valgfritt)"><button class="b" style="background:var(--${k==='inc'?'in':'ex'})">Lagre</button>
  ${x.rec&&ch?`<button type="button" class="b" style="background:var(--bd);color:var(--tx)" onclick="resetAmt('${k}','${id}')">Tilbake til fast beløp</button>`:''}${x.rec?`<label class="c"><input type="checkbox" name="all"> Gjør dette til nytt fast beløp for alle måneder</label>`:''}</form></div>`);
  setTimeout(()=>{const a=document.querySelector('#sheet [name=v]');if(a){a.focus();a.select()}},50)}
 function saveAmt(ev,k,id){ev.preventDefault();const x=S[k].find(i=>i.id===id),fd=new FormData(ev.target),v=parseFloat(fd.get('v'));if(!x||!(v>=0))return;
+ const nt=fd.get('note').trim();if(nt)x.note=nt;else delete x.note;
  if(!x.rec||fd.get('all')==='on'){x.amt=v;if(x.ov)delete x.ov[mon]}else{x.ov=x.ov||{};x.ov[mon]=v}save();closeSheet();render()}
 function resetAmt(k,id){const x=S[k].find(i=>i.id===id);if(x&&x.ov)delete x.ov[mon];save();closeSheet();render()}
 function proj(start,dep,m,y,r){const rm=Math.pow(1+r/100,1/12)-1,pts=[{t:0,v:start,d:dep}];let v=start,d=dep;
@@ -266,19 +286,21 @@ function budgetCard(){const sp={};S.exp.filter(inMon).forEach(i=>sp[i.cat]=(sp[i
  return `<div style="margin-top:12px"><div class="row" style="border:0;padding:0"><span class="lh">${av(c)}<span>${esc(c)}</span></span><span class="k">${kr(x)}${b>0?' av '+kr(b):''}</span></div>${b>0?`<div class="bar" style="height:8px"><i style="width:${Math.min(100,Math.max(2,pc*100))}%;background:${col}"></i></div><div class="k" style="margin-top:3px;color:${pc>1?'var(--ex)':'var(--mu)'}">${pc>1?'Over budsjett med '+kr(x-b):kr(b-x)+' igjen'}</div>`:''}</div>`}).join(''):'<div class="k" style="margin-top:6px">Sett et månedlig budsjett per kategori for å følge med på forbruket.</div>'}</div>`}
 function openBud(){sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Månedlig budsjett</b><div class="k" style="margin:2px 0 10px">La stå tomt for ingen grense.</div><form onsubmit="saveBud(event)">${EXP.map(c=>`<div class="row" style="padding:6px 0;border:0"><span class="lh">${av(c)}<span>${esc(c)}</span></span><input name="${esc(c)}" type="number" inputmode="decimal" min="0" step="any" value="${S.bud[c]||''}" placeholder="kr" style="width:120px"></div>`).join('')}<button class="b" style="background:var(--ex)">Lagre</button></form></div>`)}
 function saveBud(ev){ev.preventDefault();const f=new FormData(ev.target);EXP.forEach(c=>{const v=parseFloat(f.get(c));if(v>0)S.bud[c]=v;else delete S.bud[c]});save();closeSheet();render()}
+function prevCand(k){const pm=addM(mon,-1);return S[k].filter(i=>i.rec===false&&i.month===pm&&!S[k].some(j=>j.rec===false&&j.month===mon&&j.cat===i.cat&&j.name===i.name&&j.amt===i.amt))}
+function copyPrev(k){const c=prevCand(k);c.forEach(i=>{const o=Object.assign({},i,{id:uid(),month:mon});delete o.ov;S[k].push(o)});save();render()}
 function list(k){
  const isS=k==='sav',items=isS?S.sav:S[k].filter(inMon),tot=isS?totSav():sum(items);
  const fx=k==='exp'?`<div class="k" style="margin-top:-4px;margin-bottom:6px;text-align:right">Faste ${kr(sum(items.filter(i=>i.rec)))} · Engang ${kr(sum(items.filter(i=>!i.rec)))}</div>`:'';
- const row=i=>isS?`<div class="sw${swExp.has(i.id)?' xp':''}" data-id="${i.id}" data-s="${esc(((i.name||'')+' '+i.type).toLowerCase())}"><div class="sw-act"><button onclick="openUpd('${i.id}')">Endre</button><button class="d" onclick="del('sav','${i.id}')">Slett</button></div><div class="sw-front"><div class="sw-main"><div class="lh">${avS(i)}<div>${esc(i.name||i.type)}<small>${esc(i.type)}</small></div></div><b>${kr(amtOf(i))}</b></div><div class="sw-more"><div class="mi"><div class="mi-in">${swMore(i)}</div></div></div></div></div>`
- :`<div class="row" data-s="${esc(((i.name||'')+' '+i.cat).toLowerCase())}"><div class="lh">${av(i.cat)}<div>${esc(i.name||i.cat)}<small>${esc(i.cat)}${i.rec===false?' · engang':i.rec?(i.ov&&i.ov[mon]!=null?' · fast, endret denne måneden (fast '+kr(i.amt)+')':' · fast'):''}</small></div></div><div style="text-align:right"><b>${kr(amtOf(i))}</b><button style="font-size:13px;color:var(--${k==='inc'?'in':'ex'});display:block;margin-left:auto;padding:2px 0" onclick="openAmt('${k}','${i.id}')">${i.rec?'Endre denne måneden':'Endre'}</button></div><button onclick="del('${k}','${i.id}')" aria-label="Slett">×</button></div>`;
+ const row=i=>isS?`<div class="sw${swExp.has(i.id)?' xp':''}" data-id="${i.id}" data-s="${esc(((i.name||'')+' '+i.type+' '+(i.note||'')).toLowerCase())}"><div class="sw-act"><button onclick="openUpd('${i.id}')">Endre</button><button class="d" onclick="del('sav','${i.id}')">Slett</button></div><div class="sw-front"><div class="sw-main"><div class="lh">${avS(i)}<div>${esc(i.name||i.type)}<small>${esc(i.type)}</small></div></div><b>${kr(amtOf(i))}</b></div><div class="sw-more"><div class="mi"><div class="mi-in">${swMore(i)}</div></div></div></div></div>`
+ :`<div class="sw nt" data-id="${i.id}" data-s="${esc(((i.name||'')+' '+i.cat+' '+(i.note||'')).toLowerCase())}"><div class="sw-act"><button onclick="openAmt('${k}','${i.id}')">Endre</button><button class="d" onclick="del('${k}','${i.id}')">Slett</button></div><div class="sw-front"><div class="sw-main"><div class="lh">${av(i.cat)}<div>${esc(i.name||i.cat)}<small>${esc(i.cat)}${i.rec===false?' · engang':i.rec?(i.ov&&i.ov[mon]!=null?' · fast, endret denne måneden (fast '+kr(i.amt)+')':' · fast'):''}</small>${i.note?`<small style="font-style:italic">${esc(i.note)}</small>`:''}</div></div><b>${kr(amtOf(i))}</b></div></div></div>`;
  const sv=isS&&items.length?(()=>{const e=by(S.sav,'type');return `<div class="card"><div class="k" style="margin-bottom:10px">Fordeling</div>${donut(e,tot,e.map((x,j)=>colOf(x[0],j)))}</div>`})():'';
  return (isS?'':monthBar())+`<div class="card"><div class="row" style="border:0"><span class="k">${isS?'Totalt':'Sum denne måneden'}</span><b class="v ${k==='inc'?'in':k==='exp'?'ex':''}">${kr(tot)}</b></div>${fx}
- ${items.length>=5?'<input class="srch" placeholder="Søk" oninput="flt(this.value)">':''}
- ${items.length?items.map(row).join('')+(isS?'<div class="k" style="text-align:center;padding-top:8px">Trykk på en post for detaljer. Dra mot venstre for å endre eller slette.</div>':''):emptyBox(k)}</div>`+(k==='exp'?budgetCard():'')+(isS?sv+goalsCard()+forecast()+yearly():'')}
+ ${k!=='sav'&&prevCand(k).length?`<button class="b" style="background:var(--bd);color:var(--tx);margin:6px 0" onclick="copyPrev('${k}')">Kopier ${prevCand(k).length} engangspost${prevCand(k).length>1?'er':''} fra ${MNL(addM(mon,-1))}</button>`:''}${items.length>=5?'<input class="srch" placeholder="Søk" oninput="flt(this.value)">':''}
+ ${items.length?items.map(row).join('')+`<div class="k" style="text-align:center;padding-top:8px">${isS?'Trykk på en post for detaljer. ':''}Dra mot venstre for å endre eller slette.</div>`:emptyBox(k)}</div>`+(k==='exp'?budgetCard():'')+(isS?sv+goalsCard()+forecast()+yearly():'')}
 function add(ev,k){ev.preventDefault();const f=new FormData(ev.target),a=parseFloat(f.get('amt'));if(!(a>=0))return;let o;
  if(k==='sav'){const d=parseFloat(f.get('dep'));o={id:uid(),type:f.get('cat'),name:f.get('name').trim(),val:a,dep:d>=0?d:a,upd:Date.now()}}
  else{o={id:uid(),cat:f.get('cat'),name:f.get('name').trim(),amt:a,rec:f.get('rec')==='on',month:mon};const g=parseFloat(f.get('gross'));if(k==='inc'&&g>0)o.gross=g}
- S[k].push(o);save();closeSheet();tab=k;render();scrollTo(0,0)}
+ const nt=f.get('note').trim();if(nt)o.note=nt;S[k].push(o);save();closeSheet();tab=k;render();scrollTo(0,0)}
 let _cd=null;
 function confirmDel(name,fn,ti,tx,bt){_cd=fn;sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>${ti||'Slette'+(name?' «'+esc(name)+'»':'')+'?'}</b><div class="k" style="margin-top:4px">${tx||'Dette kan ikke angres.'}</div><div class="cf"><button class="n" onclick="closeSheet()">Avbryt</button><button onclick="const f=_cd;_cd=null;closeSheet();f&&f()">${bt||'Slett'}</button></div></div>`)}
 function del(k,id){const x=S[k].find(i=>i.id===id);if(!x)return;confirmDel(x.name||x.cat||x.type,()=>{S[k]=S[k].filter(i=>i.id!==id);save();render()})}
