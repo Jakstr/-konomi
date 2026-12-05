@@ -160,7 +160,7 @@ function add(ev,k){ev.preventDefault();const f=new FormData(ev.target),a=parseFl
 function del(k,id){S[k]=S[k].filter(i=>i.id!==id);save();render()}
 function render(){
  document.getElementById('nav').innerHTML=['ov','inc','+','exp','sav'].map(t=>t==='+'?`<button class="fab" onclick="openSheet()" aria-label="Legg til"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>`:`<button data-t="${t}" class="${t===tab?'on':''}" onclick="tab='${t}';render();scrollTo(0,0)"><span class="ic">${ICONS[t]}</span>${TABS.find(x=>x[0]===t)[1]}</button>`).join('');
- document.getElementById('app').innerHTML=`<h1>${TABS.find(t=>t[0]===tab)[1]}</h1><div class="k" style="margin:-6px 0 10px">Lagres på denne enheten</div>`+(tab==='ov'?ov():list(tab));
+ document.getElementById('app').innerHTML=`<h1>${TABS.find(t=>t[0]===tab)[1]}</h1><div class="k" style="margin:-6px 0 10px">Lagres på denne enheten · versjon 5 des. 01:10</div>`+(tab==='ov'?ov():list(tab));
 }
 render();
 </script></body></html>
