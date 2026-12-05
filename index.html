@@ -51,6 +51,10 @@ nav button{transition:color .2s ease,transform .12s ease}nav button:active:not(.
 .gb.w{border-color:color-mix(in srgb,var(--ex) 55%,var(--bd))}.gb.g{border-color:color-mix(in srgb,var(--in) 55%,var(--bd))}
 .gn{display:flex;gap:8px;margin-top:8px}.gn button{border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;background:var(--bd);color:var(--tx)}.gn button.p{background:var(--ac);color:var(--btx)}
 .gt{border-left:4px solid var(--sv);padding:4px 0 4px 10px;margin:12px 0}.gt.w{border-color:var(--ex)}.gt.g{border-color:var(--in)}.gt b{display:block}.gt p{margin:2px 0 0;font-size:14px;color:var(--mu)}
+.wl{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px max(24px,env(safe-area-inset-right)) 24px max(24px,env(safe-area-inset-left));animation:fadeIn .35s ease both;transition:opacity .3s ease,transform .3s ease}.wl.out{opacity:0;transform:scale(1.03)}
+.wl .tt{display:flex;gap:12px;align-items:flex-end}.wl h2{margin:0 0 4px;font-size:22px}.wl p{margin:0;color:var(--mu)}
+.wl .ch{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:2px solid var(--bd);border-radius:20px;background:var(--card);color:var(--tx);padding:14px;font:inherit;cursor:pointer;transition:transform .12s,border-color .2s}.wl .ch:active{transform:scale(.97)}.wl .ch:hover{border-color:var(--ac)}
+.wl .pv{width:64px;height:84px;border-radius:12px;flex:none;padding:8px;display:flex;flex-direction:column;gap:6px;border:1px solid #8884}.wl .pv i{display:block;border-radius:5px}
 .top{display:flex;justify-content:space-between;align-items:center}
 .gear{background:none;border:0;color:var(--mu);padding:8px;margin:-4px -8px 0 0;cursor:pointer;border-radius:12px}.gear.on{color:var(--ac)}.gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
@@ -199,6 +203,7 @@ function swMore(i){const d=depOf(i),g=(i.val||0)-d,pc=d>0?' ('+(g>=0?'+':'−')+
  return `${i.note?`<div><span>Notat</span><span style="text-align:right">${esc(i.note)}</span></div>`:''}<div><span>Innskutt</span><span>${kr(d)}</span></div><div><span>Avkastning</span><b style="color:${col};font-weight:600">${g>0?'+':g<0?'−':''}${kr(Math.abs(g))}${pc}</b></div>${ar!==null?`<div><span>Avkastning per år</span><b style="color:var(--${ar>=0?'in':'ex'});font-weight:600">ca ${fp1(ar)}</b></div>`:''}${i.h&&i.h.length>=2?`<div style="display:block"><span style="display:block;margin-bottom:2px">Utvikling</span>${spark(i.h.map(p=>p.v))}</div>`:''}${i.upd?`<div><span>Oppdatert</span><span>${new Date(i.upd).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})}</span></div>`:''}`}
 function settings(){const t=effTheme();
  return `<div class="card"><b>Utseende</b><div class="seg" style="grid-template-columns:1fr 1fr;margin:10px 0 0"><button class="${t==='light'?'on':''}" onclick="setTheme('light')">Lys modus</button><button class="${t==='dark'?'on':''}" onclick="setTheme('dark')">Mørk modus</button></div></div>
+ <div class="card"><b>Oliver, spareguiden</b><div class="k" style="margin:2px 0 0">Tips på Oversikt om hvordan du kan spare mest.</div><div class="seg" style="grid-template-columns:1fr 1fr;margin:10px 0 0"><button class="${S.guideOff?'':'on'}" onclick="setGuide(true)">På</button><button class="${S.guideOff?'on':''}" onclick="setGuide(false)">Av</button></div></div>
  <div class="card"><b>Del med samboer</b><p class="k">Huk av «Delt med samboer» på lån, utgifter, inntekter eller sparing du eier sammen. Send så delte poster som fil eller tekst, og samboeren importerer dem. Den nyeste endringen vinner, og bare delte poster sendes. Det du har delt nå: ${sharedCount()} poster. Slettede poster følger ikke med, så slett dem hos begge.</p>
  <div class="grid"><button class="b" onclick="shareOut()">Send som fil</button><button class="b" onclick="shareCopy()">Kopier som tekst</button></div>
  <textarea id="shr" placeholder="Lim inn delte poster her" style="margin-top:10px"></textarea><button class="b" style="margin-top:8px" onclick="shareIn(document.getElementById('shr').value)">Importer fra tekst</button>
@@ -405,7 +410,7 @@ function guideTips(){const T=[],f=S.fc,cy=+nowM().slice(0,4),[ti,te]=monthSums(m
 let gi=0;
 function guideInner(){const t=guideTips(),n=t.length;if(!n)return '';gi=gi%n;const x=t[gi],m=x.kind==='warn'?'w':x.kind==='good'?'g':'';
  return `<div class="gd">${pig(m)}<div class="gb ${m}"><h4>${x.ic} ${esc(x.t)}</h4><p>${esc(x.x)}</p>${x.yt?`<span class="ys">${esc(x.yt)}</span>`:''}<div class="k" style="margin-top:6px">${gi===0&&x.y>0?'Størst effekt på sparingen din':'Tips '+(gi+1)+' av '+n}</div><div class="gn"><button class="p" onclick="gNext()">Neste tips</button><button onclick="allTips()">Alle tips (${n})</button></div></div></div>`}
-function guideCard(){const h=guideInner();return h?`<div class="card" id="guide" style="padding-bottom:12px"><div class="k" style="margin-bottom:6px">Oliver, spareguiden din</div><div id="gin">${h}</div></div>`:''}
+function guideCard(){if(S.guideOff)return '';const h=guideInner();return h?`<div class="card" id="guide" style="padding-bottom:12px"><div class="k" style="margin-bottom:6px">Oliver, spareguiden din</div><div id="gin">${h}</div></div>`:''}
 function gNext(){gi++;const e=document.getElementById('gin');if(e)e.innerHTML=guideInner()}
 function allTips(){const t=guideTips();sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Alle tips fra Oliver</b><div class="k">Sortert etter hva som kan spare mest. Tallene er grove anslag.</div><div style="max-height:62vh;overflow:auto;margin-top:6px">${t.map(x=>`<div class="gt ${x.kind==='warn'?'w':x.kind==='good'?'g':''}"><b>${x.ic} ${esc(x.t)}</b><p>${esc(x.x)}</p>${x.yt?`<span class="ys">${esc(x.yt)}</span>`:''}</div>`).join('')}</div></div>`)}
 function copyPrev(k){const c=prevCand(k);c.forEach(i=>{const o=Object.assign({},i,{id:uid(),month:mon});delete o.ov;S[k].push(o)});save();render()}
@@ -455,6 +460,16 @@ function restoreAuto(i){const e=autoList()[i];if(!e)return;confirmDel('',()=>{au
 async function backupFile(){const day=new Date().toISOString().slice(0,10),f=new File([JSON.stringify(S)],'okonomi-sikkerhetskopi-'+day+'.json',{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Sikkerhetskopi'});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
  localStorage.setItem('okonomi-lastfile',String(Date.now()));render()}catch(e){}}
+function setGuide(v){if(v)delete S.guideOff;else S.guideOff=true;save();render()}
+function welcome(){try{if(localStorage.getItem('okonomi-welcome'))return;if(S.inc.length||S.exp.length||S.sav.length||(S.debt||[]).length||localStorage.getItem('okonomi-theme')){localStorage.setItem('okonomi-welcome','1');return}}catch(e){return}
+ const pv=(bg,cd,ac)=>`<div class="pv" style="background:${bg}"><i style="height:10px;width:60%;background:${ac}"></i><i style="flex:1;background:${cd}"></i><i style="flex:1;background:${cd}"></i></div>`;
+ const d=document.createElement('div');d.className='wl';d.id='welcome';
+ d.innerHTML=`<div class="tt">${pig('g')}<div><h2>Hei, jeg er Oliver!</h2><p>Jeg hjelper deg å spare mer. Først: hvordan vil du at appen skal se ut?</p></div></div>
+ <button class="ch" onclick="pickTheme('light')">${pv('#f2f5f9','#fff','#0f766e')}<div><b>Lys</b><div class="k">Lys bakgrunn, fint i dagslys</div></div></button>
+ <button class="ch" onclick="pickTheme('dark')">${pv('#0b0f14','#141a21','#2dd4bf')}<div><b>Mørk</b><div class="k">Mørk bakgrunn, skånsomt om kvelden</div></div></button>
+ <div class="k" style="text-align:center">Du kan endre dette senere under Innstillinger.</div>`;
+ document.body.appendChild(d)}
+function pickTheme(t){setTheme(t);try{localStorage.setItem('okonomi-welcome','1')}catch(e){}const w=document.getElementById('welcome');if(w){w.classList.add('out');setTimeout(()=>w.remove(),320)}render()}
 function sharedCount(){return ['inc','exp','sav','debt'].reduce((t,k)=>t+(S[k]||[]).filter(i=>i.shared).length,0)}
 function sharePack(){const o={app:'okonomi-delt',v:1,t:Date.now()};['inc','exp','sav','debt'].forEach(k=>o[k]=(S[k]||[]).filter(i=>i.shared));return JSON.stringify(o)}
 async function shareOut(){if(!sharedCount()){alert('Du har ingen delte poster ennå. Huk av «Delt med samboer» på en post først.');return}
@@ -477,4 +492,5 @@ function render(){swOpen=null;
 autoSnap();
 if(S.sav.length)save();
 render();
+welcome();
 </script></body></html>
