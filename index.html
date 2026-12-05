@@ -68,6 +68,8 @@ nav button{transition:color .2s ease,transform .12s ease}nav button:active:not(.
 .wl .tt{display:flex;gap:12px;align-items:flex-end}.wl h2{margin:0 0 4px;font-size:22px}.wl p{margin:0;color:var(--mu)}
 .wl .ch{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:2px solid var(--bd);border-radius:20px;background:var(--card);color:var(--tx);padding:14px;font:inherit;cursor:pointer;transition:transform .12s,border-color .2s}.wl .ch:active{transform:scale(.97)}.wl .ch:hover{border-color:var(--ac)}
 .wl .pv{width:64px;height:84px;border-radius:12px;flex:none;padding:8px;display:flex;flex-direction:column;gap:6px;border:1px solid #8884}.wl .pv i{display:block;border-radius:5px}
+.upd{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;align-items:center;gap:10px;background:var(--tx);color:var(--bg);border-radius:16px;padding:11px 12px 11px 15px;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:updin .4s cubic-bezier(.2,.8,.2,1) both}.upd span{flex:1;font-size:14px}.upd b{display:block;font-size:14.5px}.upd button{border:0;border-radius:10px;padding:9px 13px;font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;background:var(--ac);color:var(--btx)}.upd button.n{background:transparent;color:inherit;opacity:.75;padding:9px 6px}
+@keyframes updin{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
 .top{display:flex;justify-content:space-between;align-items:center}
 .gear{background:none;border:0;color:var(--mu);padding:8px;margin:-4px -8px 0 0;cursor:pointer;border-radius:12px}.gear.on{color:var(--ac)}.gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
@@ -112,7 +114,7 @@ const INC=['Lønn','Salg','Ekstraarbeid','Overtid','Annet'];
 const EXP=['Huslån','Billån','Kommunale avgifter','Strøm','Forsikring','Mat','Transport','Mobil og internett','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';
+const VERSION='0.6';const BUILD='1796499278';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -489,6 +491,11 @@ async function backupFile(){const day=new Date().toISOString().slice(0,10),f=new
  try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Sikkerhetskopi'});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
  localStorage.setItem('okonomi-lastfile',String(Date.now()));render()}catch(e){}}
 function setXmas(v){if(v)delete S.xmasOff;else S.xmasOff=true;save();render()}
+let updShown=false;
+async function checkUpd(){if(updShown||location.protocol==='file:')return;try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),b=(t.match(/const BUILD='1796499278']*)'/)||[])[1],v=(t.match(/const VERSION='([^']*)'/)||[])[1];
+ if(b&&b!==BUILD){updShown=true;const d=document.createElement('div');d.className='upd';d.id='updbar';d.innerHTML=`<span><b>Ny versjon er klar${v&&v!==VERSION?' ('+esc(v)+')':''}</b>Oppdater for å få siste endringer. Dataene dine beholdes.</span><button class="n" onclick="document.getElementById('updbar').remove();updShown=false;setTimeout(()=>{updShown=false},600000)">Senere</button><button onclick="doUpd()">Oppdater</button>`;document.body.appendChild(d)}}catch(e){}}
+function doUpd(){try{save()}catch(e){}location.replace(location.pathname+'?v='+Date.now())}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setInterval(checkUpd,5*60*1000);setTimeout(checkUpd,2500);
 function setGuide(v){if(v)delete S.guideOff;else S.guideOff=true;save();render()}
 function welcome(){try{if(localStorage.getItem('okonomi-welcome'))return;if(S.inc.length||S.exp.length||S.sav.length||(S.debt||[]).length||localStorage.getItem('okonomi-theme')){localStorage.setItem('okonomi-welcome','1');return}}catch(e){return}
  const pv=(bg,cd,ac)=>`<div class="pv" style="background:${bg}"><i style="height:10px;width:60%;background:${ac}"></i><i style="flex:1;background:${cd}"></i><i style="flex:1;background:${cd}"></i></div>`;
