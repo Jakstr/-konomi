@@ -39,6 +39,10 @@ nav button{transition:color .2s ease,transform .12s ease}nav button:active:not(.
 .chev{width:8px;height:8px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);transition:transform .25s ease;margin:-3px 2px 0 0}.cg.op .chev{transform:rotate(-135deg);margin:3px 2px 0 0}
 .cgb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1)}.cg.op .cgb{grid-template-rows:1fr}.cgb>div{overflow:hidden;min-height:0}
 .vb{display:flex;align-items:center;gap:8px;margin:2px 0 8px}.vb .seg{flex:1;margin:0;grid-auto-columns:1fr}.vb button.t{background:none;border:0;color:var(--ac);font:inherit;font-size:13.5px;cursor:pointer;padding:6px 2px;white-space:nowrap}
+.imq .gh svg{width:84px;height:84px;margin:-6px -4px -4px}.imq .gb{margin-top:2px}.imq .gb::before{left:40px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.chips button{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit;font-size:14px;text-align:left;cursor:pointer}.chips button:active{transform:scale(.97)}.chips .skip{grid-column:1/-1;color:var(--mu)}
+.imb{max-height:46vh;overflow:auto;margin:0 -4px;padding:0 4px}.imr{border-top:1px solid var(--bd);padding:10px 0}.imr .t1{display:flex;gap:8px;align-items:center;justify-content:space-between}.imr select{width:auto;max-width:100%;padding:6px 8px;font-size:13.5px;margin:6px 6px 0 0}
+.lnk{background:none;border:0;color:var(--ac);font:inherit;font-size:14px;padding:4px 0 8px;cursor:pointer}
 .hero .hr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.hero .hr>div{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 12px}.hero .hr span{display:block;font-size:12px;opacity:.85}.hero .hr b{font-size:17px}
 .dn{display:flex;gap:14px;align-items:center}.dn svg{width:128px;height:128px;flex:none}.lg{flex:1;min-width:0}.lg div{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0}.lg i{width:10px;height:10px;border-radius:3px;flex:none}.lg span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg b{font-weight:600}
 .empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 10px;color:var(--mu);text-align:center}
@@ -135,7 +139,7 @@ const LOANC=['Huslån','Billån','Studielån'];
 const EXP=['Huslån','Billån','Studielån','Kommunale avgifter','Strøm','Forsikring','Mat','Transport','Mobil og internett','Underholdning','Klær','Abonnement','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1796572147';
+const VERSION='0.6';const BUILD='1796574738';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -272,6 +276,7 @@ function settings(){const t=effTheme();
  <label class="b" style="display:block;text-align:center;background:var(--bd);color:var(--tx);margin-top:8px;cursor:pointer">Importer fra fil<input type="file" accept=".json,application/json" style="display:none" onchange="impFile(this)"></label></div>
  <div class="card"><b>Sikkerhetskopi som tekst</b><p class="k">Dataene lagres kun på denne enheten, i nettleseren. Kopier teksten for sikkerhetskopi eller for å flytte dem til en annen enhet, og lim inn der.</p>
  <textarea id="bk">${esc(JSON.stringify(S))}</textarea><div class="grid" style="margin-top:8px"><button class="b" onclick="cp()">Kopier</button><button class="b" onclick="imp()">Importer</button></div></div>
+<div class="card"><b>Kontoutskrift fra banken</b><div class="k" style="margin:2px 0 10px">Last opp en CSV-fil fra nettbanken, så sorterer Oliver postene for deg. ${Object.keys(bk().rules).length?'Oliver husker '+Object.keys(bk().rules).length+' steder du har sortert.':''}</div><div class="grid"><button class="b" onclick="openImport()">Importer</button>${Object.keys(bk().rules).length?`<button class="b" style="background:var(--bd);color:var(--tx)" onclick="confirmDel('',()=>{bk().rules={};save();render()},'Glemme alle valg?','Oliver spør igjen neste gang han ser de samme stedene. Allerede importerte poster beholdes.','Glem')">Glem valgene</button>`:''}</div></div>
 <div class="card"><b>Eksporter</b><div class="k" style="margin:2px 0 10px">Last ned alle poster som en CSV-fil du kan åpne i Excel.</div><button class="b" onclick="exportCsv()">Last ned CSV</button></div>
  <div style="text-align:right" class="k">Versjon ${VERSION}</div>`}
 function exportCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',r=[['Type','Kategori','Navn','Fast/engang (måned)','Beløp','Innskutt','Før skatt']];
@@ -529,7 +534,7 @@ function list(k){
  const row=i=>isS?`<div class="sw${swExp.has(i.id)?' xp':''}" data-id="${i.id}" data-s="${esc(((i.name||'')+' '+i.type+' '+(i.note||'')).toLowerCase())}"><div class="sw-act"><button onclick="openUpd('${i.id}')">Endre</button><button class="d" onclick="del('sav','${i.id}')">Slett</button></div><div class="sw-front"><div class="sw-main"><div class="lh">${avS(i)}<div style="min-width:0;flex:1">${esc(i.name||i.type)}<small>${esc(i.type)}${tot>0?' · '+Math.round(amtOf(i)/tot*100)+' % av totalen':''}</small><div class="bar" style="height:5px;margin-top:6px;max-width:170px"><i style="width:${tot>0?Math.max(3,amtOf(i)/tot*100):0}%;background:${colOf(i.type,0)}"></i></div>${i.upd&&(Date.now()-i.upd)/864e5>=30?`<small style="color:#d97706;margin-top:4px">⏱ Verdien er ${Math.floor((Date.now()-i.upd)/864e5)} dager gammel</small>`:''}</div></div><span style="text-align:right"><b>${kr(amtOf(i))}</b>${(()=>{const d=depOf(i),g=(i.val||0)-d;return d>0&&Math.abs(g)>=1?`<small style="display:block;color:var(--${g>0?'in':'ex'});margin-top:2px">${g>0?'▲ +':'▼ −'}${Math.abs(g/d*100).toFixed(1).replace('.',',')} %</small>`:''})()}</span></div><div class="sw-more"><div class="mi"><div class="mi-in">${swMore(i)}</div></div></div></div></div>`
  :`<div class="sw nt" data-id="${i.id}" data-s="${esc(((i.name||'')+' '+i.cat+' '+(i.note||'')).toLowerCase())}"><div class="sw-act"><button onclick="openAmt('${k}','${i.id}')">Endre</button><button class="d" onclick="del('${k}','${i.id}')">Slett</button></div><div class="sw-front"><div class="sw-main"><div class="lh">${av(i.cat)}<div>${esc(i.name||i.cat)}<small>${esc(i.cat)}${i.rec===false?' · engang':i.rec?(i.ov&&i.ov[mon]!=null?' · fast, endret denne måneden (fast '+kr(i.amt)+')':' · fast'):''}${isSub(i)?' · abonnement':''}${i.pd?' · '+(i.rec?'betales den '+(+i.pd.slice(8,10))+'.':fmtD(i.pd)):''}${i.sh?' · delt, din andel '+String(i.sh).replace('.',',')+' % av '+kr(amtRaw(i,mon)):''}</small>${i.note?`<small style="font-style:italic">${esc(i.note)}</small>`:''}</div></div><b>${kr(amtOf(i))}</b></div></div></div>`;
  const sv=isS&&items.length?(()=>{const e=by(S.sav,'type');return `<div class="card"><div class="k" style="margin-bottom:10px">Fordeling</div>${donut(e,tot,e.map((x,j)=>colOf(x[0],j)))}</div>`})():'';
- const CARD=`<div class="card">${isS?`<div class="row" style="border:0;padding-top:0"><b>Sparepostene dine</b><button style="font-size:14px;color:var(--sv)" onclick="openSheet('sav')">+ Ny post</button></div>`:`<div class="row" style="border:0"><span class="k">Sum denne måneden</span><b class="v ${k==='inc'?'in':k==='exp'?'ex':''}">${kr(tot)}</b></div>`}${fx}
+ const CARD=`<div class="card">${isS?`<div class="row" style="border:0;padding-top:0"><b>Sparepostene dine</b><button style="font-size:14px;color:var(--sv)" onclick="openSheet('sav')">+ Ny post</button></div>`:`<div class="row" style="border:0"><span class="k">Sum denne måneden</span><b class="v ${k==='inc'?'in':k==='exp'?'ex':''}">${kr(tot)}</b></div>`}${fx}${!isS?'<button class="lnk" onclick="openImport()">⬆ Importer kontoutskrift fra banken</button>':''}
  ${k!=='sav'&&prevCand(k).length?`<button class="b" style="background:var(--bd);color:var(--tx);margin:6px 0" onclick="copyPrev('${k}')">Kopier ${prevCand(k).length} engangspost${prevCand(k).length>1?'er':''} fra ${MNL(addM(mon,-1))}</button>`:''}${!isS&&items.length>=4?viewBar(k):''}${items.length>=5?'<input class="srch" placeholder="Søk" oninput="flt(this.value)">':''}
  ${items.length?(!isS&&items.length>=4&&VIEW==='g'?grouped(k,items,row):items.map(row).join(''))+`<div class="k" style="text-align:center;padding-top:8px">${isS?'Trykk på en post for detaljer. ':''}Dra mot venstre for å endre eller slette.</div>`:emptyBox(k)}</div>`;
  const MAIN=(isS?'':monthBar())+CARD;
@@ -566,6 +571,111 @@ function swEnd(){if(!drag)return;const d=drag;drag=null;
  if(d.lock==='h'){const open=d.cur<-SWW/2;swSet(d.f,open?-SWW:0,true);swOpen=open?d.f:null}
  else if(!d.lock){if(d.t.closest&&d.t.closest('.av.pk'))return;if(d.f===swOpen)swClose();else if(d.f.parentElement.classList.contains('nt'))return;else{const w=d.f.parentElement,id=w.dataset.id;w.classList.toggle('xp');w.classList.contains('xp')?swExp.add(id):swExp.delete(id)}}}
 document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',swEnd);
+/* ===== Kontoutskrift: les CSV, Oliver kategoriserer og spør ===== */
+const bk=()=>S.bk||(S.bk={ids:{},rules:{}});
+const KW={
+'Mat':[' rema','kiwi',' coop',' meny ',' spar ','joker','bunnpris',' extra ','matkroken',' oda ','oda.com','wolt','foodora','just eat','mcdonald','burger king','peppes','domino','starbucks','espresso house','narvesen','7-eleven','pizza','sushi','restaurant','kafe','cafe','bakeri','godtlevert','hello fresh','hellofresh','vinmonopol'],
+'Transport':[' ruter','vy.no',' vy ','flytoget','circle k','esso ',' shell','uno-x','uno x',' yx ',' st1','bompeng','autopass','fjellinjen','ferde','parkering','easypark','apcoa','bolt.eu',' bolt ','uber','taxi','norwegian air','sas ','widerøe','kolumbus','skyss',' atb ','brakar',' entur','ionity','recharge','mer ladeservice','fortum charge','tesla'],
+'Abonnement':['netflix','spotify','hbo','disney','viaplay','storytel','audible','apple.com','icloud','google one','google storage','youtube','amazon prime','prime video','dropbox','microsoft','adobe','chatgpt','openai','anthropic','claude.ai','vg+','aftenposten','dagbladet','podme','tidal','deezer','playstation','xbox',' sats ','evo fitness','3t ','treningssenter','strava','duolingo','nordvpn','1password','canva','patreon'],
+'Mobil og internett':['telenor','telia','ice.net',' ice ','talkmore','onecall','chilimobil','happybytes','get as','altibox','canal digital','nextgentel','phonero','oister','broadnet'],
+'Strøm':['fjordkraft','tibber','hafslund','ishavskraft','kraftriket','fortum','lyse energi','norgesenergi','nettleie','elvia','bkk ','tensio','glitre','arva'],
+'Forsikring':['gjensidige','if skadeforsikring',' if ','tryg','fremtind','storebrand','frende','codan','dnb forsikring','eika forsikring','ly forsikring','protector','forsikring'],
+'Klær':['h&m','h & m','zara','cubus','dressmann','bik bok','bikbok','lindex','kappahl','jack & jones','vero moda','weekday','monki','carlings','stadium','xxl','nelly','boozt','zalando','asos','ellos','intersport','varner','mango','uniqlo','skechers'],
+'Underholdning':['kino','filmweb','ticketmaster','billettservice','eventim','ticketco','spektrum','teater','nationaltheatret','konsert','opera','museum','tusenfryd','bowling','lekeland','badeland','sirkus','tivoli','steam ','epic games'],
+'Kommunale avgifter':['kommune','renovasjon','vann og avløp','feiing','eiendomsskatt','kemner','tomtefeste','renovest'],
+'Studielån':['lånekassen'],
+'Huslån':['boliglån','huslån','boligkreditt'],
+'Billån':['billån','bilfinans','santander consumer','dnb finans']};
+const INK={'Lønn':['lønn','lonn','salary','lønning'],'Annet':['refusjon','tilbakebetaling','skatteoppgjør','skatteetaten','barnetrygd','utbytte']};
+const SKIPK=['mellom egne','egne konti','egen konto','overføring egen','intern overføring','avregning'];
+const SAVK=['nordnet','sparekonto','bsu ','ips ','pensjonskonto','fondskonto','sparing','spareavtale'];
+const hs=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+const ttl=s=>s.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase());
+function mkey(t){let s=' '+t.toUpperCase()+' ';
+ s=s.replace(/\b(VISA|MASTERCARD|KORTKJØP|KORTKJOP|NETTBANK|VARER|VARERKJØP|BETALING|AVTALEGIRO|E-?FAKTURA|NOK|KJØP|DEBET|KREDIT|TERMINAL|BANKAXEPT|NETS|BETALT|REF|KURS|DATO)\b/g,' ');
+ s=s.replace(/\d{1,2}[.\-/]\d{1,2}([.\-/]\d{2,4})?/g,' ').replace(/[0-9#*:_/\\]+/g,' ').replace(/[^A-ZÆØÅ\s]/g,' ');
+ const w=s.split(/\s+/).filter(x=>x.length>1);return w.slice(0,2).join(' ')||'UKJENT'}
+function bkClass(t,dir){const h=' '+t.toLowerCase().replace(/\s+/g,' ')+' ';
+ for(const p of SKIPK)if(h.includes(p))return {skip:true,label:'Egen overføring'};
+ if(dir==='out')for(const p of SAVK)if(h.includes(p))return {cat:'Sparing',label:ttl(mkey(t))};
+ const D=dir==='in'?INK:KW;for(const c in D)for(const w of D[c])if(h.includes(w))return {cat:c,label:ttl(dir==='in'?c:mkey(t)||w.trim())};
+ return null}
+function pNum(x){let s=String(x??'').replace(/[\s ]|kr|nok|'/gi,'').replace('−','-');if(!s)return NaN;let neg=false;if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1)}if(/-$/.test(s)){neg=true;s=s.slice(0,-1)}if(/^\+/.test(s))s=s.slice(1);
+ const c=s.lastIndexOf(','),p=s.lastIndexOf('.');if(c>=0&&p>=0){s=c>p?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'')}else if(c>=0){s=/,\d{3}$/.test(s)&&/^-?\d{1,3}(,\d{3})+$/.test(s)?s.replace(/,/g,''):s.replace(',','.')}else if(p>=0&&/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+ const n=parseFloat(s);return isNaN(n)||!/^-?[\d.]+$/.test(s)?NaN:(neg?-Math.abs(n):n)}
+function pDate(x){const s=String(x||'').trim();let m=s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})/);if(m){let y=+m[3];if(y<100)y+=2000;return y+'-'+String(+m[2]).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0')}
+ m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+'-'+m[2]+'-'+m[3];m=s.match(/^(\d{4})(\d{2})(\d{2})$/);if(m)return m[1]+'-'+m[2]+'-'+m[3];return null}
+function csvRow(l,d){const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===d){o.push(c);c=''}else c+=ch}o.push(c);return o.map(x=>x.trim())}
+function parseBank(txt){const lines=txt.replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim());if(lines.length<2)return {err:'Fant ingen rader i filen.'};
+ let best=';',bs=-1;[';','\t',',','|'].forEach(d=>{const cs=lines.slice(0,15).map(l=>csvRow(l,d).length),mx=Math.max(...cs),sc=mx>=3?cs.filter(x=>x===mx).length*10+mx:0;if(sc>bs){bs=sc;best=d}});
+ const rows=lines.map(l=>csvRow(l,best));let hi=-1;
+ for(let i=0;i<Math.min(rows.length,25);i++){const r=rows[i].map(c=>c.toLowerCase());if(r.length>=3&&r.some(c=>/dato|date/.test(c))&&r.some(c=>/bel[øo]p|amount|^ut|^inn|debet|kredit|tekst|beskriv|forklar|mottaker|transaksjon|description/.test(c))){hi=i;break}}
+ const data=rows.slice(hi+1);let dc=-1,ac=-1,uc=-1,ic=-1,tc=[];
+ if(hi>=0){const h=rows[hi].map(c=>c.toLowerCase());const f=(re,ex)=>h.findIndex(c=>re.test(c)&&!(ex&&ex.test(c)));
+  dc=[f(/bokf/),f(/^dato$|^date$|transaksjonsdato|betalingsdato|kjøpsdato|utført/),f(/dato|date/,/rente|valuta/)].find(x=>x>=0)??-1;
+  uc=f(/^(ut|debet|uttak|belastet|withdrawal)/);ic=f(/^(inn|kredit|innskudd|godskrevet|deposit)/);
+  if(uc<0||ic<0){uc=-1;ic=-1;ac=f(/bel[øo]p|amount|^sum/,/saldo|balance/)}
+  h.forEach((c,i)=>{if(/tekst|beskriv|forklar|mottaker|transaksjon|navn|detaljer|melding|description|payee|merchant|tittel/.test(c)&&i!==dc){const v=data.map(r=>r[i]||'').filter(Boolean);if(v.length&&v.filter(x=>/[A-Za-zÆØÅæøå]{3}/.test(x)).length/v.length>=.5)tc.push(i)}})}
+ else{const n=Math.max(...data.map(r=>r.length));const sc=i=>{const v=data.map(r=>r[i]||'').filter(Boolean);return {d:v.filter(pDate).length/Math.max(1,v.length),n:v.filter(x=>!isNaN(pNum(x))).length/Math.max(1,v.length),l:v.reduce((t,x)=>t+x.length,0)/Math.max(1,v.length)}};
+  const S2=Array.from({length:n},(_,i)=>sc(i));dc=S2.findIndex(x=>x.d>=.7);const nums=S2.map((x,i)=>x.n>=.7&&i!==dc?i:-1).filter(i=>i>=0);ac=nums[0]??-1;const txt=S2.map((x,i)=>[i,x.l]).filter(x=>x[0]!==dc&&!nums.includes(x[0])).sort((a,b)=>b[1]-a[1])[0];if(txt)tc=[txt[0]]}
+ if(dc<0||(ac<0&&(uc<0||ic<0))||!tc.length)return {err:'Fant ikke kolonnene for dato, tekst og beløp. Eksporter transaksjonene som CSV fra nettbanken og prøv igjen.'};
+ const tx=[];data.forEach(r=>{const d=pDate(r[dc]);if(!d)return;let a;if(ac>=0)a=pNum(r[ac]);else{const u=pNum(r[uc]),i2=pNum(r[ic]);a=(isNaN(i2)?0:Math.abs(i2))-(isNaN(u)?0:Math.abs(u));if(isNaN(u)&&isNaN(i2))a=NaN}
+  if(isNaN(a)||a===0)return;const t=tc.map(i=>r[i]).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();if(!t||/^(saldo|inngående|utgående)/i.test(t))return;tx.push({d,t,a})});
+ if(!tx.length)return {err:'Fant ingen transaksjoner jeg kunne lese.'};tx.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);return {tx}}
+let IM=null;
+function bkAnalyze(tx){const seen={},B=bk(),G={};let dup=0;
+ tx.forEach(x=>{const sig=x.d+'|'+x.a+'|'+x.t.toLowerCase();seen[sig]=(seen[sig]||0)+1;x.h=hs(sig+'#'+seen[sig]);if(B.ids[x.h]){dup++;return}
+  const dir=x.a<0?'out':'in',key=mkey(x.t),id=dir+'|'+key;let g=G[id];if(!g){g=G[id]={id,dir,key,label:ttl(key),tx:[],tot:0,cat:null,sid:null,skip:false,st:'ask',on:true,learn:false};
+   const r=B.rules[id];if(r){g.st='auto';if(r.s)g.skip=true;else if(r.p&&S.sav.some(p=>p.id===r.p)){g.cat='Sparing';g.sid=r.p}else if(r.c)g.cat=r.c}
+   else{const c=bkClass(x.t,dir);if(c){g.st='auto';if(c.skip){g.skip=true;g.label=c.label}else{g.cat=c.cat;g.label=c.label;if(c.cat==='Sparing'){if(S.sav.length===1)g.sid=S.sav[0].id;else g.st='ask'}}}}}
+  g.tx.push(x);g.tot+=Math.abs(x.a)});
+ const L=Object.values(G).sort((a,b)=>b.tot-a.tot);L.forEach(g=>{if(g.st==='auto'&&!g.skip&&!g.cat)g.st='ask'});return {G:L,dup}}
+function bkDupMonths(g){const out=new Set();const ms=[...new Set(g.tx.map(x=>x.d.slice(0,7)))],k=g.dir==='in'?'inc':'exp';
+ if(g.skip||!g.cat||g.cat==='Sparing')return out;ms.forEach(m=>{const amt=g.tx.filter(x=>x.d.startsWith(m)).reduce((t,x)=>t+Math.abs(x.a),0),nm=g.label.toLowerCase();
+  if(S[k].some(i=>i.cat===g.cat&&inM(i,m)&&(Math.abs(amtAt(i,m)-amt)<=Math.max(1,amt*.02)||(i.name||'').toLowerCase()===nm)))out.add(m)});return out}
+function openImport(){IM={stage:'pick'};imRender()}
+function toast(m){const d=document.createElement('div');d.className='upd';d.style.top='auto';d.style.bottom='calc(96px + env(safe-area-inset-bottom,0px))';d.innerHTML='<span>'+esc(m)+'</span>';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+async function imFile(inp){const f=inp.files&&inp.files[0];if(!f)return;if(/\.(xlsx|xls|pdf)$/i.test(f.name)){IM.err='Jeg kan ikke lese '+f.name.split('.').pop().toUpperCase()+'-filer. Velg CSV som eksportformat i nettbanken, eller åpne filen i Excel og lagre den som CSV.';imRender();return}
+ const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('�'))t=new TextDecoder('windows-1252').decode(buf);imLoad(t)}
+function imLoad(t){const r=parseBank(t||'');if(r.err){IM.err=r.err;imRender();return}const a=bkAnalyze(r.tx);if(!a.G.length){IM.err=a.dup?'Alle '+a.dup+' transaksjonene er allerede importert.':'Fant ingen transaksjoner.';imRender();return}
+ IM={stage:'ask',G:a.G,dup:a.dup,n:r.tx.length,from:r.tx[0].d,to:r.tx[r.tx.length-1].d,qs:a.G.filter(g=>g.st==='ask').map(g=>g.id),qi:0,hist:[]};imNext()}
+function imNext(){if(IM.qi<IM.qs.length){IM.stage='ask'}else IM.stage='sum';imRender()}
+function imOpts(g){return g.dir==='in'?[...INC,'Hopp over']:[...EXP,...(S.sav.length?['Sparing']:[]),'Hopp over']}
+function imAns(i){const g=IM.G.find(x=>x.id===IM.qs[IM.qi]),o=imOpts(g)[i];if(o==='Sparing'&&S.sav.length>1){IM.pickSav=true;imRender();return}imApply(g,o)}
+function imSav(sid){const g=IM.G.find(x=>x.id===IM.qs[IM.qi]);IM.pickSav=false;imApply(g,'Sparing',sid)}
+function imApply(g,o,sid){const rem=document.getElementById('imrem');g.learn=!rem||rem.checked;g.st='auto';g.skip=o==='Hopp over';g.cat=g.skip?null:o;g.sid=o==='Sparing'?(sid||S.sav[0].id):null;IM.qi++;imNext()}
+function imBack(){if(IM.pickSav){IM.pickSav=false}else if(IM.qi>0)IM.qi--;imRender()}
+function imRow(i,v){const g=IM.G[i];g.learn=true;if(v==='Hopp over'){g.skip=true;g.cat=null}else if(v==='Sparing'){g.skip=false;g.cat='Sparing';g.sid=g.sid||(S.sav[0]&&S.sav[0].id)}else{g.skip=false;g.cat=v;g.sid=null}g.on=true;imRender()}
+function imTog(i){IM.G[i].on=!IM.G[i].on;imRender()}
+const imKr=n=>Math.round(n).toLocaleString('nb-NO')+' kr';
+function imPlan(){const out=[];IM.G.forEach(g=>{if(g.skip||!g.cat||!g.on)return;const dm=bkDupMonths(g);const bm={};g.tx.forEach(x=>{const m=x.d.slice(0,7);(bm[m]=bm[m]||[]).push(x)});
+ Object.entries(bm).forEach(([m,l])=>{if(dm.has(m)&&!g.force)return;out.push({g,m,l,amt:l.reduce((t,x)=>t+Math.abs(x.a),0),last:l[l.length-1].d})})});return out}
+function imRender(){const el=document.getElementById('sheet');if(!IM){return}let h='';
+ if(IM.stage==='pick')h=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Importer kontoutskrift</b><div class="k" style="margin:4px 0 10px">Last opp transaksjonene som CSV-fil fra nettbanken (Konto → Transaksjoner → Eksporter). Oliver går gjennom dem og spør når han er usikker. Filen leses bare her på enheten og sendes ikke noe sted.</div>${IM.err?`<div class="k" style="color:var(--ex);margin-bottom:8px">${esc(IM.err)}</div>`:''}<input type="file" accept=".csv,.txt,.tsv,text/csv,text/plain,.xlsx,.xls,.pdf" onchange="imFile(this)"><div class="k" style="margin:12px 0 4px">Eller lim inn teksten fra utskriften:</div><textarea id="imtxt" rows="4" style="width:100%" placeholder="Dato;Forklaring;Ut;Inn …"></textarea><button class="b" style="margin-top:10px;background:var(--ex)" onclick="imLoad(document.getElementById('imtxt').value)">Les inn</button></div>`;
+ else if(IM.stage==='ask'){const g=IM.G.find(x=>x.id===IM.qs[IM.qi]),o=imOpts(g),last=g.tx[g.tx.length-1];
+  h=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><div class="imq"><div class="gh">${pig('')}<div class="gi"><div class="gname">Oliver</div><div class="gsub">Spørsmål ${IM.qi+1} av ${IM.qs.length}</div><div class="bar" style="height:6px;max-width:150px"><i style="width:${(IM.qi)/IM.qs.length*100}%;background:#f97316"></i></div></div></div>
+  <div class="gb"><h4>${IM.pickSav?'Hvilken sparepost?':'Hva er «'+esc(g.label)+'»?'}</h4><p>${g.tx.length} ${g.dir==='in'?'innbetaling':'betaling'}${g.tx.length>1?'er':''}, til sammen ${imKr(g.tot)}. Siste ${fmtD(last.d)}.<br><i style="opacity:.8">«${esc(last.t.slice(0,70))}»</i></p></div></div>
+  <div class="chips">${IM.pickSav?S.sav.map(p=>`<button onclick="imSav('${p.id}')">${avD({sid:p.id,cat:p.type})}<span>${esc(p.name||p.type)}</span></button>`).join(''):o.map((c,i)=>`<button class="${c==='Hopp over'?'skip':''}" onclick="imAns(${i})">${c==='Hopp over'?'⏭️':c==='Sparing'?'💰':cvOf(c)[0]}<span>${c==='Hopp over'?'Hopp over (ikke '+(g.dir==='in'?'inntekt':'utgift')+')':esc(c)}</span></button>`).join('')}</div>
+  <label class="c"><input type="checkbox" id="imrem" checked> Husk dette valget neste gang</label><div class="cf"><button class="n" onclick="imBack()" ${IM.qi===0&&!IM.pickSav?'disabled':''}>‹ Tilbake</button><button class="n" onclick="closeSheet()">Avbryt</button></div></div>`}
+ else{const plan=imPlan(),ex=plan.filter(p=>p.g.dir==='out'),inn=plan.filter(p=>p.g.dir==='in'),B=bk();
+  const row=(g,i)=>{const dm=bkDupMonths(g);return `<div class="imr"><div class="t1"><label class="c" style="margin:0;flex:1"><input type="checkbox" ${g.on?'checked':''} onchange="imTog(${i})"> <span>${esc(g.label)}<small style="display:block;color:var(--mu)">${g.tx.length} ${g.tx.length>1?'transaksjoner':'transaksjon'}${dm.size?' · ser allerede registrert ut':''}</small></span></label><b>${imKr(g.tot)}</b></div><select onchange="imRow(${i},this.value)">${imOpts(g).map(c=>`<option ${(g.skip?'Hopp over':g.cat)===c?'selected':''}>${esc(c)}</option>`).join('')}</select>${g.cat==='Sparing'&&S.sav.length>1?`<select onchange="IM.G[${i}].sid=this.value;imRender()">${S.sav.map(p=>`<option value="${p.id}" ${g.sid===p.id?'selected':''}>${esc(p.name||p.type)}</option>`).join('')}</select>`:''}${dm.size&&g.on&&!g.force?`<button class="t" style="font-size:13px;color:var(--ac);background:none;border:0;cursor:pointer" onclick="IM.G[${i}].force=true;imRender()">Legg til likevel</button>`:''}</div>`};
+  const gi=g=>IM.G.indexOf(g);const out=IM.G.filter(g=>g.dir==='out'),inc=IM.G.filter(g=>g.dir==='in');
+  const sk=IM.G.filter(g=>g.skip).length;
+  h=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><div class="imq"><div class="gh">${pig('g')}<div class="gi"><div class="gname">Oliver</div><div class="gsub">Gjennomgått! Se over før jeg legger til</div></div></div></div>
+  <div class="k" style="margin:6px 0">${IM.n} transaksjoner (${fmtD(IM.from)} – ${fmtD(IM.to)})${IM.dup?', '+IM.dup+' var allerede importert':''}${sk?', '+sk+' hoppet over':''}.</div>
+  <div class="imb">${out.length?'<div class="k" style="margin-top:8px"><b>Utgifter</b></div>'+out.map(g=>row(g,gi(g))).join(''):''}${inc.length?'<div class="k" style="margin-top:12px"><b>Inntekter</b></div>'+inc.map(g=>row(g,gi(g))).join(''):''}</div>
+  <div class="k" style="margin:10px 0 4px">Legger til ${ex.length+inn.length} poster: ${imKr(ex.reduce((t,p)=>t+p.amt,0))} i utgifter${inn.length?' og '+imKr(inn.reduce((t,p)=>t+p.amt,0))+' i inntekter':''}. Postene legges inn som engangsposter i riktig måned.</div>
+  <button class="b" style="background:var(--ex)" onclick="imCommit()" ${plan.length?'':'disabled'}>Legg til ${plan.length} poster</button></div>`}
+ sheetShow(h)}
+function imCommit(){const plan=imPlan(),B=bk();let n=0,lastM=null;
+ plan.forEach(p=>{const g=p.g,m=p.m,note=p.l.length>1?p.l.length+' betalinger fra bank':'Fra bank';
+  if(g.cat==='Sparing'){const sp=S.sav.find(x=>x.id===g.sid);if(!sp)return;S.dep.push({id:uid(),cat:sp.type,name:sp.name||sp.type,sid:sp.id,amt:Math.round(p.amt*100)/100,rec:false,month:m,note});n++}
+  else{const k=g.dir==='in'?'inc':'exp',o={id:uid(),cat:g.cat,name:g.label,amt:Math.round(p.amt*100)/100,rec:false,month:m,note};if(k==='exp'&&LOANC.includes(g.cat)){o.pd=p.last;o.month=p.last.slice(0,7)}S[k].push(o);gOpen.add(k+'|'+g.cat);n++}
+  lastM=m});
+ IM.G.forEach(g=>{if(g.learn)B.rules[g.id]=g.skip?{s:1}:g.cat==='Sparing'?{p:g.sid}:{c:g.cat};if(g.on||g.skip)g.tx.forEach(x=>{B.ids[x.h]=1})});
+ const ks=Object.keys(B.ids);if(ks.length>6000)ks.slice(0,1500).forEach(k=>delete B.ids[k]);
+ save();closeSheet();if(lastM)mon=lastM;tab='exp';IM=null;render();scrollTo(0,0);toast('Oliver la til '+n+' poster')}
+
 let pgs=null;const swMon=()=>tab==='inc'||tab==='exp'||(tab==='sav'&&stab==='dep');
 document.addEventListener('pointerdown',e=>{pgs=null;if(!swMon())return;if(e.target.closest('.sw-front,input,select,textarea,button,#sheet,.wl,.upd,nav,#rcv'))return;if(e.clientX<24)return;pgs={x:e.clientX,y:e.clientY,t:Date.now()}});
 document.addEventListener('pointerup',e=>{const g=pgs;pgs=null;if(!g||!swMon())return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
