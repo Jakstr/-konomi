@@ -142,7 +142,7 @@ const LOANC=['Huslån','Billån','Studielån'];
 const EXP=['Huslån','Billån','Studielån','Kommunale avgifter','Strøm','Forsikring','Dagligvarer','Transport','Internett','Helse','Underholdning','Klær','Elektronikk','Husholdningsvarer','Verktøy','Gaver','Abonnement','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1796579076';
+const VERSION='0.6';const BUILD='1796579638';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -603,6 +603,8 @@ function mkey(t){let s=' '+t.toUpperCase()+' ';
  s=s.replace(/\b(VISA|MASTERCARD|KORTKJØP|KORTKJOP|NETTBANK|VARER|VARERKJØP|BETALING|AVTALEGIRO|E-?FAKTURA|NOK|KJØP|DEBET|KREDIT|TERMINAL|BANKAXEPT|NETS|BETALT|REF|KURS|DATO)\b/g,' ');
  s=s.replace(/\d{1,2}[.\-/]\d{1,2}([.\-/]\d{2,4})?/g,' ').replace(/[0-9#*:_/\\]+/g,' ').replace(/[^A-ZÆØÅ\s]/g,' ');
  const w=s.split(/\s+/).filter(x=>x.length>1);return w.slice(0,2).join(' ')||'UKJENT'}
+const fmtAc=a=>a.length===11?a.slice(0,4)+'.'+a.slice(4,6)+'.'+a.slice(6):a;
+function acctOf(t){let m=t.match(/\b(\d{4})[. ](\d{2})[. ](\d{5})\b/);if(m)return m[1]+m[2]+m[3];m=t.match(/(?:til|fra|konto|kontonr\.?|kontonummer)\s*:?\s*(\d{11})\b/i);return m?m[1]:''}
 function bkClass(t,dir){const h=' '+t.toLowerCase().replace(/\s+/g,' ')+' ';
  for(const p of SKIPK)if(h.includes(p))return {skip:true,label:'Egen overføring'};
  if(dir==='out')for(const p of SAVK)if(h.includes(p))return {cat:'Sparing',label:ttl(mkey(t))};
@@ -618,25 +620,27 @@ function parseBank(txt){const lines=txt.replace(/^﻿/,'').split(/\r?\n/).filter
  let best=';',bs=-1;[';','\t',',','|'].forEach(d=>{const cs=lines.slice(0,15).map(l=>csvRow(l,d).length),mx=Math.max(...cs),sc=mx>=3?cs.filter(x=>x===mx).length*10+mx:0;if(sc>bs){bs=sc;best=d}});
  const rows=lines.map(l=>csvRow(l,best));let hi=-1;
  for(let i=0;i<Math.min(rows.length,25);i++){const r=rows[i].map(c=>c.toLowerCase());if(r.length>=3&&r.some(c=>/dato|date/.test(c))&&r.some(c=>/bel[øo]p|amount|^ut|^inn|debet|kredit|tekst|beskriv|forklar|mottaker|transaksjon|description/.test(c))){hi=i;break}}
- const data=rows.slice(hi+1);let dc=-1,ac=-1,uc=-1,ic=-1,tc=[];
+ const data=rows.slice(hi+1);let dc=-1,ac=-1,uc=-1,ic=-1,tc=[],oc=-1,fc=-1;const acOf=v=>{const x=String(v||'');return /^[\d.\s-]+$/.test(x)&&x.replace(/\D/g,'').length>=9&&x.replace(/\D/g,'').length<=12?x.replace(/\D/g,''):''};
  if(hi>=0){const h=rows[hi].map(c=>c.toLowerCase());const f=(re,ex)=>h.findIndex(c=>re.test(c)&&!(ex&&ex.test(c)));
   dc=[f(/bokf/),f(/^dato$|^date$|transaksjonsdato|betalingsdato|kjøpsdato|utført/),f(/dato|date/,/rente|valuta/)].find(x=>x>=0)??-1;
   uc=f(/^(ut|debet|uttak|belastet|withdrawal)/);ic=f(/^(inn|kredit|innskudd|godskrevet|deposit)/);
   if(uc<0||ic<0){uc=-1;ic=-1;ac=f(/bel[øo]p|amount|^sum/,/saldo|balance/)}
+  oc=f(/^(til konto|mottakerkonto|mottaker)/);fc=f(/^(fra konto|avsenderkonto|avsender)/);
   h.forEach((c,i)=>{if(/tekst|beskriv|forklar|mottaker|transaksjon|navn|detaljer|melding|description|payee|merchant|tittel/.test(c)&&i!==dc){const v=data.map(r=>r[i]||'').filter(Boolean);if(v.length&&v.filter(x=>/[A-Za-zÆØÅæøå]{3}/.test(x)).length/v.length>=.5)tc.push(i)}})}
  else{const n=Math.max(...data.map(r=>r.length));const sc=i=>{const v=data.map(r=>r[i]||'').filter(Boolean);return {d:v.filter(pDate).length/Math.max(1,v.length),n:v.filter(x=>!isNaN(pNum(x))).length/Math.max(1,v.length),l:v.reduce((t,x)=>t+x.length,0)/Math.max(1,v.length)}};
   const S2=Array.from({length:n},(_,i)=>sc(i));dc=S2.findIndex(x=>x.d>=.7);const nums=S2.map((x,i)=>x.n>=.7&&i!==dc?i:-1).filter(i=>i>=0);ac=nums[0]??-1;const txt=S2.map((x,i)=>[i,x.l]).filter(x=>x[0]!==dc&&!nums.includes(x[0])).sort((a,b)=>b[1]-a[1])[0];if(txt)tc=[txt[0]]}
  if(dc<0||(ac<0&&(uc<0||ic<0))||!tc.length)return {err:'Fant ikke kolonnene for dato, tekst og beløp. Eksporter transaksjonene som CSV fra nettbanken og prøv igjen.'};
  const tx=[];data.forEach(r=>{const d=pDate(r[dc]);if(!d)return;let a;if(ac>=0)a=pNum(r[ac]);else{const u=pNum(r[uc]),i2=pNum(r[ic]);a=(isNaN(i2)?0:Math.abs(i2))-(isNaN(u)?0:Math.abs(u));if(isNaN(u)&&isNaN(i2))a=NaN}
-  if(isNaN(a)||a===0)return;const t=tc.map(i=>r[i]).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();if(!t||/^(saldo|inngående|utgående)/i.test(t))return;tx.push({d,t,a})});
+  if(isNaN(a)||a===0)return;const t=tc.map(i=>r[i]).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();if(!t||/^(saldo|inngående|utgående)/i.test(t))return;const k=a<0?acOf(r[oc]):acOf(r[fc]);tx.push({d,t,a,k})});
  if(!tx.length)return {err:'Fant ingen transaksjoner jeg kunne lese.'};tx.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);return {tx}}
 let IM=null;
 function bkAnalyze(tx,shared,def,ign){const seen={},B=bk(),G={},pf=shared?'S:':'';let dup=0;
  tx.forEach(x=>{const sig=x.d+'|'+x.a+'|'+x.t.toLowerCase();seen[sig]=(seen[sig]||0)+1;x.h=hs(sig+'#'+seen[sig]);if(!ign&&B.ids[x.h]){dup++;return}
-  const dir=x.a<0?'out':'in',c0=bkClass(x.t,dir),key=c0&&c0.w?c0.w.trim().toUpperCase():mkey(x.t),id=pf+dir+'|'+key;let g=G[id];if(!g){g=G[id]={id,dir,key,label:ttl(key),tx:[],tot:0,cat:null,sid:null,skip:false,st:'ask',on:true,learn:false,sh:100};
+  const dir=x.a<0?'out':'in',c0=bkClass(x.t,dir),ac=x.k||acctOf(x.t),base=c0&&c0.w?c0.w.trim().toUpperCase():mkey(x.t),key=ac?'KONTO #'+ac:base,id=pf+dir+'|'+key;let g=G[id];if(!g){g=G[id]={id,dir,key,label:ttl(base),tx:[],tot:0,cat:null,sid:null,skip:false,st:'ask',on:true,learn:false,sh:100};
    const own=B.rules[id],fb=shared&&!own?B.rules[dir+'|'+key]:null,r=own||(fb?{c:fb.c,p:fb.p}:null);if(shared&&dir==='out')g.sh=own&&own.h!=null?own.h:def;if(r&&(r.s||r.p||r.c)){g.st='auto';if(r.s)g.skip=true;else if(r.p&&S.sav.some(p=>p.id===r.p)){g.cat='Sparing';g.sid=r.p}else if(r.c)g.cat=r.c}
    else if(shared&&dir==='in'){g.st='auto';g.skip=true}
    else{const c=c0;if(c){g.st='auto';if(c.skip){g.skip=true;g.label=c.label}else{g.cat=c.cat;g.label=c.label;if(c.cat==='Sparing'){if(S.sav.length===1)g.sid=S.sav[0].id;else g.st='ask'}}}}}
+  if(!g.tx.length&&ac&&!g.skip)g.label+=' '+fmtAc(ac);
   g.tx.push(x);g.tot+=Math.abs(x.a)});
  const L=Object.values(G).sort((a,b)=>b.tot-a.tot);L.forEach(g=>{g.shared=!!shared});L.forEach(g=>{if(g.st==='auto'&&!g.skip&&!g.cat)g.st='ask'});return {G:L,dup}}
 const detHtml=i=>i.det.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).map(x=>`<div><span>${new Date(x.d+'T12:00:00').toLocaleDateString('nb-NO',{day:'numeric',month:'short'})} · ${esc(x.t.slice(0,34))}</span><span>${kr(x.a)}</span></div>`).join('');
