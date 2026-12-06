@@ -102,7 +102,7 @@ nav button.fab:active{transform:translateY(-20px) scale(.96)}
 #sheet .bg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45)}
 #sheet .pn{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:720px;margin:0 auto;background:var(--card);border-radius:24px 24px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));max-height:90%;overflow-y:auto;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
 #sheet .hd{width:42px;height:5px;border-radius:3px;background:var(--bd);margin:0 auto 12px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:12px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:12px}
 .seg button{background:none;border:0;border-radius:9px;padding:9px 4px;font:inherit;font-size:14px;color:var(--mu);cursor:pointer}
 .seg button.on{background:var(--card);color:var(--tx);font-weight:650;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .seg button[data-t=inc].on{color:var(--in)}.seg button[data-t=exp].on{color:var(--ex)}.seg button[data-t=sav].on{color:var(--sv)}
@@ -129,7 +129,7 @@ const LOANC=['Huslån','Billån','Studielån'];
 const EXP=['Huslån','Billån','Studielån','Kommunale avgifter','Strøm','Forsikring','Mat','Transport','Mobil og internett','Underholdning','Klær','Abonnement','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1796567600';
+const VERSION='0.6';const BUILD='1796569695';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -295,7 +295,7 @@ function formHtml(k){if(k==='dep')return S.sav.length?depForm():'<div class="em"
  ${k==='exp'?'<label class="c subl"><input type="checkbox" name="sub"> Abonnement (Netflix, treningssenter o.l.)</label>':''}
  ${isS?'':'<label class="c"><input type="checkbox" name="rec"> Fast hver måned (kan justeres for enkeltmåneder etterpå)</label>'}
  <button class="b" style="background:var(--${k==='inc'?'in':k==='exp'?'ex':'sv'})">Legg til</button></form>`}
-function openSheet(k){k=k||(['inc','exp','sav'].includes(tab)?tab:'exp');
+function openSheet(k){if(!k&&tab==='sav'){if(stab==='debt')return openDebt();if(stab==='goal')return openGoal();if(stab==='dep')k='dep'}k=k||(['inc','exp','sav'].includes(tab)?tab:'exp');
  const N={inc:'Inntekt',exp:'Utgift',sav:'Sparing',dep:'Innskudd'};
  sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><div class="seg">${['inc','exp','sav','dep'].map(x=>`<button data-t="${x}" class="${x===k?'on':''}" onclick="openSheet('${x}')">${N[x]}</button>`).join('')}</div>${formHtml(k)}</div>`);
  setTimeout(()=>{const a=document.querySelector('#sheet [name=amt]');if(a)a.focus()},50)}
@@ -493,15 +493,19 @@ function allTips(){const t=guideTips();sheetShow(`<div class="bg" onclick="close
 function normRec(k){const g={};(S[k]||[]).forEach(i=>{if(i.rec&&i.name&&i.month)(g[i.cat+'|'+i.name.trim().toLowerCase()]=g[i.cat+'|'+i.name.trim().toLowerCase()]||[]).push(i)});
  Object.values(g).forEach(l=>{l.sort((a,b)=>a.month<b.month?-1:a.month>b.month?1:0);for(let n=0;n<l.length-1;n++){const nx=l.slice(n+1).find(x=>x.month>l[n].month);if(!nx)continue;const e=addM(nx.month,-1);if(!l[n].end||l[n].end>e)l[n].end=e}})}
 function copyPrev(k){const c=prevCand(k);c.forEach(i=>{const o=Object.assign({},i,{id:uid(),month:mon});delete o.ov;S[k].push(o)});save();render()}
+let stab='post';
+const STABS=[['post','Poster'],['dep','Innskudd'],['debt','Gjeld'],['goal','Mål'],['fc','Prognose']];
+function savSeg(){return `<div class="seg">${STABS.map(([t,l])=>`<button data-t="sav" class="${t===stab?'on':''}" onclick="stab='${t}';render();scrollTo(0,0)">${l}</button>`).join('')}</div>`}
 function list(k){
  const isS=k==='sav',items=isS?S.sav:S[k].filter(inMon),tot=isS?totSav():sum(items);
  const fx=k==='exp'?`<div class="k" style="margin-top:-4px;margin-bottom:6px;text-align:right">Faste ${kr(sum(items.filter(i=>i.rec)))} · Engang ${kr(sum(items.filter(i=>!i.rec)))}</div>`:'';
  const row=i=>isS?`<div class="sw${swExp.has(i.id)?' xp':''}" data-id="${i.id}" data-s="${esc(((i.name||'')+' '+i.type+' '+(i.note||'')).toLowerCase())}"><div class="sw-act"><button onclick="openUpd('${i.id}')">Endre</button><button class="d" onclick="del('sav','${i.id}')">Slett</button></div><div class="sw-front"><div class="sw-main"><div class="lh">${avS(i)}<div>${esc(i.name||i.type)}<small>${esc(i.type)}</small></div></div><b>${kr(amtOf(i))}</b></div><div class="sw-more"><div class="mi"><div class="mi-in">${swMore(i)}</div></div></div></div></div>`
  :`<div class="sw nt" data-id="${i.id}" data-s="${esc(((i.name||'')+' '+i.cat+' '+(i.note||'')).toLowerCase())}"><div class="sw-act"><button onclick="openAmt('${k}','${i.id}')">Endre</button><button class="d" onclick="del('${k}','${i.id}')">Slett</button></div><div class="sw-front"><div class="sw-main"><div class="lh">${av(i.cat)}<div>${esc(i.name||i.cat)}<small>${esc(i.cat)}${i.rec===false?' · engang':i.rec?(i.ov&&i.ov[mon]!=null?' · fast, endret denne måneden (fast '+kr(i.amt)+')':' · fast'):''}${isSub(i)?' · abonnement':''}${i.pd?' · '+(i.rec?'betales den '+(+i.pd.slice(8,10))+'.':fmtD(i.pd)):''}${i.sh?' · delt, din andel '+String(i.sh).replace('.',',')+' % av '+kr(amtRaw(i,mon)):''}</small>${i.note?`<small style="font-style:italic">${esc(i.note)}</small>`:''}</div></div><b>${kr(amtOf(i))}</b></div></div></div>`;
  const sv=isS&&items.length?(()=>{const e=by(S.sav,'type');return `<div class="card"><div class="k" style="margin-bottom:10px">Fordeling</div>${donut(e,tot,e.map((x,j)=>colOf(x[0],j)))}</div>`})():'';
- return (isS?'':monthBar())+`<div class="card"><div class="row" style="border:0"><span class="k">${isS?'Totalt':'Sum denne måneden'}</span><b class="v ${k==='inc'?'in':k==='exp'?'ex':''}">${kr(tot)}</b></div>${fx}
+ const MAIN=(isS?'':monthBar())+`<div class="card"><div class="row" style="border:0"><span class="k">${isS?'Totalt':'Sum denne måneden'}</span><b class="v ${k==='inc'?'in':k==='exp'?'ex':''}">${kr(tot)}</b></div>${fx}
  ${k!=='sav'&&prevCand(k).length?`<button class="b" style="background:var(--bd);color:var(--tx);margin:6px 0" onclick="copyPrev('${k}')">Kopier ${prevCand(k).length} engangspost${prevCand(k).length>1?'er':''} fra ${MNL(addM(mon,-1))}</button>`:''}${items.length>=5?'<input class="srch" placeholder="Søk" oninput="flt(this.value)">':''}
- ${items.length?items.map(row).join('')+`<div class="k" style="text-align:center;padding-top:8px">${isS?'Trykk på en post for detaljer. ':''}Dra mot venstre for å endre eller slette.</div>`:emptyBox(k)}</div>`+(k==='exp'?budgetCard()+subsCard():'')+(isS?sv+depCard()+debtCard()+goalsCard()+forecast()+yearly():'')}
+ ${items.length?items.map(row).join('')+`<div class="k" style="text-align:center;padding-top:8px">${isS?'Trykk på en post for detaljer. ':''}Dra mot venstre for å endre eller slette.</div>`:emptyBox(k)}</div>`;
+ return (isS?savSeg()+(stab==='dep'?(depCard()||'<div class="card"><div class="em">Legg først til en sparepost under Poster, så kan du registrere innskudd til den.</div></div>')+yearly():stab==='debt'?debtCard():stab==='goal'?goalsCard():stab==='fc'?forecast():MAIN+sv):MAIN)+(k==='exp'?budgetCard()+subsCard():'')}
 function add(ev,k){ev.preventDefault();const f=new FormData(ev.target),a=parseFloat(f.get('amt'));if(!(a>=0))return;let o;
  if(k==='sav'){const d=parseFloat(f.get('dep'));o={id:uid(),type:f.get('cat'),name:f.get('name').trim(),val:a,dep:d>=0?d:a,upd:Date.now()}}
  else if(k==='dep'){const p=S.sav.find(x=>x.id===f.get('sid'));if(!p)return;o={id:uid(),cat:p.type,name:p.name||p.type,sid:p.id,amt:a,rec:f.get('rec')==='on',month:mon}}
@@ -533,9 +537,9 @@ function swEnd(){if(!drag)return;const d=drag;drag=null;
  if(d.lock==='h'){const open=d.cur<-SWW/2;swSet(d.f,open?-SWW:0,true);swOpen=open?d.f:null}
  else if(!d.lock){if(d.t.closest&&d.t.closest('.av.pk'))return;if(d.f===swOpen)swClose();else if(d.f.parentElement.classList.contains('nt'))return;else{const w=d.f.parentElement,id=w.dataset.id;w.classList.toggle('xp');w.classList.contains('xp')?swExp.add(id):swExp.delete(id)}}}
 document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',swEnd);
-let pgs=null;
-document.addEventListener('pointerdown',e=>{pgs=null;if(tab!=='inc'&&tab!=='exp')return;if(e.target.closest('.sw-front,input,select,textarea,button,#sheet,.wl,.upd,nav,#rcv'))return;if(e.clientX<24)return;pgs={x:e.clientX,y:e.clientY,t:Date.now()}});
-document.addEventListener('pointerup',e=>{const g=pgs;pgs=null;if(!g||(tab!=='inc'&&tab!=='exp'))return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+let pgs=null;const swMon=()=>tab==='inc'||tab==='exp'||(tab==='sav'&&stab==='dep');
+document.addEventListener('pointerdown',e=>{pgs=null;if(!swMon())return;if(e.target.closest('.sw-front,input,select,textarea,button,#sheet,.wl,.upd,nav,#rcv'))return;if(e.clientX<24)return;pgs={x:e.clientX,y:e.clientY,t:Date.now()}});
+document.addEventListener('pointerup',e=>{const g=pgs;pgs=null;if(!g||!swMon())return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2&&Date.now()-g.t<800)shift(dx<0?1:-1)});
 document.addEventListener('pointercancel',()=>{pgs=null});
 const AK='okonomi-auto';
