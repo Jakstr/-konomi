@@ -125,10 +125,10 @@ window.addEventListener('error',function(){setTimeout(function(){if(!window.__ok
 </script>
 <script>
 const INC=['Lønn','Salg','Ekstraarbeid','Overtid','Annet'];
-const EXP=['Huslån','Billån','Kommunale avgifter','Strøm','Forsikring','Mat','Transport','Mobil og internett','Annet'];
+const EXP=['Huslån','Billån','Kommunale avgifter','Strøm','Forsikring','Mat','Transport','Mobil og internett','Underholdning','Klær','Abonnement','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1796512405';
+const VERSION='0.6';const BUILD='1796564362';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -155,9 +155,10 @@ const dmine=d=>{const f=shOf(d);return Object.assign({},d,{bal:(d.bal||0)*f,pay:
 function splitHtml(x){return `<label class="c"><input type="checkbox" name="split" ${x.sh?'checked':''} onchange="this.form.querySelector('.shw').style.display=this.checked?'':'none'"> Delt med samboer</label><div class="shw" style="${x.sh?'':'display:none'}"><div class="k">Min andel (%). Skriv inn hele beløpet, så regner appen ut din del.</div><input name="sh" type="number" inputmode="decimal" min="1" max="99" step="any" value="${x.sh||50}"></div>`}
 function shFrom(f){const v=parseFloat(f.get('sh'));return f.get('split')==='on'&&v>0&&v<100?v:undefined}
 const CV={'Lønn':['💼','#16a34a'],'Salg':['🏷️','#0d9488'],'Ekstraarbeid':['🛠️','#65a30d'],'Overtid':['⏱️','#0891b2'],
-'Huslån':['🏠','#dc2626'],'Billån':['🚗','#ea580c'],'Kommunale avgifter':['🏛️','#9333ea'],'Strøm':['⚡','#ca8a04'],'Forsikring':['🛡️','#2563eb'],'Mat':['🛒','#16a34a'],'Transport':['🚌','#0891b2'],'Mobil og internett':['📱','#7c3aed'],
+'Huslån':['🏠','#dc2626'],'Billån':['🚗','#ea580c'],'Kommunale avgifter':['🏛️','#9333ea'],'Strøm':['⚡','#ca8a04'],'Forsikring':['🛡️','#2563eb'],'Mat':['🛒','#16a34a'],'Transport':['🚌','#0891b2'],'Mobil og internett':['📱','#7c3aed'],'Underholdning':['🎬','#db2777'],'Klær':['👕','#c026d3'],'Abonnement':['🔁','#6366f1'],
 'Studielån':['🎓','#9333ea'],'Forbrukslån':['💳','#dc2626'],'Nordnet':['📈','#2563eb'],'IPS':['🏦','#0d9488'],'Pensjon':['🌴','#9333ea'],'BSU':['🔑','#ea580c'],'Sparekonto':['🐷','#db2777'],'Annet':['📦','#64748b']};
 const PAL=['#2563eb','#16a34a','#ea580c','#9333ea','#0891b2','#ca8a04','#db2777','#64748b','#dc2626','#65a30d'];
+const isSub=x=>!!x.sub||x.cat==='Abonnement';
 const cvOf=c=>CV[c]||['📦','#64748b'];
 const av=c=>{const v=cvOf(c);return `<span class="av" style="--c:${v[1]}">${v[0]}</span>`};
 const colOf=(c,i)=>CV[c]?CV[c][1]:PAL[i%PAL.length];
@@ -257,7 +258,7 @@ function imp(){let d;try{d=JSON.parse(document.getElementById('bk').value)}catch
 const ICONS={ov:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',inc:'<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg>',exp:'<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',sav:'<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>'};
 function formHtml(k){const isS=k==='sav',cats=k==='inc'?INC:k==='exp'?EXP:SAV;
  return `<form onsubmit="add(event,'${k}')">
- <select name="cat">${cats.map(c=>`<option>${c}</option>`).join('')}</select>
+ <select name="cat" onchange="const l=this.form.querySelector('.subl');if(l)l.style.display=this.value==='Abonnement'?'none':''">${cats.map(c=>`<option>${c}</option>`).join('')}</select>
  <input name="name" placeholder="${isS?'Navn (valgfritt, f.eks. Aksjefond)':'Beskrivelse (valgfritt)'}">
  ${k==='inc'?'<input name="gross" type="number" inputmode="decimal" step="any" min="0" placeholder="Før skatt (kr, valgfritt)" oninput="taxPv()">':''}
  <input name="amt" type="number" inputmode="decimal" step="any" min="0" placeholder="${isS?'Verdi (kr)':k==='inc'?'Etter skatt (kr)':'Beløp (kr)'}" ${k==='inc'?'oninput="taxPv()"':''} required>
@@ -265,8 +266,8 @@ function formHtml(k){const isS=k==='sav',cats=k==='inc'?INC:k==='exp'?EXP:SAV;
  <input name="note" placeholder="Notat (valgfritt)">
  ${isS?'<input name="dep" type="number" inputmode="decimal" step="any" min="0" placeholder="Innskutt hittil i kr (valgfritt)"><div class="k">Startet å spare (valgfritt, gir avkastning per år)</div><input name="start" type="month">':''}
  ${k==='exp'?splitHtml({}):''}
- ${k==='exp'?'<label class="c"><input type="checkbox" name="sub"> Abonnement (Netflix, treningssenter o.l.)</label>':''}
- ${isS?'':'<label class="c"><input type="checkbox" name="rec" checked> Fast hver måned (kan justeres for enkeltmåneder etterpå)</label>'}
+ ${k==='exp'?'<label class="c subl"><input type="checkbox" name="sub"> Abonnement (Netflix, treningssenter o.l.)</label>':''}
+ ${isS?'':'<label class="c"><input type="checkbox" name="rec"> Fast hver måned (kan justeres for enkeltmåneder etterpå)</label>'}
  <button class="b" style="background:var(--${k==='inc'?'in':k==='exp'?'ex':'sv'})">Legg til</button></form>`}
 function openSheet(k){k=k||(['inc','exp','sav'].includes(tab)?tab:'exp');
  const N={inc:'Inntekt',exp:'Utgift',sav:'Sparing'};
@@ -284,7 +285,7 @@ function openUpd(id){const x=S.sav.find(i=>i.id===id);if(!x)return;
 function saveUpd(ev,id){ev.preventDefault();const x=S.sav.find(i=>i.id===id);const fd=new FormData(ev.target),v=parseFloat(fd.get('v')),d=parseFloat(fd.get('d'));if(!x||!(v>=0))return;const nt=fd.get('note').trim();if(nt)x.note=nt;else delete x.note;if(fd.get('start'))x.start=fd.get('start');else delete x.start;x.val=v;x.dep=d>=0?d:v;x.upd=Date.now();save();closeSheet();render()}
 function openAmt(k,id){const x=S[k].find(i=>i.id===id);if(!x)return;const ch=x.rec&&x.ov&&x.ov[mon]!=null,mn=new Date(mon+'-01T12:00:00').toLocaleDateString('nb-NO',{month:'long',year:'numeric'});
  sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>${esc(x.name||x.cat)}</b><div class="k" style="margin:2px 0 10px">${x.rec?`Fast beløp ${kr(x.amt)}. Endringen gjelder bare ${mn}.`:'Endrer beløpet.'}</div>
- <form onsubmit="saveAmt(event,'${k}','${id}')"><div class="k">${x.rec?'Faktisk beløp for '+mn+' (kr)':'Beløp (kr)'}</div><input name="v" type="number" inputmode="decimal" step="any" min="0" required value="${Math.round(amtRaw(x,mon))}"><div class="k">Notat</div><input name="note" value="${esc(x.note||'')}" placeholder="Notat (valgfritt)">${k==='exp'?splitHtml(x)+`<label class="c"><input type="checkbox" name="sub" ${x.sub?'checked':''}> Abonnement</label>`:''}<button class="b" style="background:var(--${k==='inc'?'in':'ex'})">Lagre</button>
+ <form onsubmit="saveAmt(event,'${k}','${id}')"><div class="k">${x.rec?'Faktisk beløp for '+mn+' (kr)':'Beløp (kr)'}</div><input name="v" type="number" inputmode="decimal" step="any" min="0" required value="${Math.round(amtRaw(x,mon))}"><div class="k">Notat</div><input name="note" value="${esc(x.note||'')}" placeholder="Notat (valgfritt)">${k==='exp'?splitHtml(x)+(x.cat==='Abonnement'?'':`<label class="c"><input type="checkbox" name="sub" ${x.sub?'checked':''}> Abonnement</label>`):''}<button class="b" style="background:var(--${k==='inc'?'in':'ex'})">Lagre</button>
  ${x.rec&&ch?`<button type="button" class="b" style="background:var(--bd);color:var(--tx)" onclick="resetAmt('${k}','${id}')">Tilbake til fast beløp</button>`:''}${x.rec?`<label class="c"><input type="checkbox" name="all"> Gjør dette til nytt fast beløp fra og med denne måneden</label>`:''}</form></div>`);
  setTimeout(()=>{const a=document.querySelector('#sheet [name=v]');if(a){a.focus();a.select()}},50)}
 function saveAmt(ev,k,id){ev.preventDefault();const x=S[k].find(i=>i.id===id),fd=new FormData(ev.target),v=parseFloat(fd.get('v'));if(!x||!(v>=0))return;
@@ -360,7 +361,7 @@ function budgetCard(){const sp={};S.exp.filter(inMon).forEach(i=>sp[i.cat]=(sp[i
 function openBud(){sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Månedlig budsjett</b><div class="k" style="margin:2px 0 10px">La stå tomt for ingen grense.</div><form onsubmit="saveBud(event)">${EXP.map(c=>`<div class="row" style="padding:6px 0;border:0"><span class="lh">${av(c)}<span>${esc(c)}</span></span><input name="${esc(c)}" type="number" inputmode="decimal" min="0" step="any" value="${S.bud[c]||''}" placeholder="kr" style="width:120px"></div>`).join('')}<button class="b" style="background:var(--ex)">Lagre</button></form></div>`)}
 function saveBud(ev){ev.preventDefault();const f=new FormData(ev.target);EXP.forEach(c=>{const v=parseFloat(f.get(c));if(v>0)S.bud[c]=v;else delete S.bud[c]});save();closeSheet();render()}
 function prevCand(k){const pm=addM(mon,-1);return S[k].filter(i=>i.rec===false&&i.month===pm&&!S[k].some(j=>j.rec===false&&j.month===mon&&j.cat===i.cat&&j.name===i.name&&j.amt===i.amt))}
-function subsCard(){const l=S.exp.filter(x=>x.sub&&inMon(x)),m=sum(l),y=l.reduce((t,x)=>t+amtOf(x)*(x.rec?12:1),0);
+function subsCard(){const l=S.exp.filter(x=>isSub(x)&&inMon(x)),m=sum(l),y=l.reduce((t,x)=>t+amtOf(x)*(x.rec?12:1),0);
  return `<div class="card"><b>Abonnementer</b>${l.length?`<div class="k" style="margin:2px 0 6px">${kr(m)} per måned · ${kr(y)} per år</div>`+l.sort((a,b)=>amtOf(b)-amtOf(a)).map(x=>`<div class="row" style="padding:6px 0"><span class="lh">${av(x.cat)}<span>${esc(x.name||x.cat)}</span></span><span style="text-align:right">${kr(amtOf(x))}<small style="display:block;color:var(--mu)">${kr(amtOf(x)*(x.rec?12:1))} per år</small></span></div>`).join(''):'<div class="k" style="margin-top:6px">Huk av «Abonnement» når du legger til eller endrer en utgift, så samles de her med årlig kostnad.</div>'}</div>`}
 const nowM=()=>new Date().toISOString().slice(0,7);
 const DEBT=['Huslån','Billån','Studielån','Forbrukslån','Annet'];
@@ -392,7 +393,7 @@ function cutTips(){const ms=[0,1,2,3,4,5].map(k=>addM(mon,-k)),cs=ms.map(catSums
   if(S.bud[c]>0&&c0>S.bud[c])t.push([(c0-S.bud[c])*12,c,`Over budsjett med ${kr(c0-S.bud[c])}. Holder du budsjettet, sparer du ca ${kr((c0-S.bud[c])*12)} i året.`]);
   else if(v[1]>0&&v[2]>0&&c0>v[1]&&v[1]>v[2]&&c0-v[2]>=300)t.push([(c0-v[2])*12,c,`Har økt tre måneder på rad (${kr(v[2])} → ${kr(v[1])} → ${kr(c0)}). Tilbake til nivået for to måneder siden sparer ca ${kr((c0-v[2])*12)} i året.`]);
   else if(avg>0&&c0>avg*1.2&&c0-avg>=500)t.push([(c0-avg)*12,c,`${kr(c0-avg)} over snittet ditt de siste månedene. Det tilsvarer ca ${kr((c0-avg)*12)} i året.`])});
- const sb=S.exp.filter(x=>x.sub&&inMon(x)),sy=sb.reduce((a,x)=>a+amtOf(x)*(x.rec?12:1),0);
+ const sb=S.exp.filter(x=>isSub(x)&&inMon(x)),sy=sb.reduce((a,x)=>a+amtOf(x)*(x.rec?12:1),0);
  if(sb.length>=2&&sy>=1200)t.push([sy*0.3,'Abonnement',`${sb.length} abonnementer koster ${kr(sy)} i året. Er alle i bruk? Sier du opp ett eller to, sparer du fort noen hundrelapper.`]);
  return t.sort((a,b)=>b[0]-a[0]).slice(0,4)}
 function cutCard(){const t=cutTips();if(!t.length)return '';return `<div class="card"><div class="k" style="margin-bottom:6px">Forslag til å kutte</div>${t.map(([n,c,m])=>`<div class="row" style="border:0;padding:6px 0;align-items:flex-start"><span class="lh" style="align-items:flex-start">${av(c==='Abonnement'?'Forsikring':c)}<div><b>${esc(c)}</b><small style="color:var(--mu);display:block">${m}</small></div></span></div>`).join('')}</div>`}
@@ -442,7 +443,7 @@ function guideTips(){const T=[],f=S.fc,cy=+nowM().slice(0,4),[ti,te]=monthSums(m
   else if(rate<0.1)add('tip',(0.15*ti-net)*12,'🎯','Lav sparerate',`Du har ${Math.round(rate*100)} % igjen av inntekten. Et vanlig mål er 10–20 %. Å nå 15 % betyr ${kr(0.15*ti)} per måned.`,`ca ${kr((0.15*ti-net)*12)} mer i året`);
   else if(rate>=0.2)add('good',0,'🎉','Flott sparerate',`Du har ${Math.round(rate*100)} % igjen av inntekten denne måneden. Det er et sterkt nivå, så fortsett slik.`,'');
   if(net>0&&f.m<net*0.7)add('tip',(net-f.m)*12*f.r/100,'🔁','Automatiser sparingen',`Du har ca ${kr(net)} til overs, men prognosen bruker ${kr(f.m)} i måneden. Sett opp fast overføring til sparing samme dag som lønna kommer, så blir pengene ikke brukt opp.`,`ca ${kr((net-f.m)*12)} mer i sparing per år`)}
- const sb=S.exp.filter(x=>x.sub&&inMon(x)),sy=sb.reduce((a,x)=>a+amtOf(x)*(x.rec?12:1),0);
+ const sb=S.exp.filter(x=>isSub(x)&&inMon(x)),sy=sb.reduce((a,x)=>a+amtOf(x)*(x.rec?12:1),0);
  if(sb.length>=2&&sy>=1200)add('tip',sy*0.3,'🔔','Gå gjennom abonnementene',`${sb.length} abonnementer koster ${kr(sy)} i året. Sier du opp de du sjelden bruker, sparer du fort tusenvis.`,`ca ${kr(sy*0.3)} i året`);
  cutTips().forEach(([y,c,m])=>{if(c!=='Abonnement')add('warn',y,'✂️',`Kutt i ${c}`,m,`ca ${kr(y)} i året`)});
  if(te>0){if(cash<3*te)add('tip',500,'🛟','Bygg et nødfond',`Et vanlig råd er tre måneder med utgifter på en sparekonto, altså ${kr(3*te)}. Du har ${kr(cash)}.`,'');
