@@ -142,7 +142,7 @@ const LOANC=['Huslån','Billån','Studielån'];
 const EXP=['Huslån','Billån','Studielån','Kommunale avgifter','Strøm','Forsikring','Dagligvarer','Transport','Internett','Helse','Underholdning','Klær','Elektronikk','Husholdningsvarer','Verktøy','Gaver','Abonnement','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1796582203';
+const VERSION='0.6';const BUILD='1796583438';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -249,6 +249,7 @@ function ov(){
  <div class="hr"><div><span>Til overs i ${MNL(mon)}</span><b>${kr(net)}</b></div><div><span>Satt inn i sparing ${yy}</span><b>${kr(dep)}</b></div></div></div>`+guideCard()+monthBar()+`<div class="grid"><div class="card"><div class="k">Inntekter</div><div class="v in">${kr(ti)}</div></div>
  <div class="card"><div class="k">Utgifter</div><div class="v ex">${kr(te)}</div></div></div>
  ${leftCard(i,e)}
+ ${tipsCard()}
  ${compareCard()}
  ${cutCard()}
  ${ov_.length?`<div class="card" style="border-color:var(--ex)"><b class="ex">Over budsjett</b><div class="k" style="margin-top:2px">${ov_.map(esc).join(', ')} denne måneden</div></div>`:''}
@@ -279,7 +280,7 @@ function settings(){const t=effTheme();
  <label class="b" style="display:block;text-align:center;background:var(--bd);color:var(--tx);margin-top:8px;cursor:pointer">Importer fra fil<input type="file" accept=".json,application/json" style="display:none" onchange="impFile(this)"></label></div>
  <div class="card"><b>Sikkerhetskopi som tekst</b><p class="k">Dataene lagres kun på denne enheten, i nettleseren. Kopier teksten for sikkerhetskopi eller for å flytte dem til en annen enhet, og lim inn der.</p>
  <textarea id="bk">${esc(JSON.stringify(S))}</textarea><div class="grid" style="margin-top:8px"><button class="b" onclick="cp()">Kopier</button><button class="b" onclick="imp()">Importer</button></div></div>
-<div class="card"><b>Kontoutskrift fra banken</b><div class="k" style="margin:2px 0 10px">Last opp en CSV-fil fra nettbanken, så sorterer Oliver postene for deg. ${Object.keys(bk().rules).length?'Oliver husker '+Object.keys(bk().rules).length+' steder du har sortert.':''}</div><div class="grid"><button class="b" onclick="openImport()">Importer</button><button class="b" style="background:var(--sv)" onclick="openAr()">Importer årsoppgave</button>${Object.keys(bk().ids).length?`<button class="b" style="background:var(--bd);color:var(--tx)" onclick="confirmDel('',()=>{bk().ids={};save();render()},'Nullstille importhistorikk?','Oliver glemmer hvilke transaksjoner som er importert, så du kan importere samme utskrift på nytt. Poster du har lagt inn berøres ikke.','Nullstill')">Nullstill importhistorikk</button>`:''}${Object.keys(bk().rules).length?`<button class="b" style="background:var(--bd);color:var(--tx)" onclick="confirmDel('',()=>{bk().rules={};save();render()},'Glemme alle valg?','Oliver spør igjen neste gang han ser de samme stedene. Allerede importerte poster beholdes.','Glem')">Glem valgene</button>`:''}</div></div>
+${tipsCard()}<div class="card"><b>Kontoutskrift fra banken</b><div class="k" style="margin:2px 0 10px">Last opp en CSV-fil fra nettbanken, så sorterer Oliver postene for deg. ${Object.keys(bk().rules).length?'Oliver husker '+Object.keys(bk().rules).length+' steder du har sortert.':''}</div><div class="grid"><button class="b" onclick="openImport()">Importer</button><button class="b" style="background:var(--sv)" onclick="openAr()">Importer årsoppgave</button>${Object.keys(bk().ids).length?`<button class="b" style="background:var(--bd);color:var(--tx)" onclick="confirmDel('',()=>{bk().ids={};save();render()},'Nullstille importhistorikk?','Oliver glemmer hvilke transaksjoner som er importert, så du kan importere samme utskrift på nytt. Poster du har lagt inn berøres ikke.','Nullstill')">Nullstill importhistorikk</button>`:''}${Object.keys(bk().rules).length?`<button class="b" style="background:var(--bd);color:var(--tx)" onclick="confirmDel('',()=>{bk().rules={};save();render()},'Glemme alle valg?','Oliver spør igjen neste gang han ser de samme stedene. Allerede importerte poster beholdes.','Glem')">Glem valgene</button>`:''}</div></div>
 <div class="card"><b>Eksporter</b><div class="k" style="margin:2px 0 10px">Last ned alle poster som en CSV-fil du kan åpne i Excel.</div><button class="b" onclick="exportCsv()">Last ned CSV</button></div>
  <div style="text-align:right" class="k">Versjon ${VERSION}</div>`}
 function exportCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',r=[['Type','Kategori','Navn','Fast/engang (måned)','Beløp','Innskutt','Før skatt']];
@@ -709,6 +710,205 @@ function delAr(id){const e=S.ar.find(x=>x.id===id);if(!e)return;confirmDel(e.lab
 function arCard(){const a=S.ar||[];if(!a.length)return '';const ys=[...new Set(a.map(e=>e.year))].sort((x,y)=>y-x);
  return `<details class="card"><summary><b>Renter per år</b> <span class="k">(fra årsoppgaver)</span></summary>${ys.map(y=>{const it=a.filter(e=>e.year===y),ri=it.filter(e=>e.kind==='ri').reduce((t,e)=>t+e.amt,0),rk=it.filter(e=>e.kind==='rk').reduce((t,e)=>t+e.amt,0);
   return `<div style="margin-top:12px"><div class="row" style="border:0;padding:0"><b>${y}</b><span class="k">${ri?'Inn '+kr(ri):''}${ri&&rk?' · ':''}${rk?'Ut '+kr(rk):''}</span></div><div class="yr" style="margin-top:6px">${it.map(e=>`<div class="sw nt" data-id="${e.id}"><div class="sw-act"><button class="d" onclick="delAr('${e.id}')">Slett</button></div><div class="sw-front"><div class="sw-main"><span class="k">${e.kind==='ri'?'Renteinntekt':'Rentekostnad'}: ${esc(e.label)}</span><b>${kr(e.amt)}</b></div></div></div>`).join('')}</div></div>`}).join('')}</details>`}
+/* Spareguide: kunnskap, skattetips og personlige tips */
+let TP={q:''};
+const TIPS=[
+{c:'Skatt og fradrag',i:'🧾',l:[
+["Sjekk skattemeldingen",
+ "Skattemeldingen er forhåndsutfylt, men feil og mangler forekommer. Sjekk lønn, renter, gjeld, bankinnskudd, fond og aksjer, og at fradragene dine er med. Fristen er normalt 30. april."],
+["Skattekortet: unngå restskatt",
+ "Sjekk trekkprosenten din i Altinn. Har du ekstra inntekt, flere jobber eller har fått mindre fradrag enn før, kan du få restskatt. Trekker du for mye, får du pengene først året etter. Endre kortet så det stemmer."],
+["Minstefradrag",
+ "Du får automatisk 46 % av lønnen som fradrag, maks 95 700 kr i 2026. Du trenger bare å kreve faktiske kostnader hvis de er høyere enn dette."],
+["Personfradrag",
+ "I 2026 er personfradraget 114 540 kr. Det gis automatisk. Regjeringen har foreslått 120 180 kr for 2027, men det er ikke vedtatt ennå."],
+["Fagforeningskontingent",
+ "Du kan få fradrag for kontingent til fagforening, maks 8 700 kr i 2026. Sjekk at beløpet er med i skattemeldingen, og legg det til selv hvis det mangler."],
+["Gaver til frivillige organisasjoner",
+ "Gaver til godkjente organisasjoner gir fradrag på inntil 25 000 kr i året. Organisasjonen rapporterer gaven, så gi dem fødselsnummeret ditt. Gaven må være betalt innen 31.12."],
+["Reisefradrag",
+ "Reise mellom hjem og jobb gir fradrag for utgifter over 12 000 kr i året (2026), med 1,90 kr per km. Gjelder bare reiser du faktisk gjør, og du må ofte legge det inn selv. Bom, ferge og parkering på veien kan også telle."],
+["Foreldrefradrag",
+ "Dokumenterte utgifter til barnehage, SFO og lignende gir fradrag. I 2026 inntil 15 000 kr for ett barn, pluss 10 000 kr for hvert barn utover det første. Husk kvitteringene."],
+["Fradrag for gjeldsrenter",
+ "Renter på lån gir 22 % skattefradrag. Banken rapporterer det automatisk, så lånet blir litt billigere enn rentesatsen tilsier."],
+["Skatt på sparerenter",
+ "Renter på sparekonto beskattes med 22 %. Når du sammenligner med aksjer og fond, bruk renten etter skatt."],
+["Boligsalg og skatt",
+ "Gevinst ved salg av bolig er skattefri hvis du har eid den i minst ett år og bodd der minst ett av de to siste årene. Ellers kan du få skatt på gevinsten. Sjekk reglene før du selger sekundærbolig."],
+["Dokumentavgift ved boligkjøp",
+ "Ved kjøp av selveid bolig betaler du 2,5 % i dokumentavgift. Regn den med i budsjettet sammen med egenkapitalen."],
+["Formuesskatt",
+ "I 2026 er bunnfradraget 1,9 millioner kr for enslige. Primærbolig verdsettes bare til 25 % av antatt markedsverdi, og midler i IPS er fritatt. Er du nær grensen, kan det lønne seg å se på hva som teller med."],
+["Alle tall endrer seg",
+ "Satsene her gjelder 2026. Statsbudsjettet for 2027 vedtas i desember, og noe kan endres. Sjekk skatteetaten.no for oppdaterte tall."]]},
+{c:'Skattefavoriserte spareformer',i:'🏦',l:[
+["BSU: boligsparing for ungdom",
+ "Under 34 år (til og med året du fyller 33) og eier ikke bolig? Du kan spare 27 500 kr i året, maks 300 000 kr totalt, og få 10 % skattefradrag, altså opptil 2 750 kr. Innskuddet må være på kontoen innen 31.12. Pengene er øremerket bolig. BSU gir ofte også den beste renten."],
+["BSU: spar jevnt eller på slutten?",
+ "Skattefradraget er det samme uansett når i året du sparer, men renten lønner det seg å få tidlig. Del beløpet i 12 (ca 2 292 kr i måneden) og lag fast overføring, så går du ikke glipp av noe."],
+["BSU: bruk feriepengene",
+ "Feriepengene er en enkel kilde til BSU-innskuddet, spesielt hvis du ikke vil merke det i hverdagsbudsjettet."],
+["BSU: ikke ta ut feil",
+ "Bruker du BSU-penger til noe annet enn bolig, må du betale tilbake skattefradraget du har fått. Sjekk reglene hos Skatteetaten først, og spar ikke penger du kan trenge til andre ting på BSU."],
+["IPS: individuell pensjonssparing",
+ "I 2026 kan du sette inn 25 000 kr og få 22 % fradrag, altså opptil 5 500 kr i redusert skatt. Pengene er bundet til du blir 62 år, og utbetalingen skattlegges som inntekt. Fordelen er utsatt skatt og at pengene vokser uten at skatten spiser av underveis, og IPS er fritatt for formuesskatt."],
+["IPS: når lønner det seg?",
+ "Fradraget er 22 % nå, og uttaket skattlegges med 22 %. Fordelen er at pengene vokser skattefritt underveis og slipper formuesskatt, så det lønner seg mest over lang tid. Har du dyr gjeld eller trenger pengene før 62, bør du prioritere annet først. Sjekk gebyrene, for høye kostnader spiser fordelen."],
+["Aksjesparekonto (ASK)",
+ "På en aksjesparekonto kan du kjøpe og selge fond og aksjer uten å betale skatt for hvert salg. Skatten kommer først når du tar penger ut over innskuddet, og da er den 37,84 % av gevinsten etter skjermingsfradrag. Det er et godt valg for langsiktig sparing og lar deg bytte fond uten skattesmell."],
+["Skatt på fond og aksjer utenfor ASK",
+ "Gevinst og utbytte beskattes med 37,84 % (22 % gjort om med en oppjusteringsfaktor på 1,72). Et skjermingsfradrag, som følger statsrenten, trekkes fra først. Tap gir fradrag med samme sats."],
+["Skjermingsfradrag",
+ "Du får skattefri avkastning tilsvarende en skjermingsrente (3,6 % for 2025) på det du har investert. Det du ikke bruker, fremføres. Det er derfor lurt å la aksjer og fond ligge lenge."],
+["Tjenestepensjon fra jobb",
+ "Sjekk hva arbeidsgiveren din betaler inn. Mange har minst 2 % av lønnen, noen mer. Spør om bedriften matcher egen sparing, for det er gratis penger."],
+["Se hele pensjonsbildet",
+ "Logg inn på Mine pensjonsopplysninger hos norskpensjon.no og se hva du får fra folketrygd, jobb og private ordninger. Da ser du om du trenger å spare mer selv."],
+["Rekkefølge for sparing",
+ "En vanlig rekkefølge: 1) nødbuffer, 2) betal ned dyr gjeld, 3) BSU hvis du kan, 4) IPS hvis du vil binde penger til pensjon, 5) fond på ASK for langsiktig sparing."]]},
+{c:'Sparemetoder',i:'💰',l:[
+["Betal deg selv først",
+ "Sett opp fast overføring til sparing samme dag som lønnen kommer. Det du ikke ser, bruker du ikke. Start med et lite beløp og øk det litt hver gang lønnen øker."],
+["50/30/20-regelen",
+ "En enkel tommelfingerregel: 50 % til faste behov, 30 % til ønsker, 20 % til sparing og gjeld. Tilpass det til din situasjon. Appen viser hvor mye som er til overs."],
+["Nødbuffer",
+ "Ha 3 til 6 måneders utgifter på en sparekonto som du kommer til raskt. Det beskytter deg mot kredittkort og dyre lån når bilen går i stykker eller du mister inntekt. Har du små barn eller enkeltinntekt, bør bufferen være høyere."],
+["Høyrentekonto og bytt bank",
+ "Renten på sparekontoer varierer mye. Sammenlign på bytt.no eller finansportalen.no minst en gang i året. Se opp for lokkerenter som faller etter kort tid, og betingelser om uttak."],
+["Spar halvparten av lønnsøkningen",
+ "Når lønnen går opp, øk sparingen med halvparten av økningen. Du merker økningen fortsatt, og sparingen vokser uten at det føles som forsakelse."],
+["Spar ekstrainntekt",
+ "Skattepenger, bonus, gaver og salg av ting du ikke trenger: sett en fast andel rett til sparing før du bruker dem."],
+["Små beløp teller",
+ "500 kr i måneden i 20 år til 5 % blir ca 205 000 kr, selv om du bare satte inn 120 000 kr. Rente på rente gjør mest jobben når du gir den tid."],
+["Regel 72",
+ "Del 72 på renten for å se hvor lenge det tar å doble pengene. 6 % gir omtrent 12 år, 3 % omtrent 24 år."],
+["Gebyrer betyr mye",
+ "Forskjellen mellom 0,2 % og 1,5 % i årlig kostnad i et fond kan bli titusener av kroner over 20 år. Velg gjerne brede, billige indeksfond."],
+["Fond for lang sikt",
+ "Aksjefond passer for penger du ikke trenger de neste 5 til 10 årene. Spre risikoen på mange selskaper og land, spar et fast beløp hver måned, og unngå å selge i panikk når markedet faller."],
+["Rebalanser en gang i året",
+ "Har du flere fond, kan en post bli for stor over tid. En gang i året kan du flytte tilbake til ønsket fordeling. På ASK skjer det uten skatt."],
+["Sparemål med navn og dato",
+ "Gi sparingen et mål, for eksempel egenkapital, bil, ferie eller buffer. Da er det lettere å holde ut. Bruk Mål-fanen i appen og følg tempoet."],
+["Skill formål på egne kontoer",
+ "Ha egne sparekontoer til buffer, regninger som kommer sjelden (forsikring, bilavgift, ferie) og drømmer. Det gir oversikt uten regneark."],
+["Årlige regninger i 12 deler",
+ "Del regninger som kommer én gang i året (forsikring, bilavgift, tannlege, julegaver) på 12 og sett av hver måned. Da blir de ikke overraskelser."],
+["Spareutfordringer",
+ "52-ukersutfordringen (1 kr første uke, 2 kr neste og så videre gir 1 378 kr) eller sparing av alle 50-lapper og sedler kan hjelpe deg i gang hvis du synes sparing er tungt."]]},
+{c:'Lån og bolig',i:'🏠',l:[
+["Betal ned dyr gjeld først",
+ "Forbrukslån og kredittkort har ofte 15 til 25 % rente. Å betale ned slik gjeld gir en sikker avkastning på akkurat den renten, og det slår nesten alle spareformer."],
+["Kredittkort: betal hele fakturaen",
+ "Betal alltid hele beløpet innen fristen. Delbetaling og fakturagebyr gjør kort til svært dyr kreditt. Sett opp autogiro for hele beløpet."],
+["Samle dyre lån",
+ "Hvis du har flere forbrukslån, kan du refinansiere i ett lån med lavere effektiv rente. Sammenlign effektiv rente, ikke nominell, og ikke øk gjelden når du først har samlet den."],
+["Forhandle boliglånsrenten",
+ "Ring banken og be om bedre rente minst en gang i året. Si at du har sammenlignet. Bytter du bank, kan du spare titusener over lånets levetid. Det koster vanligvis lite å bytte bank."],
+["Ekstra nedbetaling",
+ "Ekstra avdrag på boliglånet sparer renter og gjør deg ferdig tidligere. Appens Oliver regner ut hva en ekstra betaling gir på Gjeld-siden. Vurder det mot å spare til pensjon og BSU."],
+["Avdragsfrihet er dyrt",
+ "Avdragsfrihet gir lavere betaling nå, men du betaler mer renter totalt og står igjen med like mye gjeld. Bruk det bare midlertidig."],
+["Fast eller flytende rente",
+ "Fast rente gir forutsigbarhet, flytende følger markedet. Sjekk at du tåler at renten stiger, og lag en buffer for økte terminbeløp."],
+["Egenkapital og gjeldsgrad",
+ "Bankene krever vanligvis 15 % egenkapital, og gjelden kan normalt ikke være mer enn 5 ganger bruttoinntekten. Reglene kan endres, så sjekk hva som gjelder når du skal kjøpe."],
+["Startlån fra Husbanken",
+ "Får du ikke lån i vanlig bank, kan startlån via kommunen hjelpe, for eksempel hvis du har lav egenkapital. Det er rimelig, men det er behovsprøvd."],
+["Studielån",
+ "Lånekassen har lav rente og fleksible betalingsvilkår. Har du lav inntekt, kan du søke om utsettelse eller lavere betaling. Sjekk hva som lønner seg før du betaler ekstra."],
+["Boligforsikring og innbo",
+ "Sørg for at innboforsikringen har riktig sum. For lav sum gir avkortet erstatning ved skade. Sammenlign pris hvert år."],
+["Samboer og bolig",
+ "Samboere arver ikke automatisk. Lag samboeravtale og testament, og avklar hvem som eier hva ved kjøp, slik at du ikke havner i tvist ved brudd."]]},
+{c:'Hverdagsøkonomi',i:'🛒',l:[
+["Handleliste og ukemeny",
+ "Planlegg ukens middager og lag liste. Det kutter impulskjøp og matsvinn. Norske husholdninger kaster mye mat, så bruk rester og frys ned."],
+["Billige kjeder og tilbud",
+ "Sammenlign priser mellom kjedene for de varene du kjøper mest. Egne merkevarer er ofte like gode og betydelig billigere. Sjekk pris per kilo, ikke bare pakkepris."],
+["Abonnement: gå gjennom hver kvartal",
+ "Bruk Abonnement-fanen og se hva du faktisk bruker. Si opp det du ikke bruker, del familieplaner, og velg årsabonnement hvis de er billigere. Husk prøveperioder som går over til betaling."],
+["Strøm",
+ "Sjekk om Norgespris eller fastpris lønner seg for deg sammenlignet med spotpris. Flytt strømkrevende bruk (oppvaskmaskin, vask, lading) til billige timer. Sett ned temperaturen en grad, det kan spare ca 5 %."],
+["Mobil og internett",
+ "Spør om rabatt eller bytt abonnement hvert år. Du trenger sjelden mer enn du bruker. Vurder gratis nett i stedet for stor datapakke."],
+["Forsikring",
+ "Samle forsikringene hos én leverandør for rabatt, vurder høyere egenandel og sammenlign pris hvert år. Ikke betal for dekning du ikke trenger."],
+["Bil",
+ "Bil er en av de dyreste postene. Se på totalkostnaden (verditap, forsikring, bom, vedlikehold, drivstoff eller strøm). Vurder bildeling, elbil eller kollektivt hvis det passer."],
+["24-timersregelen",
+ "Venter du et døgn før du kjøper noe over for eksempel 500 kr, forsvinner mange impulskjøp. Skriv det på en ønskeliste i stedet."],
+["Kjøp brukt",
+ "Barneutstyr, møbler, verktøy og elektronikk kan ofte kjøpes brukt til halv pris. Selg det du ikke bruker, og la inntekten gå rett til sparing."],
+["Bankgebyrer",
+ "Sjekk at du ikke betaler for kort, konto eller giro du ikke bruker. Velg bank uten kontogebyr og bruk e-faktura og Vipps."],
+["Julebudsjett",
+ "Sett av litt hver måned fra sommeren, og lag en liste med beløp per person. Julekortet i appen kan hjelpe deg."],
+["Faste utgifter rett etter lønn",
+ "Legg autogiro for faste regninger tett på lønningsdagen, så ikke de havner i bunn og spiser av det du skulle spart."],
+["Ukentlig sjekk",
+ "Bruk fem minutter i uken på å se på kontoutskriften. Importer den i appen, så ser du hvor pengene går før de blir et problem."]]},
+{c:'Familie og samliv',i:'👨‍👩‍👧',l:[
+["Felles konto til delte regninger",
+ "Mange velger en felles konto til regninger begge deler. Del etter inntekt (for eksempel 60/40) eller 50/50. Importer kontoutskriften og angi din andel per post, så blir regnskapet riktig."],
+["Barnetrygd til sparing",
+ "Setter du barnetrygden rett til fond eller BSU for barnet hver måned, kan det bli mye på 18 år. Barnesparing i fond kan også passe når det er lenge til pengene trengs."],
+["Barn og BSU",
+ "BSU kan opprettes for barn, men skattefradraget gis først når barnet har skattepliktig inntekt. Se på renter og rammer."],
+["Forsikring når du har gjeld",
+ "Har du lån og familie, vurder livs- og uføredekning slik at familien klarer seg hvis inntekten faller bort."],
+["Testament og fremtidsfullmakt",
+ "Særlig for samboere og når det er barn med i bildet: lag testament, og vurder fremtidsfullmakt. Det koster lite og kan spare familien for mye."],
+["Snakk om penger",
+ "Sett av en fast time i måneden med partneren din til å gå gjennom budsjett og mål. Det tar bort mye uenighet."]]},
+{c:'Årskalender',i:'📅',l:[
+["Januar",
+ "Sjekk forrige års innskudd og renter, sett nye sparemål, og start autogiro for BSU og IPS med riktig beløp."],
+["Mars og april",
+ "Gå gjennom skattemeldingen og lever innen fristen (normalt 30. april). Last opp kvitteringer for fradrag du krever selv."],
+["Juni og juli",
+ "Skatteoppgjøret kommer. Bruk restskatt eller tilbakebetaling riktig: restskatten må betales, og tilbakebetaling er et godt sparetidspunkt. Planlegg feriepenger."],
+["August og september",
+ "Gå gjennom forsikring, strøm og mobil før høsten. Sjekk renten på lån og sparekontoer."],
+["Oktober og november",
+ "Statsbudsjettet legges frem, og det kan endre satser for neste år. Begynn å planlegge julen og se på hvor mye du har igjen av BSU- og IPS-rammen."],
+["Desember: før nyttår",
+ "Innskudd til BSU og IPS må være bokført innen 31.12. for å gi fradrag for året. Det samme gjelder gaver til frivillige organisasjoner og fagforeningskontingent. Sjekk også ASK, slik at ikke noe blir liggende."]]},
+{c:'Trygghet og svindel',i:'🛡️',l:[
+["BankID og kort",
+ "Del aldri BankID-koder eller kortopplysninger, selv ikke med noen som sier de ringer fra banken. Banken ber aldri om dette. Ring banken selv på kjent nummer."],
+["Sjekk kredittrapporten",
+ "Se din egen kredittinformasjon og vurder kredittsperre for å stoppe at andre tar opp lån i ditt navn."],
+["Vær skeptisk til raske gevinster",
+ "Kryptoinvesteringer, høy garantert avkastning og presset til å handle nå er varselsignaler. Tjener noen mye på deg, er det som regel dem og ikke deg."],
+["Rådgivning og gebyrer",
+ "Spør alltid hva rådgivningen eller produktet koster totalt i kroner per år, og hvem som tjener på det du velger."],
+["Dette er generell informasjon",
+ "Tipsene i appen er generelle opplysninger og ikke personlig rådgivning. Bruk skatteetaten.no, banken din eller en uavhengig rådgiver før større beslutninger."]]}
+];
+function tipsFor(){const cy=new Date().getFullYear(),nm=nowM(),out=[],dl=Math.max(0,Math.ceil((new Date(cy,11,31,23,59)-new Date())/864e5));
+ const paid=ty=>{const ids=S.sav.filter(x=>x.type===ty).map(x=>x.id);let t=S.yr.filter(e=>e.year===cy&&ids.includes(e.post)).reduce((a,e)=>a+e.amt,0);for(let k=1;k<=12;k++){const m=cy+'-'+String(k).padStart(2,'0');if(m>nm)break;t+=S.dep.filter(x=>x.cat===ty&&inM(x,m)).reduce((a,x)=>a+amtAt(x,m),0)}return t};
+ const lim=(ty,max,pct,nmn)=>{const has=S.sav.some(x=>x.type===ty),p=paid(ty),left=Math.max(0,max-p);
+  if(has)out.push(['💰',nmn+' i '+cy,`Du har satt inn ${kr(p)} av ${kr(max)}. ${left>0?`Setter du inn ${kr(left)} til innen 31.12 (${dl} dager igjen), får du ${kr(left*pct)} mer i skattefradrag.`:'Du har fylt årets ramme.'}`])};
+ lim('BSU',27500,.10,'BSU');lim('IPS',25000,.22,'IPS');
+ if(!S.sav.some(x=>x.type==='BSU'))out.push(['🏠','BSU','Er du under 34 og eier ikke bolig? BSU gir 10 % skattefradrag på opptil 27 500 kr i året. Opprett en sparepost av typen BSU under Sparing.']);
+ const dd=S.debt.filter(d=>(d.rate||0)>0).sort((a,b)=>b.rate-a.rate)[0];
+ if(dd&&dd.rate>=6)out.push(['📉','Dyreste gjeld',`${esc(dd.name||dd.type)} har ${String(dd.rate).replace('.',',')} % rente. Ekstra betaling gir deg denne renten som sikker avkastning, ofte mer enn sparing gir.`]);
+ const ex=sum(S.exp.filter(inMon)),liq=S.sav.filter(x=>x.type==='Sparekonto').reduce((t,x)=>t+(x.val||0),0);
+ if(ex>0)out.push(['🧯','Nødbuffer',`Tre måneders utgifter er ca ${kr(ex*3)} og seks måneder ca ${kr(ex*6)}. ${S.sav.some(x=>x.type==='Sparekonto')?'På sparekonto har du '+kr(liq)+'.':'Opprett en sparepost av typen Sparekonto for bufferen.'}`]);
+ const sb=S.exp.filter(x=>isSub(x)&&inMon(x));if(sb.length>=3){const y=sb.reduce((t,x)=>t+amtOf(x)*(x.rec?12:1),0);out.push(['🔁','Abonnement',`Du har ${sb.length} abonnement denne måneden, ca ${kr(y)} i året. Gå gjennom dem og si opp det du ikke bruker.`])}
+ if(+nm.slice(5)>=10)out.push(['📆','Før nyttår','Innskudd til BSU og IPS, gaver til frivillige organisasjoner og fagforeningskontingent må være betalt innen 31.12. for å gi fradrag for '+cy+'.']);
+ return out}
+function tipsList(){const q=TP.q.trim().toLowerCase();let h='';
+ TIPS.forEach(c=>{const l=c.l.filter(t=>!q||(t[0]+' '+t[1]+' '+c.c).toLowerCase().includes(q));if(!l.length)return;
+  h+=`<details class="card" style="margin-bottom:8px" ${q?'open':''}><summary><b>${c.i} ${esc(c.c)}</b> <span class="k">(${l.length})</span></summary>${l.map(t=>`<div style="margin-top:12px"><b>${esc(t[0])}</b><div class="k" style="margin-top:2px;line-height:1.45">${esc(t[1])}</div></div>`).join('')}</details>`});
+ return h||'<div class="em">Ingen treff</div>'}
+function tipsHtml(){const f=q=>{TP.q=q;document.getElementById('tplist').innerHTML=tipsList()},fo=tipsFor();window.tipsQ=f;
+ return `<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Spareguide</b><div class="k" style="margin:2px 0 10px">Satser og regler for 2026. Generell informasjon, ikke personlig rådgivning.</div>${fo.length?`<div class="k" style="margin-bottom:6px"><b>Til deg</b></div>`+fo.map(t=>`<div class="card" style="margin-bottom:8px;background:var(--bg)"><div><b>${t[0]} ${esc(t[1])}</b></div><div class="k" style="margin-top:2px;line-height:1.45">${t[2]}</div></div>`).join(''):''}<input type="search" placeholder="Søk i tips, for eksempel BSU, skatt, strøm" value="${esc(TP.q)}" oninput="tipsQ(this.value)" style="margin:6px 0 10px"><div id="tplist">${tipsList()}</div></div>`}
+function openTips(){sheetShow(tipsHtml())}
+function tipsCard(){const n=tipsFor().length;return `<div class="card" onclick="openTips()" style="cursor:pointer"><div class="row" style="border:0;padding:0"><span><b>💡 Spareguide</b><div class="k" style="margin-top:2px">Skattetips, BSU, IPS og lure sparemetoder${n?' · '+n+' tips til deg':''}</div></span><span class="k">›</span></div></div>`}
 function openImport(){IM={stage:'pick'};imRender()}
 function toast(m){const d=document.createElement('div');d.className='upd';d.style.top='auto';d.style.bottom='calc(96px + env(safe-area-inset-bottom,0px))';d.innerHTML='<span>'+esc(m)+'</span>';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 async function imFile(inp){imFlags();const f=inp.files&&inp.files[0];if(!f)return;if(/\.(xlsx|xls|pdf)$/i.test(f.name)){IM.err='Jeg kan ikke lese '+f.name.split('.').pop().toUpperCase()+'-filer. Velg CSV som eksportformat i nettbanken, eller åpne filen i Excel og lagre den som CSV.';imRender();return}
