@@ -142,7 +142,7 @@ const LOANC=['Huslån','Billån','Studielån'];
 const EXP=['Huslån','Billån','Studielån','Kommunale avgifter','Strøm','Forsikring','Dagligvarer','Transport','Internett','Helse','Underholdning','Klær','Elektronikk','Husholdningsvarer','Verktøy','Gaver','Abonnement','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1796583783';
+const VERSION='0.6';const BUILD='1796589367';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -248,6 +248,7 @@ function ov(){
  return `<div class="hero"><div class="g">${greet()}</div><div class="t">Total sparing</div><div class="big">${kr(ts)}</div>
  <div class="hr"><div><span>Til overs i ${MNL(mon)}</span><b>${kr(net)}</b></div><div><span>Satt inn i sparing ${yy}</span><b>${kr(dep)}</b></div></div></div>`+guideCard()+monthBar()+`<div class="grid"><div class="card"><div class="k">Inntekter</div><div class="v in">${kr(ti)}</div></div>
  <div class="card"><div class="k">Utgifter</div><div class="v ex">${kr(te)}</div></div></div>
+ ${dblCard()}
  ${leftCard(i,e)}
  ${compareCard()}
  ${cutCard()}
@@ -901,6 +902,14 @@ function olBody(){if(OT==='tips')return `<div class="k" style="margin-bottom:4px
  return `<div class="k" style="margin-bottom:8px;line-height:1.45">Her har jeg samlet det jeg kan om skatt, sparing og lån. Satsene gjelder 2026. Dette er generell informasjon og ikke personlig rådgivning.</div><input type="search" placeholder="Søk, for eksempel BSU, skatt eller strøm" value="${esc(TP.q)}" oninput="tipsQ(this.value)" style="margin:0 0 10px"><div id="tplist">${tipsList()}</div>`}
 function olHtml(){return `<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><div class="imq"><div class="gh">${pig('')}<div class="gi"><div class="gname">Oliver</div><div class="gsub">${OT==='tips'?'Tips til deg':'Spareskolen'}</div></div></div></div><div class="seg" style="margin:8px 0 10px">${[['tips','Tips til deg'],['skole','Spareskole']].map(([t,l])=>`<button class="${OT===t?'on':''}" onclick="olSheet('${t}')">${l}</button>`).join('')}</div>${olBody()}</div>`}
 function nugget(){const l=[];TIPS.forEach(c=>c.l.forEach(t=>{if(t[0]!=='Dette er generell informasjon'&&c.c!=='Årskalender')l.push([c.i,t])}));const wk=Math.floor(Date.now()/6048e5),e=l[wk%l.length];return e}
+function dblFind(m){const out=[],ig=S.dd||[],ex=S.exp.filter(e=>inM(e,m)&&!e.rec&&!ig.includes(e.id)),dp=S.dep.filter(d=>inM(d,m)&&amtAt(d,m)>=200);
+ ex.forEach(e=>{const t=' '+((e.name||'')+' '+(e.det?e.det.map(x=>x.t).join(' '):'')).toLowerCase()+' ',d=dp.find(d=>Math.abs(amtAt(d,m)-amtRaw(e,m))<1.01);
+  if(d)out.push({e,why:'Samme beløp ligger også som innskudd i sparing ('+(d.name||d.cat)+')'});else if(e.src==='bank'&&SAVK.some(k=>t.includes(k)))out.push({e,why:'Ser ut som en overføring til sparing'})});
+ const seen={};ex.forEach(e=>(e.det||[]).forEach(x=>{const k=x.d+'|'+x.a+'|'+x.t;if(seen[k]&&seen[k]!==e.id){if(!out.some(o=>o.e.id===e.id))out.push({e,why:'Samme betalinger ligger også i «'+((S.exp.find(y=>y.id===seen[k])||{}).name||'en annen post')+'»'})}else seen[k]=e.id}));
+ return out}
+function dblCard(){const l=dblFind(mon);if(!l.length)return '';return `<div class="card" style="border-color:var(--ex)"><b>⚠️ Mulig dobbeltføring</b><div class="k" style="margin:2px 0 4px">Oliver ser poster som kan telle to ganger i ${MNL(mon)}.</div>${l.map(o=>`<div style="padding:8px 0;border-top:1px solid var(--bd)"><div class="row" style="border:0;padding:0"><span>${esc(o.e.name||o.e.cat)}</span><b>${kr(amtOf(o.e))}</b></div><div class="k" style="margin:2px 0 8px">${esc(o.why)}</div><div class="grid"><button class="b" style="background:var(--ex)" onclick="confirmDel('',()=>dblFix('${o.e.id}'),'Fjerne fra utgifter?','Posten slettes fra utgiftene. Innskuddet i sparing beholdes.','Fjern')">Fjern fra utgifter</button><button class="b" style="background:var(--bd);color:var(--tx)" onclick="dblKeep('${o.e.id}')">Behold</button></div></div>`).join('')}</div>`}
+function dblFix(id){S.exp=S.exp.filter(x=>x.id!==id);save();render()}
+function dblKeep(id){S.dd=(S.dd||[]).concat(id);save();render()}
 function openImport(){IM={stage:'pick'};imRender()}
 function toast(m){const d=document.createElement('div');d.className='upd';d.style.top='auto';d.style.bottom='calc(96px + env(safe-area-inset-bottom,0px))';d.innerHTML='<span>'+esc(m)+'</span>';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 async function imFile(inp){imFlags();const f=inp.files&&inp.files[0];if(!f)return;if(/\.(xlsx|xls|pdf)$/i.test(f.name)){IM.err='Jeg kan ikke lese '+f.name.split('.').pop().toUpperCase()+'-filer. Velg CSV som eksportformat i nettbanken, eller åpne filen i Excel og lagre den som CSV.';imRender();return}
