@@ -142,7 +142,7 @@ const LOANC=['Huslån','Billån','Studielån'];
 const EXP=['Huslån','Billån','Studielån','Kommunale avgifter','Strøm','Forsikring','Dagligvarer','Transport','Internett','Helse','Underholdning','Klær','Elektronikk','Husholdningsvarer','Verktøy','Gaver','Abonnement','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1796579638';
+const VERSION='0.6';const BUILD='1796581751';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -151,7 +151,7 @@ let NOSAVE=false;
 try{const r=localStorage.getItem('okonomi-v1');if(r){try{S=Object.assign(S,JSON.parse(r))}catch(e){NOSAVE=true;try{localStorage.setItem('okonomi-corrupt',r)}catch(e2){}}}}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 if(!S.fc)S.fc={m:2000,y:20,r:7};
-if(!S.yr)S.yr=[];
+if(!S.yr)S.yr=[];if(!S.ar)S.ar=[];
 if(!S.goals)S.goals=[];
 if(!S.debt)S.debt=[];
 if(!S.dep)S.dep=[];
@@ -279,15 +279,15 @@ function settings(){const t=effTheme();
  <label class="b" style="display:block;text-align:center;background:var(--bd);color:var(--tx);margin-top:8px;cursor:pointer">Importer fra fil<input type="file" accept=".json,application/json" style="display:none" onchange="impFile(this)"></label></div>
  <div class="card"><b>Sikkerhetskopi som tekst</b><p class="k">Dataene lagres kun på denne enheten, i nettleseren. Kopier teksten for sikkerhetskopi eller for å flytte dem til en annen enhet, og lim inn der.</p>
  <textarea id="bk">${esc(JSON.stringify(S))}</textarea><div class="grid" style="margin-top:8px"><button class="b" onclick="cp()">Kopier</button><button class="b" onclick="imp()">Importer</button></div></div>
-<div class="card"><b>Kontoutskrift fra banken</b><div class="k" style="margin:2px 0 10px">Last opp en CSV-fil fra nettbanken, så sorterer Oliver postene for deg. ${Object.keys(bk().rules).length?'Oliver husker '+Object.keys(bk().rules).length+' steder du har sortert.':''}</div><div class="grid"><button class="b" onclick="openImport()">Importer</button>${Object.keys(bk().ids).length?`<button class="b" style="background:var(--bd);color:var(--tx)" onclick="confirmDel('',()=>{bk().ids={};save();render()},'Nullstille importhistorikk?','Oliver glemmer hvilke transaksjoner som er importert, så du kan importere samme utskrift på nytt. Poster du har lagt inn berøres ikke.','Nullstill')">Nullstill importhistorikk</button>`:''}${Object.keys(bk().rules).length?`<button class="b" style="background:var(--bd);color:var(--tx)" onclick="confirmDel('',()=>{bk().rules={};save();render()},'Glemme alle valg?','Oliver spør igjen neste gang han ser de samme stedene. Allerede importerte poster beholdes.','Glem')">Glem valgene</button>`:''}</div></div>
+<div class="card"><b>Kontoutskrift fra banken</b><div class="k" style="margin:2px 0 10px">Last opp en CSV-fil fra nettbanken, så sorterer Oliver postene for deg. ${Object.keys(bk().rules).length?'Oliver husker '+Object.keys(bk().rules).length+' steder du har sortert.':''}</div><div class="grid"><button class="b" onclick="openImport()">Importer</button><button class="b" style="background:var(--sv)" onclick="openAr()">Importer årsoppgave</button>${Object.keys(bk().ids).length?`<button class="b" style="background:var(--bd);color:var(--tx)" onclick="confirmDel('',()=>{bk().ids={};save();render()},'Nullstille importhistorikk?','Oliver glemmer hvilke transaksjoner som er importert, så du kan importere samme utskrift på nytt. Poster du har lagt inn berøres ikke.','Nullstill')">Nullstill importhistorikk</button>`:''}${Object.keys(bk().rules).length?`<button class="b" style="background:var(--bd);color:var(--tx)" onclick="confirmDel('',()=>{bk().rules={};save();render()},'Glemme alle valg?','Oliver spør igjen neste gang han ser de samme stedene. Allerede importerte poster beholdes.','Glem')">Glem valgene</button>`:''}</div></div>
 <div class="card"><b>Eksporter</b><div class="k" style="margin:2px 0 10px">Last ned alle poster som en CSV-fil du kan åpne i Excel.</div><button class="b" onclick="exportCsv()">Last ned CSV</button></div>
  <div style="text-align:right" class="k">Versjon ${VERSION}</div>`}
 function exportCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',r=[['Type','Kategori','Navn','Fast/engang (måned)','Beløp','Innskutt','Før skatt']];
  S.inc.forEach(i=>r.push(['Inntekt',i.cat,i.name,i.rec?'fast':i.month,i.amt,'',i.gross||'']));S.exp.forEach(i=>r.push(['Utgift',i.cat,i.name,i.rec?'fast':i.month,i.amt*shOf(i),'','']));
- S.sav.forEach(i=>r.push(['Sparing',i.type,i.name,'',i.val,depOf(i),'']));S.debt.forEach(d=>r.push(['Gjeld',d.type,d.name,'',dmine(d).bal,'','']));S.yr.forEach(e=>r.push(['Innskudd',e.year,e.label||'Alle poster','',e.amt,'','']));S.dep.forEach(i=>r.push(['Månedlig sparing',i.cat,depName(i),i.rec?'fast':i.month,i.amt*shOf(i),'','']));
+ S.sav.forEach(i=>r.push(['Sparing',i.type,i.name,'',i.val,depOf(i),'']));S.debt.forEach(d=>r.push(['Gjeld',d.type,d.name,'',dmine(d).bal,'','']));S.yr.forEach(e=>r.push(['Innskudd',e.year,e.label||'Alle poster','',e.amt,'','']));(S.ar||[]).forEach(e=>r.push([e.kind==='ri'?'Renteinntekt':'Rentekostnad',e.year,e.label,'',e.amt,'','']));S.dep.forEach(i=>r.push(['Månedlig sparing',i.cat,depName(i),i.rec?'fast':i.month,i.amt*shOf(i),'','']));
  const t='\ufeff'+r.map(x=>x.map(q).join(';')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='okonomi.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function cp(){const t=document.getElementById('bk');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}}
-function imp(){let d;try{d=JSON.parse(document.getElementById('bk').value)}catch(e){return}if(!(d&&d.inc&&d.exp&&d.sav))return;confirmDel('',()=>{autoSnap('Før import');S=Object.assign({fc:{m:2000,y:20,r:7,sc:true},yr:[],goals:[],bud:{},hist:{},debt:[],dep:[]},d);save();render()},'Erstatte alle data?','Alle eksisterende data på denne enheten overskrives med sikkerhetskopien.','Erstatt')}
+function imp(){let d;try{d=JSON.parse(document.getElementById('bk').value)}catch(e){return}if(!(d&&d.inc&&d.exp&&d.sav))return;confirmDel('',()=>{autoSnap('Før import');S=Object.assign({fc:{m:2000,y:20,r:7,sc:true},yr:[],ar:[],goals:[],bud:{},hist:{},debt:[],dep:[]},d);save();render()},'Erstatte alle data?','Alle eksisterende data på denne enheten overskrives med sikkerhetskopien.','Erstatt')}
 const ICONS={ov:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',inc:'<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg>',exp:'<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',sav:'<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>'};
 function depForm(){return `<form onsubmit="add(event,'dep')">
  <select name="sid">${S.sav.map(p=>`<option value="${p.id}">${esc(p.name||p.type)}${p.name?' ('+esc(p.type)+')':''}</option>`).join('')}</select>
@@ -377,7 +377,8 @@ function addGoal(ev,id){ev.preventDefault();const f=new FormData(ev.target),t=pa
  const o={name:f.get('name').trim(),target:t,date:f.get('date')||'',posts:S.sav.filter(x=>f.get('p_'+x.id)==='on').map(x=>x.id),m:m>=0?m:''};
  if(id)Object.assign(S.goals.find(g=>g.id===id),o);else S.goals.push(Object.assign({id:uid()},o));save();closeSheet();render()}
 function delGoal(id){const g=S.goals.find(x=>x.id===id);if(!g)return;confirmDel(g.name,()=>{S.goals=S.goals.filter(x=>x.id!==id);save();render()})}
-function yearly(){const cy=new Date().getFullYear(),by={};S.yr.forEach(e=>{(by[e.year]=by[e.year]||[]).push(e)});
+function yearly(){return yearly0()+arCard()}
+function yearly0(){const cy=new Date().getFullYear(),by={};S.yr.forEach(e=>{(by[e.year]=by[e.year]||[]).push(e)});
  const ys=Object.keys(by).map(Number).sort((a,b)=>b-a),tot=S.yr.reduce((t,e)=>t+e.amt,0),sums=ys.map(y=>by[y].reduce((t,e)=>t+e.amt,0)),mx=Math.max(...sums,1);
  return `<details class="card" ${yrOpen?'open':''} ontoggle="yrOpen=this.open"><summary><b>Innskudd per år</b> <span class="k">(statistikk)</span></summary>
  <p class="k">Her kan du føre hvor mye du har satt inn hvert år. Dette påvirker ikke prognosen.</p>
@@ -655,6 +656,59 @@ function doClear(k,mode){const B=bk(),rm=i=>i.rec===false&&inMon(i)&&(mode==='al
  if(k==='exp')S.dep=S.dep.filter(i=>{if(i.rec===false&&inMon(i)&&isBank(i)){n++;hadBank=true;return false}return true});
  if(hadBank)Object.keys(B.ids).forEach(h=>{if(B.ids[h]===mon||B.ids[h]===1)delete B.ids[h]});
  save();closeSheet();render();toast('Slettet '+n+' poster fra '+MNL(mon))}
+/* Årsoppgave fra banken (PDF/tekst) */
+let AR=null;
+const PDFB='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+async function pdfLib(){if(window.__pdfjs)return window.__pdfjs;const m=await import(PDFB+'pdf.min.mjs');let w=PDFB+'pdf.worker.min.mjs';try{w=URL.createObjectURL(await(await fetch(w)).blob())}catch(e){}m.GlobalWorkerOptions.workerSrc=w;return window.__pdfjs=m}
+async function pdfLines(buf){const L=await pdfLib(),doc=await L.getDocument({data:buf}).promise,out=[];
+ for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p),c=await pg.getTextContent(),rows=[];
+  c.items.forEach(it=>{if(!it.str||!it.str.trim())return;const y=it.transform[5],x=it.transform[4];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r){r={y,t:[]};rows.push(r)}r.t.push({x,s:it.str.trim()})});
+  rows.sort((a,b)=>b.y-a.y).forEach(r=>out.push(r.t.sort((a,b)=>a.x-b.x).map(t=>t.s).join(' ')))}
+ return out}
+const AMT=/(^|[^\d.,\-])(-?\d{1,3}(?:[   ]\d{3})+(?:,\d{1,2})?|-?\d+,\d{1,2}|-?\d{4,})(?:\s*kr\.?)?\s*-?\s*$/i;
+function arKind(s){s=s.toLowerCase();
+ if(/rentekost|betalte renter|renter på lån|lånerente|renter lån|påløpte renter lån/.test(s))return 'rk';
+ if(/rente/.test(s))return /gjeld|lån/.test(s)?'rk':'ri';
+ if(/gjeld|lånesaldo|lån\b|restgjeld|utestående/.test(s))return 'gj';
+ if(/saldo|innskudd|beholdning|verdi|konto|fond|aksje/.test(s))return 'sv';
+ return ''}
+function arGuess(r){const w=r.label.toLowerCase().split(/[^a-zæøå0-9]+/).filter(x=>x.length>3);
+ if(r.kind==='sv'){const p=S.sav.find(x=>w.some(t=>((x.name||'')+' '+x.type).toLowerCase().includes(t)));return p?p.id:''}
+ if(r.kind==='gj'){const d=S.debt.find(x=>w.some(t=>((x.name||'')+' '+x.type).toLowerCase().includes(t)));return d?d.id:''}return ''}
+function arParse(lines){const txt=lines.join('\n');let m=txt.match(/31\.12\.(20\d\d)/)||txt.match(/års?oppgave[^\d]{0,25}(20\d\d)/i)||txt.match(/\b(20\d\d)\b/);
+ const year=m?+m[1]:new Date().getFullYear()-1,all=[];
+ lines.forEach(l=>{const a=l.match(AMT);if(!a)return;const label=l.slice(0,a.index+a[1].length).replace(/\s+/g,' ').replace(/[:.\s]+$/,'').trim();
+  if(!/[a-zæøå]{3}/i.test(label))return;const num=parseFloat(a[2].replace(/[\s  ]/g,'').replace(',','.'));
+  if(!isFinite(num)||(!/[,\s]/.test(a[2])&&num>=1990&&num<=2100))return;
+  const kind=arKind(label),r={label,amt:Math.abs(num),kind,on:!!kind,t:''};r.t=arGuess(r);all.push(r)});
+ const k=all.filter(r=>r.kind);return {year,rows:k.length?k:all.slice(0,40)}}
+function openAr(){AR={stage:'pick'};arRender()}
+async function arFile(inp){const f=inp.files&&inp.files[0];if(!f)return;AR.err='';AR.busy=true;arRender();
+ try{let lines;if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){lines=await pdfLines(await f.arrayBuffer())}else lines=(await f.text()).split(/\r?\n/);arLoad(lines)}
+ catch(e){AR.busy=false;AR.err='Kunne ikke lese PDF-en. Første gang trenger appen nett for å laste PDF-leseren. Prøv igjen med nett, eller lim inn teksten fra PDF-en under.';arRender()}}
+function arLoad(lines){AR.busy=false;if(typeof lines==='string')lines=lines.split(/\r?\n/);const p=arParse(lines.filter(l=>l.trim()));
+ if(!p.rows.length){AR.err=lines.join('').trim()?'Fant ingen beløp å lese ut av dette.':'Ingen tekst i PDF-en. Er den skannet som bilde, kan jeg ikke lese den. Last ned en tekstbasert årsoppgave fra nettbanken.';AR.stage='pick';arRender();return}
+ AR.stage='rev';AR.year=p.year;AR.rows=p.rows;arRender()}
+function arSet(i,k,v){AR.rows[i][k]=v;if(k==='kind'){AR.rows[i].t=arGuess(AR.rows[i]);AR.rows[i].on=!!v}arRender()}
+const ARK=[['sv','Saldo sparing'],['gj','Restgjeld'],['ri','Renteinntekt'],['rk','Rentekostnad'],['','Hopp over']];
+function arRender(){if(!AR)return;let h;
+ if(AR.stage==='pick')h=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Importer årsoppgave</b><div class="k" style="margin:4px 0 10px">Last opp årsoppgaven fra banken som PDF. Filen leses her på enheten. Første gang hentes PDF-leseren fra nett.</div>${AR.err?`<div class="k" style="color:var(--ex);margin-bottom:8px">${esc(AR.err)}</div>`:''}${AR.busy?'<div class="k">Leser PDF-en …</div>':`<input type="file" accept=".pdf,application/pdf,.txt,.csv" onchange="arFile(this)"><div class="k" style="margin:12px 0 4px">Eller lim inn teksten fra årsoppgaven:</div><textarea id="artxt" rows="4" style="width:100%" placeholder="Saldo innskuddskonto 31.12.2025   123 456,78"></textarea><button class="b" style="margin-top:10px;background:var(--sv)" onclick="arLoad(document.getElementById('artxt').value)">Les inn</button>`}</div>`;
+ else{const row=(r,i)=>`<div class="imr"><div class="t1"><label class="c" style="margin:0;flex:1"><input type="checkbox" ${r.on&&r.kind?'checked':''} ${r.kind?'':'disabled'} onchange="AR.rows[${i}].on=this.checked"> <span>${esc(r.label)}</span></label><b>${kr(r.amt)}</b></div><div class="grid"><select onchange="arSet(${i},'kind',this.value)">${ARK.map(k=>`<option value="${k[0]}" ${r.kind===k[0]?'selected':''}>${k[1]}</option>`).join('')}</select>${r.kind==='sv'?`<select onchange="AR.rows[${i}].t=this.value"><option value="">Ny sparepost</option>${S.sav.map(x=>`<option value="${x.id}" ${r.t===x.id?'selected':''}>${esc(x.name||x.type)}</option>`).join('')}</select>`:r.kind==='gj'?`<select onchange="AR.rows[${i}].t=this.value"><option value="">Ny gjeld</option>${S.debt.map(x=>`<option value="${x.id}" ${r.t===x.id?'selected':''}>${esc(x.name||x.type)}</option>`).join('')}</select>`:'<span></span>'}</div></div>`;
+  h=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Årsoppgave</b><div class="k" style="margin:4px 0 6px">Sjekk det Oliver fant. Saldo legges inn som verdi per 31.12. i historikken, restgjeld oppdaterer gjelden med dato 31.12., og renter lagres per år.</div><div class="k">År</div><input type="number" inputmode="numeric" min="1990" max="2100" value="${AR.year}" onchange="AR.year=parseInt(this.value)||AR.year"><div style="max-height:46vh;overflow:auto">${AR.rows.map(row).join('')}</div><button class="b" style="margin-top:10px;background:var(--sv)" onclick="arApply()">Legg inn</button></div>`}
+ sheetShow(h)}
+function arApply(){const y=AR.year,mo=y+'-12',dt=y+'-12-31',msg=[];let ns=0,ng=0,ni=0;
+ AR.rows.filter(r=>r.on&&r.kind).forEach(r=>{
+  if(r.kind==='sv'){let p=S.sav.find(x=>x.id===r.t),nw=!p;if(!p){p={id:uid(),type:'Sparekonto',name:r.label.slice(0,40),val:r.amt,dep:r.amt,upd:Date.now(),h:[]};S.sav.push(p)}
+   p.h=p.h||[];const e=p.h.find(h=>h.m===mo);if(e)e.v=r.amt;else{p.h.push({m:mo,v:r.amt});p.h.sort((a,b)=>a.m<b.m?-1:1)}
+   if(!nw&&!p.h.some(h=>h.m>mo)){p.val=r.amt;p.upd=Date.now()}ns++}
+  else if(r.kind==='gj'){let d=S.debt.find(x=>x.id===r.t);if(!d){const ty=DEBT.find(t=>t!=='Annet'&&r.label.toLowerCase().includes(t.toLowerCase().replace('lån','')))||'Annet';d={id:uid(),type:ty,name:r.label.slice(0,40),bal:r.amt,rate:0,eff:0,pay:0,asof:dt,upd:Date.now()};S.debt.push(d);ng++}
+   else if(d.asof&&d.asof>dt)msg.push((d.name||d.type)+' har nyere saldo, ikke endret');else{d.bal=r.amt;d.asof=dt;d.upd=Date.now();ng++}}
+  else{S.ar=(S.ar||[]).filter(x=>!(x.year===y&&x.kind===r.kind&&x.label===r.label));S.ar.push({id:uid(),year:y,kind:r.kind,label:r.label,amt:r.amt});ni++}});
+ save();closeSheet();render();toast([ns?ns+' saldo':'',ng?ng+' gjeld':'',ni?ni+' renter':''].filter(Boolean).join(', ')+' lagt inn'+(msg.length?'. '+msg.join('. '):''))}
+function delAr(id){const e=S.ar.find(x=>x.id===id);if(!e)return;confirmDel(e.label,()=>{S.ar=S.ar.filter(x=>x.id!==id);save();yrOpen=true;render()})}
+function arCard(){const a=S.ar||[];if(!a.length)return '';const ys=[...new Set(a.map(e=>e.year))].sort((x,y)=>y-x);
+ return `<details class="card"><summary><b>Renter per år</b> <span class="k">(fra årsoppgaver)</span></summary>${ys.map(y=>{const it=a.filter(e=>e.year===y),ri=it.filter(e=>e.kind==='ri').reduce((t,e)=>t+e.amt,0),rk=it.filter(e=>e.kind==='rk').reduce((t,e)=>t+e.amt,0);
+  return `<div style="margin-top:12px"><div class="row" style="border:0;padding:0"><b>${y}</b><span class="k">${ri?'Inn '+kr(ri):''}${ri&&rk?' · ':''}${rk?'Ut '+kr(rk):''}</span></div><div class="yr" style="margin-top:6px">${it.map(e=>`<div class="sw nt" data-id="${e.id}"><div class="sw-act"><button class="d" onclick="delAr('${e.id}')">Slett</button></div><div class="sw-front"><div class="sw-main"><span class="k">${e.kind==='ri'?'Renteinntekt':'Rentekostnad'}: ${esc(e.label)}</span><b>${kr(e.amt)}</b></div></div></div>`).join('')}</div></div>`}).join('')}</details>`}
 function openImport(){IM={stage:'pick'};imRender()}
 function toast(m){const d=document.createElement('div');d.className='upd';d.style.top='auto';d.style.bottom='calc(96px + env(safe-area-inset-bottom,0px))';d.innerHTML='<span>'+esc(m)+'</span>';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 async function imFile(inp){imFlags();const f=inp.files&&inp.files[0];if(!f)return;if(/\.(xlsx|xls|pdf)$/i.test(f.name)){IM.err='Jeg kan ikke lese '+f.name.split('.').pop().toUpperCase()+'-filer. Velg CSV som eksportformat i nettbanken, eller åpne filen i Excel og lagre den som CSV.';imRender();return}
@@ -710,7 +764,7 @@ const AK='okonomi-auto';
 function autoList(){try{return JSON.parse(localStorage.getItem(AK))||[]}catch(e){return[]}}
 function autoSnap(why){if(!(S.inc.length||S.exp.length||S.sav.length||(S.debt||[]).length))return;const l=autoList(),d=JSON.stringify(S),day=new Date().toISOString().slice(0,10);
  if(!why&&l.length&&(l[0].day===day||l[0].d===d))return;l.unshift({t:Date.now(),day,why:why||'',d});l.splice(10);try{localStorage.setItem(AK,JSON.stringify(l))}catch(e){}}
-function restoreAuto(i){const e=autoList()[i];if(!e)return;confirmDel('',()=>{autoSnap('Før gjenoppretting');S=Object.assign({fc:{m:2000,y:20,r:7,sc:true},yr:[],goals:[],bud:{},hist:{},debt:[],dep:[]},JSON.parse(e.d));save();render()},'Gjenopprette denne kopien?','Dagens data erstattes. En kopi av dagens data tas vare på først.','Gjenopprett')}
+function restoreAuto(i){const e=autoList()[i];if(!e)return;confirmDel('',()=>{autoSnap('Før gjenoppretting');S=Object.assign({fc:{m:2000,y:20,r:7,sc:true},yr:[],ar:[],goals:[],bud:{},hist:{},debt:[],dep:[]},JSON.parse(e.d));save();render()},'Gjenopprette denne kopien?','Dagens data erstattes. En kopi av dagens data tas vare på først.','Gjenopprett')}
 async function backupFile(){const day=new Date().toISOString().slice(0,10),f=new File([JSON.stringify(S)],'okonomi-sikkerhetskopi-'+day+'.json',{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Sikkerhetskopi'});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
  localStorage.setItem('okonomi-lastfile',String(Date.now()));render()}catch(e){}}
