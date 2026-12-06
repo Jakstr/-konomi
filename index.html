@@ -125,10 +125,11 @@ window.addEventListener('error',function(){setTimeout(function(){if(!window.__ok
 </script>
 <script>
 const INC=['Lønn','Salg','Ekstraarbeid','Overtid','Annet'];
-const EXP=['Huslån','Billån','Kommunale avgifter','Strøm','Forsikring','Mat','Transport','Mobil og internett','Underholdning','Klær','Abonnement','Annet'];
+const LOANC=['Huslån','Billån','Studielån'];
+const EXP=['Huslån','Billån','Studielån','Kommunale avgifter','Strøm','Forsikring','Mat','Transport','Mobil og internett','Underholdning','Klær','Abonnement','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1796564362';
+const VERSION='0.6';const BUILD='1796567600';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -140,6 +141,7 @@ if(!S.fc)S.fc={m:2000,y:20,r:7};
 if(!S.yr)S.yr=[];
 if(!S.goals)S.goals=[];
 if(!S.debt)S.debt=[];
+if(!S.dep)S.dep=[];
 if(!S.bud)S.bud={};
 if(!S.hist)S.hist={};
 if(S.fc.sc===undefined)S.fc.sc=true;
@@ -151,7 +153,16 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const inM=(i,m)=>i.rec?(!i.month||m>=i.month)&&(!i.end||m<=i.end):i.month===m,inMon=i=>inM(i,mon);
 const shOf=i=>i.sh>0&&i.sh<100?i.sh/100:1;
 const amtRaw=(i,m)=>i.ov&&i.ov[m]!=null?i.ov[m]:(i.amt??i.val),amtAt=(i,m)=>amtRaw(i,m)*shOf(i),amtOf=i=>amtAt(i,mon);
-const dmine=d=>{const f=shOf(d);return Object.assign({},d,{bal:(d.bal||0)*f,pay:(d.pay||0)*f})};
+const dmine=d=>{const f=shOf(d);return Object.assign({},d,{bal:dBal(d)*f,pay:(d.pay||0)*f})};
+const dimM=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate(),fmtD=d=>new Date(d+'T12:00:00').toLocaleDateString('nb-NO',{day:'numeric',month:'short',year:'numeric'});
+function debtPays(d){if(!d.asof||!LOANC.includes(d.type))return [];const same=S.debt.filter(x=>x.type===d.type),nm=(d.name||'').trim().toLowerCase(),today=new Date().toISOString().slice(0,10),f=shOf(d),out=[],am=d.asof.slice(0,7);
+ S.exp.filter(x=>x.cat===d.type).forEach(x=>{if(same.length>1){const xn=(x.name||'').trim().toLowerCase();if(same.some(y=>y.name&&y.name.trim().toLowerCase()===xn)){if(xn!==nm)return}else if(same[0]!==d)return}
+  for(let m=am;m<=today.slice(0,7);m=addM(m,1)){if(!inM(x,m))continue;const dt=m+'-'+String(Math.min(x.pd?+x.pd.slice(8,10):1,dimM(m))).padStart(2,'0');
+   if(x.pd?(dt>d.asof&&dt<=today):m>am)out.push({date:x.pd?dt:m+'-01',amt:amtAt(x,m)/f})}});
+ return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)}
+function dBal(d){let B=d.bal||0;if(!d.asof)return B;const r=(d.rate||0)/100;let last=new Date(d.asof+'T12:00:00');
+ debtPays(d).forEach(p=>{const t=new Date(p.date+'T12:00:00');B+=B*r*Math.max(0,(t-last)/864e5)/365;last=t;B=Math.max(0,B-p.amt)});return B}
+const payTot=d=>debtPays(d).reduce((t,p)=>t+p.amt,0);
 function splitHtml(x){return `<label class="c"><input type="checkbox" name="split" ${x.sh?'checked':''} onchange="this.form.querySelector('.shw').style.display=this.checked?'':'none'"> Delt med samboer</label><div class="shw" style="${x.sh?'':'display:none'}"><div class="k">Min andel (%). Skriv inn hele beløpet, så regner appen ut din del.</div><input name="sh" type="number" inputmode="decimal" min="1" max="99" step="any" value="${x.sh||50}"></div>`}
 function shFrom(f){const v=parseFloat(f.get('sh'));return f.get('split')==='on'&&v>0&&v<100?v:undefined}
 const CV={'Lønn':['💼','#16a34a'],'Salg':['🏷️','#0d9488'],'Ekstraarbeid':['🛠️','#65a30d'],'Overtid':['⏱️','#0891b2'],
@@ -179,6 +190,14 @@ function donut(entries,total,cols){if(!total)return '';const C=2*Math.PI*40;let 
  const segs=entries.map(([k,v],i)=>{const len=Math.max(0,v/total*C-(entries.length>1?1.5:0)),o=`<circle cx="60" cy="60" r="40" fill="none" stroke="${cols[i]}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}" transform="rotate(-90 60 60)"/>`;acc+=v/total*C;return o}).join('');
  return `<div class="dn"><svg viewBox="0 0 120 120" role="img" aria-label="Fordeling"><circle cx="60" cy="60" r="40" fill="none" stroke="var(--bd)" stroke-width="16"/>${segs}<text x="60" y="58" text-anchor="middle" font-size="9" fill="var(--mu)">Totalt</text><text x="60" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="var(--tx)">${Math.round(total).toLocaleString('nb-NO')}</text></svg>
  <div class="lg">${entries.map(([k,v],i)=>`<div><i style="background:${cols[i]}"></i><span>${esc(k)}</span><b>${Math.round(v/total*100)} %</b></div>`).join('')}</div></div>`}
+const depM=m=>S.dep.filter(i=>inM(i,m)).reduce((t,i)=>t+amtAt(i,m),0);
+const depPost=i=>S.sav.find(x=>x.id===i.sid);
+const depName=i=>{const p=depPost(i);return p?(p.name||p.type):(i.name||i.cat)};
+function avD(i){const p=depPost(i),t=p?p.type:i.cat,ic=(p&&p.ic)||cvOf(t)[0];return `<span class="av" style="--c:${cvOf(t)[1]}">${ic}</span>`}
+function depCard(){if(!S.sav.length)return '';const items=S.dep.filter(inMon).sort((a,b)=>amtOf(b)-amtOf(a)),tot=items.reduce((t,i)=>t+amtOf(i),0),fx=items.filter(i=>i.rec).reduce((t,i)=>t+amtOf(i),0);
+ const row=i=>`<div class="sw nt" data-id="${i.id}"><div class="sw-act"><button onclick="openAmt('dep','${i.id}')">Endre</button><button class="d" onclick="del('dep','${i.id}')">Slett</button></div><div class="sw-front"><div class="sw-main"><div class="lh">${avD(i)}<div>${esc(depName(i))}<small>${i.rec===false?'engang':i.rec?(i.ov&&i.ov[mon]!=null?'fast, endret denne måneden (fast '+kr(i.amt)+')':'fast'):''}</small>${i.note?`<small style="font-style:italic">${esc(i.note)}</small>`:''}</div></div><b>${kr(amtOf(i))}</b></div></div></div>`;
+ return `<div class="card"><div class="row" style="border:0;padding:0"><b>Månedlig sparing</b><button style="font-size:14px;color:var(--sv)" onclick="openSheet('dep')">+ Nytt innskudd</button></div>${monthBar()}
+ <div class="row" style="border:0"><span class="k">Satt inn i ${MNL(mon)}</span><b class="v">${kr(tot)}</b></div>${items.length?`<div class="k" style="margin:-4px 0 6px;text-align:right">Faste ${kr(fx)} · Engang ${kr(tot-fx)}</div>`+items.map(row).join('')+'<div class="k" style="text-align:center;padding-top:8px">Dra mot venstre for å endre eller slette. Verdien på sparepostene endrer du selv.</div>':'<div class="em">Ingen innskudd denne måneden. Legg inn det du setter av til sparing, så trekkes det fra «Til overs».</div>'}</div>`}
 function monthSums(m){return [S.inc.filter(i=>inM(i,m)).reduce((t,i)=>t+amtAt(i,m),0),S.exp.filter(i=>inM(i,m)).reduce((t,i)=>t+amtAt(i,m),0)]}
 function monthsChart(){const ms=[];for(let i=5;i>=0;i--)ms.push(addM(mon,-i));const d=ms.map(monthSums),mx=Math.max(...d.flat(),1),W=340,H=170,T=10,B=24,bw=14,gw=(W-16)/6;
  const Y=v=>T+(H-T-B)*(1-v/mx);
@@ -194,25 +213,25 @@ function histChart(){const ks=Object.keys(S.hist).sort();if(ks.length<2)return '
  <div class="k" style="margin-top:6px">${kr(vals[0])} → ${kr(vals[vals.length-1])}</div>`}
 function greet(){const h=new Date().getHours();return h<5?'God natt':h<10?'God morgen':h<17?'God dag':'God kveld'}
 function over(){return EXP.filter(c=>S.bud[c]>0&&S.exp.filter(i=>inMon(i)&&i.cat===c).reduce((t,i)=>t+amtOf(i),0)>S.bud[c])}
-function leftCard(i,e){const ti=sum(i),fx=sum(e.filter(x=>x.rec)),one=sum(e.filter(x=>!x.rec)),after=ti-fx,left=after-one,now=new Date(),cur=mon===now.toISOString().slice(0,7),dl=cur?new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1:0;
+function leftCard(i,e){const ti=sum(i),fx=sum(e.filter(x=>x.rec)),one=sum(e.filter(x=>!x.rec)),after=ti-fx,td=depM(mon),left=after-one-td,now=new Date(),cur=mon===now.toISOString().slice(0,7),dl=cur?new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1:0;
  if(!i.length&&!e.length)return '';
  return `<div class="card"><div class="k" style="margin-bottom:6px">Igjen å bruke</div>
  <div class="row" style="border:0;padding:3px 0"><span>Inntekter</span><span>${kr(ti)}</span></div><div class="row" style="border:0;padding:3px 0"><span>Faste utgifter</span><span class="ex">−${kr(fx)}</span></div>
- <div class="row" style="border:0;padding:3px 0"><b>Etter faste utgifter</b><b>${kr(after)}</b></div><div class="row" style="border:0;padding:3px 0"><span>Engangsutgifter</span><span class="ex">−${kr(one)}</span></div>
+ <div class="row" style="border:0;padding:3px 0"><b>Etter faste utgifter</b><b>${kr(after)}</b></div><div class="row" style="border:0;padding:3px 0"><span>Engangsutgifter</span><span class="ex">−${kr(one)}</span></div>${td>0?`<div class="row" style="border:0;padding:3px 0"><span>Sparing</span><span class="ex">−${kr(td)}</span></div>`:''}
  <div class="row" style="border-top:1px solid var(--bd);margin-top:4px;padding:8px 0 0"><b>Igjen</b><b class="v ${left<0?'ex':'in'}" style="font-size:20px">${kr(left)}</b></div>
  ${cur&&left>0?`<div class="k" style="margin-top:4px">Det tilsvarer ca ${kr(left/dl)} per dag resten av måneden (${dl} dager).</div>`:''}</div>`}
-function yearCard(){const y=mon.slice(0,4),nm=new Date().toISOString().slice(0,7),ms=Array.from({length:12},(_,k)=>y+'-'+String(k+1).padStart(2,'0')).filter(m=>m<=nm),d=ms.map(monthSums),ti=d.reduce((t,x)=>t+x[0],0),te=d.reduce((t,x)=>t+x[1],0);
+function yearCard(){const y=mon.slice(0,4),nm=new Date().toISOString().slice(0,7),ms=Array.from({length:12},(_,k)=>y+'-'+String(k+1).padStart(2,'0')).filter(m=>m<=nm),d=ms.map(monthSums),ti=d.reduce((t,x)=>t+x[0],0),te=d.reduce((t,x)=>t+x[1],0),td=ms.reduce((t,m)=>t+depM(m),0);
  if(!ti&&!te)return '';
  const cat={};ms.forEach(m=>S.exp.filter(x=>inM(x,m)).forEach(x=>cat[x.cat]=(cat[x.cat]||0)+amtAt(x,m)));
  const top=Object.entries(cat).sort((a,b)=>b[1]-a[1]).slice(0,3),act=d.map((x,k)=>[k,x]).filter(x=>x[1][0]||x[1][1]),best=act.reduce((b,x)=>x[1][0]-x[1][1]>b[1][0]-b[1][1]?x:b,act[0]),rate=ti>0?Math.round((ti-te)/ti*100):0;
  return `<div class="card"><div class="k" style="margin-bottom:6px">Året ${y}${y===nm.slice(0,4)?' hittil':''}</div>
  <div class="grid"><div><div class="k">Inntekt</div><b class="in">${kr(ti)}</b></div><div><div class="k">Utgift</div><b class="ex">${kr(te)}</b></div></div>
- <div class="row" style="border:0;padding:8px 0 0"><span>Overskudd</span><b>${kr(ti-te)}${ti>0?' ('+rate+' %)':''}</b></div>
+ <div class="row" style="border:0;padding:8px 0 0"><span>Overskudd</span><b>${kr(ti-te)}${ti>0?' ('+rate+' %)':''}</b></div>${td>0?`<div class="row" style="border:0;padding:3px 0"><span>Hvorav satt inn i sparing</span><span>${kr(td)}</span></div>`:''}
  ${best?`<div class="row" style="border:0;padding:3px 0"><span>Beste måned</span><span>${cap(MNL(ms[best[0]]))}</span></div>`:''}
  ${top.length?`<div class="k" style="margin-top:8px">Største utgifter</div>`+top.map(([c,v])=>`<div class="row" style="border:0;padding:3px 0"><span class="lh">${av(c)}<span>${esc(c)}</span></span><span>${kr(v)}</span></div>`).join(''):''}</div>`}
 function ov(){
- const i=S.inc.filter(inMon),e=S.exp.filter(inMon),ti=sum(i),te=sum(e),net=ti-te,ts=totSav();
- const yy=mon.slice(0,4),dep=S.yr.filter(e=>String(e.year)===yy).reduce((t,e)=>t+e.amt,0),ent=by(e,'cat'),ov_=over();
+ const i=S.inc.filter(inMon),e=S.exp.filter(inMon),ti=sum(i),te=sum(e),td=depM(mon),net=ti-te-td,ts=totSav();
+ const yy=mon.slice(0,4),nm0=nowM(),dep=S.yr.filter(e=>String(e.year)===yy).reduce((t,e)=>t+e.amt,0)+Array.from({length:12},(_,k)=>yy+'-'+String(k+1).padStart(2,'0')).filter(m=>m<=nm0).reduce((t,m)=>t+depM(m),0),ent=by(e,'cat'),ov_=over();
  return `<div class="hero"><div class="g">${greet()}</div><div class="t">Total sparing</div><div class="big">${kr(ts)}</div>
  <div class="hr"><div><span>Til overs i ${MNL(mon)}</span><b>${kr(net)}</b></div><div><span>Satt inn i sparing ${yy}</span><b>${kr(dep)}</b></div></div></div>`+guideCard()+monthBar()+`<div class="grid"><div class="card"><div class="k">Inntekter</div><div class="v in">${kr(ti)}</div></div>
  <div class="card"><div class="k">Utgifter</div><div class="v ex">${kr(te)}</div></div></div>
@@ -251,27 +270,34 @@ function settings(){const t=effTheme();
  <div style="text-align:right" class="k">Versjon ${VERSION}</div>`}
 function exportCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',r=[['Type','Kategori','Navn','Fast/engang (måned)','Beløp','Innskutt','Før skatt']];
  S.inc.forEach(i=>r.push(['Inntekt',i.cat,i.name,i.rec?'fast':i.month,i.amt,'',i.gross||'']));S.exp.forEach(i=>r.push(['Utgift',i.cat,i.name,i.rec?'fast':i.month,i.amt*shOf(i),'','']));
- S.sav.forEach(i=>r.push(['Sparing',i.type,i.name,'',i.val,depOf(i),'']));S.debt.forEach(d=>r.push(['Gjeld',d.type,d.name,'',dmine(d).bal,'','']));S.yr.forEach(e=>r.push(['Innskudd',e.year,e.label||'Alle poster','',e.amt,'','']));
+ S.sav.forEach(i=>r.push(['Sparing',i.type,i.name,'',i.val,depOf(i),'']));S.debt.forEach(d=>r.push(['Gjeld',d.type,d.name,'',dmine(d).bal,'','']));S.yr.forEach(e=>r.push(['Innskudd',e.year,e.label||'Alle poster','',e.amt,'','']));S.dep.forEach(i=>r.push(['Månedlig sparing',i.cat,depName(i),i.rec?'fast':i.month,i.amt*shOf(i),'','']));
  const t='\ufeff'+r.map(x=>x.map(q).join(';')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='okonomi.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function cp(){const t=document.getElementById('bk');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}}
-function imp(){let d;try{d=JSON.parse(document.getElementById('bk').value)}catch(e){return}if(!(d&&d.inc&&d.exp&&d.sav))return;confirmDel('',()=>{autoSnap('Før import');S=Object.assign({fc:{m:2000,y:20,r:7,sc:true},yr:[],goals:[],bud:{},hist:{},debt:[]},d);save();render()},'Erstatte alle data?','Alle eksisterende data på denne enheten overskrives med sikkerhetskopien.','Erstatt')}
+function imp(){let d;try{d=JSON.parse(document.getElementById('bk').value)}catch(e){return}if(!(d&&d.inc&&d.exp&&d.sav))return;confirmDel('',()=>{autoSnap('Før import');S=Object.assign({fc:{m:2000,y:20,r:7,sc:true},yr:[],goals:[],bud:{},hist:{},debt:[],dep:[]},d);save();render()},'Erstatte alle data?','Alle eksisterende data på denne enheten overskrives med sikkerhetskopien.','Erstatt')}
 const ICONS={ov:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',inc:'<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg>',exp:'<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',sav:'<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>'};
-function formHtml(k){const isS=k==='sav',cats=k==='inc'?INC:k==='exp'?EXP:SAV;
+function depForm(){return `<form onsubmit="add(event,'dep')">
+ <select name="sid">${S.sav.map(p=>`<option value="${p.id}">${esc(p.name||p.type)}${p.name?' ('+esc(p.type)+')':''}</option>`).join('')}</select>
+ <input name="amt" type="number" inputmode="decimal" step="any" min="0" placeholder="Beløp (kr)" required>
+ <input name="note" placeholder="Notat (valgfritt)">
+ <label class="c"><input type="checkbox" name="rec"> Fast hver måned (kan justeres for enkeltmåneder etterpå)</label>
+ <button class="b" style="background:var(--sv)">Legg til</button></form>`}
+function formHtml(k){if(k==='dep')return S.sav.length?depForm():'<div class="em">Legg først til en sparepost under Sparing, så kan du registrere innskudd til den.</div>';const isS=k==='sav',cats=k==='inc'?INC:k==='exp'?EXP:SAV;
  return `<form onsubmit="add(event,'${k}')">
- <select name="cat" onchange="const l=this.form.querySelector('.subl');if(l)l.style.display=this.value==='Abonnement'?'none':''">${cats.map(c=>`<option>${c}</option>`).join('')}</select>
+ <select name="cat" onchange="const l=this.form.querySelector('.subl');if(l)l.style.display=this.value==='Abonnement'?'none':'';const p=this.form.querySelector('.pdl');if(p)p.style.display=LOANC.includes(this.value)?'':'none'">${cats.map(c=>`<option>${c}</option>`).join('')}</select>
  <input name="name" placeholder="${isS?'Navn (valgfritt, f.eks. Aksjefond)':'Beskrivelse (valgfritt)'}">
  ${k==='inc'?'<input name="gross" type="number" inputmode="decimal" step="any" min="0" placeholder="Før skatt (kr, valgfritt)" oninput="taxPv()">':''}
  <input name="amt" type="number" inputmode="decimal" step="any" min="0" placeholder="${isS?'Verdi (kr)':k==='inc'?'Etter skatt (kr)':'Beløp (kr)'}" ${k==='inc'?'oninput="taxPv()"':''} required>
  ${k==='inc'?'<div id="taxpv" class="k"></div>':''}
  <input name="note" placeholder="Notat (valgfritt)">
  ${isS?'<input name="dep" type="number" inputmode="decimal" step="any" min="0" placeholder="Innskutt hittil i kr (valgfritt)"><div class="k">Startet å spare (valgfritt, gir avkastning per år)</div><input name="start" type="month">':''}
+ ${k==='exp'?`<div class="pdl"><div class="k">Betalingsdato (senker gjelden fra denne datoen)</div><input name="pd" type="date" value="${mon===nowM()?new Date().toISOString().slice(0,10):mon+'-01'}"></div>`:''}
  ${k==='exp'?splitHtml({}):''}
  ${k==='exp'?'<label class="c subl"><input type="checkbox" name="sub"> Abonnement (Netflix, treningssenter o.l.)</label>':''}
  ${isS?'':'<label class="c"><input type="checkbox" name="rec"> Fast hver måned (kan justeres for enkeltmåneder etterpå)</label>'}
  <button class="b" style="background:var(--${k==='inc'?'in':k==='exp'?'ex':'sv'})">Legg til</button></form>`}
 function openSheet(k){k=k||(['inc','exp','sav'].includes(tab)?tab:'exp');
- const N={inc:'Inntekt',exp:'Utgift',sav:'Sparing'};
- sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><div class="seg">${['inc','exp','sav'].map(x=>`<button data-t="${x}" class="${x===k?'on':''}" onclick="openSheet('${x}')">${N[x]}</button>`).join('')}</div>${formHtml(k)}</div>`);
+ const N={inc:'Inntekt',exp:'Utgift',sav:'Sparing',dep:'Innskudd'};
+ sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><div class="seg">${['inc','exp','sav','dep'].map(x=>`<button data-t="${x}" class="${x===k?'on':''}" onclick="openSheet('${x}')">${N[x]}</button>`).join('')}</div>${formHtml(k)}</div>`);
  setTimeout(()=>{const a=document.querySelector('#sheet [name=amt]');if(a)a.focus()},50)}
 function taxPv(){const f=document.querySelector('#sheet form'),el=document.getElementById('taxpv');if(!f||!el)return;const g=parseFloat(f.gross.value),n=parseFloat(f.amt.value);
  el.textContent=g>0&&n>=0?(n>g?'Etter skatt er høyere enn før skatt':'Beregnet skatteprosent: '+((1-n/g)*100).toFixed(1).replace('.',',')+' % (trekk '+kr(g-n)+')'):''}
@@ -285,11 +311,11 @@ function openUpd(id){const x=S.sav.find(i=>i.id===id);if(!x)return;
 function saveUpd(ev,id){ev.preventDefault();const x=S.sav.find(i=>i.id===id);const fd=new FormData(ev.target),v=parseFloat(fd.get('v')),d=parseFloat(fd.get('d'));if(!x||!(v>=0))return;const nt=fd.get('note').trim();if(nt)x.note=nt;else delete x.note;if(fd.get('start'))x.start=fd.get('start');else delete x.start;x.val=v;x.dep=d>=0?d:v;x.upd=Date.now();save();closeSheet();render()}
 function openAmt(k,id){const x=S[k].find(i=>i.id===id);if(!x)return;const ch=x.rec&&x.ov&&x.ov[mon]!=null,mn=new Date(mon+'-01T12:00:00').toLocaleDateString('nb-NO',{month:'long',year:'numeric'});
  sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>${esc(x.name||x.cat)}</b><div class="k" style="margin:2px 0 10px">${x.rec?`Fast beløp ${kr(x.amt)}. Endringen gjelder bare ${mn}.`:'Endrer beløpet.'}</div>
- <form onsubmit="saveAmt(event,'${k}','${id}')"><div class="k">${x.rec?'Faktisk beløp for '+mn+' (kr)':'Beløp (kr)'}</div><input name="v" type="number" inputmode="decimal" step="any" min="0" required value="${Math.round(amtRaw(x,mon))}"><div class="k">Notat</div><input name="note" value="${esc(x.note||'')}" placeholder="Notat (valgfritt)">${k==='exp'?splitHtml(x)+(x.cat==='Abonnement'?'':`<label class="c"><input type="checkbox" name="sub" ${x.sub?'checked':''}> Abonnement</label>`):''}<button class="b" style="background:var(--${k==='inc'?'in':'ex'})">Lagre</button>
+ <form onsubmit="saveAmt(event,'${k}','${id}')"><div class="k">${x.rec?'Faktisk beløp for '+mn+' (kr)':'Beløp (kr)'}</div><input name="v" type="number" inputmode="decimal" step="any" min="0" required value="${Math.round(amtRaw(x,mon))}"><div class="k">Notat</div><input name="note" value="${esc(x.note||'')}" placeholder="Notat (valgfritt)">${k==='exp'&&LOANC.includes(x.cat)?`<div class="k">Betalingsdato (senker gjelden)</div><input name="pd" type="date" value="${x.pd||''}">`:''}${k==='exp'?splitHtml(x)+(x.cat==='Abonnement'?'':`<label class="c"><input type="checkbox" name="sub" ${x.sub?'checked':''}> Abonnement</label>`):''}<button class="b" style="background:var(--${k==='inc'?'in':k==='dep'?'sv':'ex'})">Lagre</button>
  ${x.rec&&ch?`<button type="button" class="b" style="background:var(--bd);color:var(--tx)" onclick="resetAmt('${k}','${id}')">Tilbake til fast beløp</button>`:''}${x.rec?`<label class="c"><input type="checkbox" name="all"> Gjør dette til nytt fast beløp fra og med denne måneden</label>`:''}</form></div>`);
  setTimeout(()=>{const a=document.querySelector('#sheet [name=v]');if(a){a.focus();a.select()}},50)}
 function saveAmt(ev,k,id){ev.preventDefault();const x=S[k].find(i=>i.id===id),fd=new FormData(ev.target),v=parseFloat(fd.get('v'));if(!x||!(v>=0))return;
- const nt=fd.get('note').trim();if(nt)x.note=nt;else delete x.note;if(k==='exp'){if(fd.get('sub')==='on')x.sub=true;else delete x.sub;const sh=shFrom(fd);if(sh)x.sh=sh;else delete x.sh}
+ const nt=fd.get('note').trim();if(nt)x.note=nt;else delete x.note;if(k==='exp'){if(LOANC.includes(x.cat)){const p=fd.get('pd')||'';if(/^\d{4}-\d{2}-\d{2}$/.test(p)){x.pd=p;if(!x.rec)x.month=p.slice(0,7)}else delete x.pd}if(fd.get('sub')==='on')x.sub=true;else delete x.sub;const sh=shFrom(fd);if(sh)x.sh=sh;else delete x.sh}
  if(!x.rec||fd.get('all')==='on'){if(x.rec&&x.month){x.ov=x.ov||{};let m=x.month,n=0;while(m<mon&&n++<240){if(x.ov[m]==null)x.ov[m]=x.amt;m=addM(m,1)}}x.amt=v;if(x.ov)delete x.ov[mon]}else{x.ov=x.ov||{};x.ov[mon]=v}save();closeSheet();render()}
 function resetAmt(k,id){const x=S[k].find(i=>i.id===id);if(x&&x.ov)delete x.ov[mon];save();closeSheet();render()}
 function proj(start,dep,m,y,r){const rm=Math.pow(1+r/100,1/12)-1,pts=[{t:0,v:start,d:dep}];let v=start,d=dep;
@@ -369,7 +395,7 @@ function payoff(d,extra){const B=d.bal||0,P=(d.pay||0)+(extra||0),r=(d.rate||0)/
 function dur(n){n=Math.ceil(n);const y=Math.floor(n/12),m=n%12;return (y?y+' år':'')+(y&&m?' og ':'')+(m||!y?m+' mnd':'')}
 function debtMore(d0){const d=dmine(d0),a=payoff(d),b=payoff(d,1000),row=(l,v)=>`<div><span>${l}</span><span>${v}</span></div>`;
  const p1=n=>n.toFixed(2).replace('.',','),ec=((Math.pow(1+(d.rate||0)/1200,12)-1)*100);
- let h=(d0.sh?row('Hele lånet',kr(d0.bal||0))+row('Din andel',String(d0.sh).replace('.',',')+' %'):'')+row('Nominell rente',p1(d.rate||0)+' %')+(d.eff?row('Effektiv rente',p1(d.eff)+' %'):row('Effektiv rente uten gebyrer','ca '+p1(ec)+' %'))+row('Månedlig betaling',kr(d.pay||0));
+ let h=(d0.asof?row('Saldo '+fmtD(d0.asof),kr(d0.bal||0))+row('Betalt siden (fra utgifter)',kr(payTot(d0))):'')+(d0.sh||d0.asof?row('Hele lånet nå',kr(dBal(d0)))+(d0.sh?row('Din andel',String(d0.sh).replace('.',',')+' %'):''):'')+row('Nominell rente',p1(d.rate||0)+' %')+(d.eff?row('Effektiv rente',p1(d.eff)+' %'):row('Effektiv rente uten gebyrer','ca '+p1(ec)+' %'))+row('Månedlig betaling',kr(d.pay||0));
  if(a&&d.bal>0){const e=addM(nowM(),Math.ceil(a.n));h+=row('Nedbetalt om',dur(a.n)+' ('+cap(MNL(e))+' '+e.slice(0,4)+')')+row('Renter igjen','ca '+kr(a.int));
   if(b&&d.pay>0){const df=Math.ceil(a.n)-Math.ceil(b.n);h+=`<div style="display:block;color:var(--sv);padding-top:4px">Med 1 000 kr ekstra i måneden${df>0?' er du ferdig '+dur(df)+' tidligere, og du sparer':' sparer du'} ca ${kr(a.int-b.int)} i renter.</div>`}}
  else if(!a)h+=`<div style="display:block;color:var(--ex)">${d.pay>0?'Betalingen dekker ikke rentene.':'Legg inn månedlig betaling for å se nedbetalingstid.'}</div>`;
@@ -377,8 +403,8 @@ function debtMore(d0){const d=dmine(d0),a=payoff(d),b=payoff(d,1000),row=(l,v)=>
 function debtCard(){const tot=S.debt.reduce((t,d)=>t+dmine(d).bal,0),mp=S.debt.reduce((t,d)=>t+dmine(d).pay,0);
  return `<div class="card"><div class="row" style="border:0;padding:0"><b>Gjeld</b><button style="font-size:14px;color:var(--ex)" onclick="openDebt()">+ Ny gjeld</button></div>
  ${S.debt.length?`<div class="k" style="margin:2px 0 6px">Totalt ${kr(tot)} · ${kr(mp)} per måned</div>`+S.debt.map(d=>`<div class="sw${swExp.has(d.id)?' xp':''}" data-id="${d.id}"><div class="sw-act"><button onclick="openDebt('${d.id}')">Endre</button><button class="d" onclick="delDebt('${d.id}')">Slett</button></div><div class="sw-front"><div class="sw-main"><div class="lh">${av(d.type)}<div>${esc(d.name||d.type)}<small>${esc(d.type)}${d.rate?' · nom. '+String(d.rate).replace('.',',')+' %':''}${d.eff?' · eff. '+String(d.eff).replace('.',',')+' %':''}${d.sh?' · delt, din andel '+String(d.sh).replace('.',',')+' %':''}</small></div></div><b>${kr(dmine(d).bal)}</b></div><div class="sw-more"><div class="mi"><div class="mi-in">${debtMore(d)}</div></div></div></div></div>`).join('')+`<div class="row" style="border-top:1px solid var(--bd);margin-top:6px;padding:10px 0 0"><b>Nettoformue</b><b class="v ${totSav()-tot<0?'ex':'in'}" style="font-size:18px">${kr(totSav()-tot)}</b></div><div class="k">Sparing minus gjeld</div>`:'<div class="k" style="margin-top:6px">Legg inn lån for å se nedbetalingstid, renter og nettoformue.</div>'}</div>`}
-function openDebt(id){const x=id?S.debt.find(d=>d.id===id):{};if(!x)return;sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>${id?'Endre gjeld':'Ny gjeld'}</b><form onsubmit="saveDebt(event,'${id||''}')" style="margin-top:10px"><select name="type">${DEBT.map(c=>`<option ${x.type===c?'selected':''}>${c}</option>`).join('')}</select><input name="name" placeholder="Navn (valgfritt)" value="${esc(x.name||'')}"><div class="k">Restgjeld, hele lånet (kr)</div><input name="bal" type="number" inputmode="decimal" step="any" min="0" required value="${x.bal??''}"><div class="k">Nominell rente per år (%)</div><input name="rate" type="number" inputmode="decimal" step="any" min="0" value="${x.rate??''}"><div class="k">Effektiv rente per år (%), valgfritt. Står i lånevilkårene og inkluderer gebyrer.</div><input name="eff" type="number" inputmode="decimal" step="any" min="0" value="${x.eff??''}"><div class="k">Betaling per måned, hele lånet, avdrag og renter (kr)</div><input name="pay" type="number" inputmode="decimal" step="any" min="0" value="${x.pay??''}">${splitHtml(x)}<button class="b" style="background:var(--ex)">Lagre</button></form></div>`)}
-function saveDebt(ev,id){ev.preventDefault();const f=new FormData(ev.target),b=parseFloat(f.get('bal'));if(!(b>=0))return;const o={sh:shFrom(f),type:f.get('type'),name:f.get('name').trim(),bal:b,rate:parseFloat(f.get('rate'))||0,eff:parseFloat(f.get('eff'))||0,pay:parseFloat(f.get('pay'))||0,upd:Date.now()};
+function openDebt(id){const x=id?S.debt.find(d=>d.id===id):{};if(!x)return;sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>${id?'Endre gjeld':'Ny gjeld'}</b><form onsubmit="saveDebt(event,'${id||''}')" style="margin-top:10px"><select name="type">${DEBT.map(c=>`<option ${x.type===c?'selected':''}>${c}</option>`).join('')}</select><input name="name" placeholder="Navn (valgfritt)" value="${esc(x.name||'')}"><div class="k">Restgjeld, hele lånet (kr)</div><input name="bal" type="number" inputmode="decimal" step="any" min="0" required value="${x.bal??''}"><div class="k">Restgjelden gjelder fra og med dato. Utgifter i kategorien Huslån, Billån og Studielån etter denne datoen senker gjelden. Oppdater saldo og dato når du får ny saldo fra banken.</div><input name="asof" type="date" value="${x.asof||(id?'':new Date().toISOString().slice(0,10))}"><div class="k">Nominell rente per år (%)</div><input name="rate" type="number" inputmode="decimal" step="any" min="0" value="${x.rate??''}"><div class="k">Effektiv rente per år (%), valgfritt. Står i lånevilkårene og inkluderer gebyrer.</div><input name="eff" type="number" inputmode="decimal" step="any" min="0" value="${x.eff??''}"><div class="k">Betaling per måned, hele lånet, avdrag og renter (kr)</div><input name="pay" type="number" inputmode="decimal" step="any" min="0" value="${x.pay??''}">${splitHtml(x)}<button class="b" style="background:var(--ex)">Lagre</button></form></div>`)}
+function saveDebt(ev,id){ev.preventDefault();const f=new FormData(ev.target),b=parseFloat(f.get('bal'));if(!(b>=0))return;const o={sh:shFrom(f),type:f.get('type'),name:f.get('name').trim(),bal:b,rate:parseFloat(f.get('rate'))||0,eff:parseFloat(f.get('eff'))||0,pay:parseFloat(f.get('pay'))||0,upd:Date.now()};if(/^\d{4}-\d{2}-\d{2}$/.test(f.get('asof')||''))o.asof=f.get('asof');else o.asof=undefined;
  if(id){Object.assign(S.debt.find(d=>d.id===id),o)}else S.debt.push(Object.assign({id:uid()},o));save();closeSheet();render()}
 function delDebt(id){const d=S.debt.find(x=>x.id===id);if(!d)return;confirmDel(d.name||d.type,()=>{S.debt=S.debt.filter(x=>x.id!==id);save();render()})}
 function catSums(m){const c={};S.exp.filter(x=>inM(x,m)).forEach(x=>c[x.cat]=(c[x.cat]||0)+amtAt(x,m));return c}
@@ -431,11 +457,12 @@ function guideTips(){const T=[],f=S.fc,cy=+nowM().slice(0,4),[ti,te]=monthSums(m
  [...new Set(S.debt.map(d=>d.type))].filter(t=>EXP.includes(t)).forEach(t=>{const ds=S.debt.map(dmine).filter(d=>d.type===t&&d.bal>0),planned=ds.reduce((a,d)=>a+(d.pay||0),0),paid=S.exp.filter(x=>x.cat===t&&inMon(x)).reduce((a,x)=>a+amtOf(x),0),e=Math.round(paid-planned);
   if(!ds.length||!(planned>0)||e<100)return;const d=ds[0],nm=ds.length===1?(d.name||t):t;
   let txt=`Du har ${kr(paid)} i ${MNL(mon)} på ${nm}, men betalingen på gjeld er ${kr(planned)}. Det er ${kr(e)} ekstra.`,yt='';
-  if(ds.length===1&&d.rate>0&&d.pay>0){const a=payoff(d),b=payoff(Object.assign({},d,{bal:d.bal-e})),c=payoff(d,e);if(a&&b&&c){const sv=a.int-b.int,df=Math.ceil(a.n)-Math.ceil(b.n);txt+=` Betalt én gang er du ferdig ${df>0?dur(df)+' tidligere':'litt tidligere'} og sparer ca ${kr(sv)} i renter. Gjør du det hver måned, sparer du ca ${kr(a.int-c.int)} og er ferdig ${dur(Math.ceil(a.n)-Math.ceil(c.n))} tidligere. Husk å oppdatere gjelden når saldoen endrer seg.`;yt=`ca ${kr(sv)} i renter`}}
+  if(ds.length===1&&d.rate>0&&d.pay>0){const d1=d.asof?Object.assign({},d,{bal:d.bal+e}):d,a=payoff(d1),b=payoff(Object.assign({},d1,{bal:d1.bal-e})),c=payoff(d1,e);if(a&&b&&c){const sv=a.int-b.int,df=Math.ceil(a.n)-Math.ceil(b.n);txt+=` Betalt én gang er du ferdig ${df>0?dur(df)+' tidligere':'litt tidligere'} og sparer ca ${kr(sv)} i renter. Gjør du det hver måned, sparer du ca ${kr(a.int-c.int)} og er ferdig ${dur(Math.ceil(a.n)-Math.ceil(c.n))} tidligere. Husk å oppdatere gjelden når saldoen endrer seg.`;yt=`ca ${kr(sv)} i renter`}}
   add('good',5e5,'💪',`Du betalte ekstra på ${nm}`,txt,yt)});
  const cash=S.sav.filter(x=>x.type==='Sparekonto').reduce((t,x)=>t+(x.val||0),0);
  S.debt.map(dmine).filter(d=>d.rate>=7&&d.bal>0&&cash>0).forEach(d=>{const m=Math.min(d.bal,cash),y=m*((d.eff||d.rate)-3)/100;add('tip',y,'💳',`Dyr gjeld: ${d.name||d.type} (${String(d.eff||d.rate).replace('.',',')} %)`,`Du har ${kr(cash)} på sparekonto, og renten du får der er trolig mye lavere enn renten på gjelden. Å bruke ${kr(m)} til å betale ned gjelden gir en sikker gevinst. Behold et nødfond.`,`ca ${kr(y)} i året`)});
  if(!S.debt.length&&S.exp.some(x=>inMon(x)&&(x.cat==='Huslån'||x.cat==='Billån')))add('tip',1,'📝','Legg inn lånene dine','Du har lån blant utgiftene. Legg dem inn under Sparing, Gjeld, så kan jeg regne ut hva ekstra nedbetaling sparer deg.','');
+ S.debt.filter(d=>!d.asof&&LOANC.includes(d.type)&&S.exp.some(x=>x.cat===d.type&&inMon(x))).slice(0,1).forEach(d=>add('tip',2,'📅',`Sett dato på ${d.name||d.type}`,'Du har utgifter i samme kategori. Velg «Restgjelden gjelder fra og med dato» under Sparing, Gjeld, Endre, så senker betalingene gjelden automatisk.',''));
  const pm=[1,2,3].map(k=>monthSums(addM(mon,-k))[1]).filter(v=>v>0);
  if(pm.length){const av3=pm.reduce((a,b)=>a+b,0)/pm.length;if(te>av3*1.1&&te-av3>=1000){const c0=catSums(mon),cp=[1,2,3].map(k=>catSums(addM(mon,-k)));let best=null;Object.keys(c0).forEach(c=>{const p=cp.map(x=>x[c]||0).filter(v=>v>0),a=p.length?p.reduce((x,y)=>x+y,0)/p.length:0,df=c0[c]-a;if(!best||df>best[1])best=[c,df]});
   add('warn',(te-av3)*12,'📈','Forbruket har økt',`Utgiftene dine er ${kr(te-av3)} (${Math.round((te/av3-1)*100)} %) over snittet de siste månedene.${best&&best[1]>0?` Mest økning i ${best[0]} (+${kr(best[1])}).`:''} Holder du deg på snittet, sparer du det du ser under.`,`ca ${kr((te-av3)*12)} i året`)}}
@@ -470,15 +497,17 @@ function list(k){
  const isS=k==='sav',items=isS?S.sav:S[k].filter(inMon),tot=isS?totSav():sum(items);
  const fx=k==='exp'?`<div class="k" style="margin-top:-4px;margin-bottom:6px;text-align:right">Faste ${kr(sum(items.filter(i=>i.rec)))} · Engang ${kr(sum(items.filter(i=>!i.rec)))}</div>`:'';
  const row=i=>isS?`<div class="sw${swExp.has(i.id)?' xp':''}" data-id="${i.id}" data-s="${esc(((i.name||'')+' '+i.type+' '+(i.note||'')).toLowerCase())}"><div class="sw-act"><button onclick="openUpd('${i.id}')">Endre</button><button class="d" onclick="del('sav','${i.id}')">Slett</button></div><div class="sw-front"><div class="sw-main"><div class="lh">${avS(i)}<div>${esc(i.name||i.type)}<small>${esc(i.type)}</small></div></div><b>${kr(amtOf(i))}</b></div><div class="sw-more"><div class="mi"><div class="mi-in">${swMore(i)}</div></div></div></div></div>`
- :`<div class="sw nt" data-id="${i.id}" data-s="${esc(((i.name||'')+' '+i.cat+' '+(i.note||'')).toLowerCase())}"><div class="sw-act"><button onclick="openAmt('${k}','${i.id}')">Endre</button><button class="d" onclick="del('${k}','${i.id}')">Slett</button></div><div class="sw-front"><div class="sw-main"><div class="lh">${av(i.cat)}<div>${esc(i.name||i.cat)}<small>${esc(i.cat)}${i.rec===false?' · engang':i.rec?(i.ov&&i.ov[mon]!=null?' · fast, endret denne måneden (fast '+kr(i.amt)+')':' · fast'):''}${i.sub?' · abonnement':''}${i.sh?' · delt, din andel '+String(i.sh).replace('.',',')+' % av '+kr(amtRaw(i,mon)):''}</small>${i.note?`<small style="font-style:italic">${esc(i.note)}</small>`:''}</div></div><b>${kr(amtOf(i))}</b></div></div></div>`;
+ :`<div class="sw nt" data-id="${i.id}" data-s="${esc(((i.name||'')+' '+i.cat+' '+(i.note||'')).toLowerCase())}"><div class="sw-act"><button onclick="openAmt('${k}','${i.id}')">Endre</button><button class="d" onclick="del('${k}','${i.id}')">Slett</button></div><div class="sw-front"><div class="sw-main"><div class="lh">${av(i.cat)}<div>${esc(i.name||i.cat)}<small>${esc(i.cat)}${i.rec===false?' · engang':i.rec?(i.ov&&i.ov[mon]!=null?' · fast, endret denne måneden (fast '+kr(i.amt)+')':' · fast'):''}${isSub(i)?' · abonnement':''}${i.pd?' · '+(i.rec?'betales den '+(+i.pd.slice(8,10))+'.':fmtD(i.pd)):''}${i.sh?' · delt, din andel '+String(i.sh).replace('.',',')+' % av '+kr(amtRaw(i,mon)):''}</small>${i.note?`<small style="font-style:italic">${esc(i.note)}</small>`:''}</div></div><b>${kr(amtOf(i))}</b></div></div></div>`;
  const sv=isS&&items.length?(()=>{const e=by(S.sav,'type');return `<div class="card"><div class="k" style="margin-bottom:10px">Fordeling</div>${donut(e,tot,e.map((x,j)=>colOf(x[0],j)))}</div>`})():'';
  return (isS?'':monthBar())+`<div class="card"><div class="row" style="border:0"><span class="k">${isS?'Totalt':'Sum denne måneden'}</span><b class="v ${k==='inc'?'in':k==='exp'?'ex':''}">${kr(tot)}</b></div>${fx}
  ${k!=='sav'&&prevCand(k).length?`<button class="b" style="background:var(--bd);color:var(--tx);margin:6px 0" onclick="copyPrev('${k}')">Kopier ${prevCand(k).length} engangspost${prevCand(k).length>1?'er':''} fra ${MNL(addM(mon,-1))}</button>`:''}${items.length>=5?'<input class="srch" placeholder="Søk" oninput="flt(this.value)">':''}
- ${items.length?items.map(row).join('')+`<div class="k" style="text-align:center;padding-top:8px">${isS?'Trykk på en post for detaljer. ':''}Dra mot venstre for å endre eller slette.</div>`:emptyBox(k)}</div>`+(k==='exp'?budgetCard()+subsCard():'')+(isS?sv+debtCard()+goalsCard()+forecast()+yearly():'')}
+ ${items.length?items.map(row).join('')+`<div class="k" style="text-align:center;padding-top:8px">${isS?'Trykk på en post for detaljer. ':''}Dra mot venstre for å endre eller slette.</div>`:emptyBox(k)}</div>`+(k==='exp'?budgetCard()+subsCard():'')+(isS?sv+depCard()+debtCard()+goalsCard()+forecast()+yearly():'')}
 function add(ev,k){ev.preventDefault();const f=new FormData(ev.target),a=parseFloat(f.get('amt'));if(!(a>=0))return;let o;
  if(k==='sav'){const d=parseFloat(f.get('dep'));o={id:uid(),type:f.get('cat'),name:f.get('name').trim(),val:a,dep:d>=0?d:a,upd:Date.now()}}
+ else if(k==='dep'){const p=S.sav.find(x=>x.id===f.get('sid'));if(!p)return;o={id:uid(),cat:p.type,name:p.name||p.type,sid:p.id,amt:a,rec:f.get('rec')==='on',month:mon}}
  else{o={id:uid(),cat:f.get('cat'),name:f.get('name').trim(),amt:a,rec:f.get('rec')==='on',month:mon};const g=parseFloat(f.get('gross'));if(k==='inc'&&g>0)o.gross=g}
- if(k==='sav'&&f.get('start'))o.start=f.get('start');const nt=f.get('note').trim();if(nt)o.note=nt;if(k==='exp'&&f.get('sub')==='on')o.sub=true;const shv=shFrom(f);if(k==='exp'&&shv)o.sh=shv;S[k].push(o);if(o.rec&&o.name)normRec(k);save();closeSheet();tab=k;render();scrollTo(0,0)}
+ if(k==='exp'&&LOANC.includes(o.cat)&&/^\d{4}-\d{2}-\d{2}$/.test(f.get('pd')||'')){o.pd=f.get('pd');o.month=o.pd.slice(0,7);mon=o.month}
+ if(k==='sav'&&f.get('start'))o.start=f.get('start');const nt=f.get('note').trim();if(nt)o.note=nt;if(k==='exp'&&f.get('sub')==='on')o.sub=true;const shv=shFrom(f);if(k==='exp'&&shv)o.sh=shv;S[k].push(o);if(o.rec&&o.name)normRec(k);save();closeSheet();tab=k==='dep'?'sav':k;render();scrollTo(0,0)}
 let _cd=null;
 function confirmDel(name,fn,ti,tx,bt){_cd=fn;sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>${ti||'Slette'+(name?' «'+esc(name)+'»':'')+'?'}</b><div class="k" style="margin-top:4px">${tx||'Dette kan ikke angres.'}</div><div class="cf"><button class="n" onclick="closeSheet()">Avbryt</button><button onclick="const f=_cd;_cd=null;closeSheet();f&&f()">${bt||'Slett'}</button></div></div>`)}
 function endRec(k,id){const x=S[k].find(i=>i.id===id);if(!x)return;closeSheet();x.end=addM(mon,-1);save();render()}
@@ -513,7 +542,7 @@ const AK='okonomi-auto';
 function autoList(){try{return JSON.parse(localStorage.getItem(AK))||[]}catch(e){return[]}}
 function autoSnap(why){if(!(S.inc.length||S.exp.length||S.sav.length||(S.debt||[]).length))return;const l=autoList(),d=JSON.stringify(S),day=new Date().toISOString().slice(0,10);
  if(!why&&l.length&&(l[0].day===day||l[0].d===d))return;l.unshift({t:Date.now(),day,why:why||'',d});l.splice(10);try{localStorage.setItem(AK,JSON.stringify(l))}catch(e){}}
-function restoreAuto(i){const e=autoList()[i];if(!e)return;confirmDel('',()=>{autoSnap('Før gjenoppretting');S=Object.assign({fc:{m:2000,y:20,r:7,sc:true},yr:[],goals:[],bud:{},hist:{},debt:[]},JSON.parse(e.d));save();render()},'Gjenopprette denne kopien?','Dagens data erstattes. En kopi av dagens data tas vare på først.','Gjenopprett')}
+function restoreAuto(i){const e=autoList()[i];if(!e)return;confirmDel('',()=>{autoSnap('Før gjenoppretting');S=Object.assign({fc:{m:2000,y:20,r:7,sc:true},yr:[],goals:[],bud:{},hist:{},debt:[],dep:[]},JSON.parse(e.d));save();render()},'Gjenopprette denne kopien?','Dagens data erstattes. En kopi av dagens data tas vare på først.','Gjenopprett')}
 async function backupFile(){const day=new Date().toISOString().slice(0,10),f=new File([JSON.stringify(S)],'okonomi-sikkerhetskopi-'+day+'.json',{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Sikkerhetskopi'});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
  localStorage.setItem('okonomi-lastfile',String(Date.now()));render()}catch(e){}}
