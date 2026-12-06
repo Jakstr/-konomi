@@ -136,12 +136,12 @@ setTimeout(function(){if(!window.__ok)window.recoverUI('Prøv på nytt, eller la
 window.addEventListener('error',function(){setTimeout(function(){if(!window.__ok)window.recoverUI('')},600)});
 </script>
 <script>
-const INC=['Lønn','Salg','Ekstraarbeid','Overtid','Annet'];
+const INC=['Lønn','Salg','Ekstraarbeid','Overtid','Vipps','Annet'];
 const LOANC=['Huslån','Billån','Studielån'];
-const EXP=['Huslån','Billån','Studielån','Kommunale avgifter','Strøm','Forsikring','Mat','Transport','Mobil og internett','Underholdning','Klær','Abonnement','Annet'];
+const EXP=['Huslån','Billån','Studielån','Kommunale avgifter','Strøm','Forsikring','Dagligvarer','Transport','Internett','Helse','Underholdning','Klær','Elektronikk','Husholdningsvarer','Verktøy','Gaver','Abonnement','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1796575824';
+const VERSION='0.6';const BUILD='1796578206';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -178,7 +178,7 @@ const payTot=d=>debtPays(d).reduce((t,p)=>t+p.amt,0);
 function splitHtml(x){return `<label class="c"><input type="checkbox" name="split" ${x.sh?'checked':''} onchange="this.form.querySelector('.shw').style.display=this.checked?'':'none'"> Delt med samboer</label><div class="shw" style="${x.sh?'':'display:none'}"><div class="k">Min andel (%). Skriv inn hele beløpet, så regner appen ut din del.</div><input name="sh" type="number" inputmode="decimal" min="1" max="99" step="any" value="${x.sh||50}"></div>`}
 function shFrom(f){const v=parseFloat(f.get('sh'));return f.get('split')==='on'&&v>0&&v<100?v:undefined}
 const CV={'Lønn':['💼','#16a34a'],'Salg':['🏷️','#0d9488'],'Ekstraarbeid':['🛠️','#65a30d'],'Overtid':['⏱️','#0891b2'],
-'Huslån':['🏠','#dc2626'],'Billån':['🚗','#ea580c'],'Kommunale avgifter':['🏛️','#9333ea'],'Strøm':['⚡','#ca8a04'],'Forsikring':['🛡️','#2563eb'],'Mat':['🛒','#16a34a'],'Transport':['🚌','#0891b2'],'Mobil og internett':['📱','#7c3aed'],'Underholdning':['🎬','#db2777'],'Klær':['👕','#c026d3'],'Abonnement':['🔁','#6366f1'],
+'Huslån':['🏠','#dc2626'],'Billån':['🚗','#ea580c'],'Kommunale avgifter':['🏛️','#9333ea'],'Strøm':['⚡','#ca8a04'],'Forsikring':['🛡️','#2563eb'],'Dagligvarer':['🛒','#16a34a'],'Helse':['🩺','#0ea5e9'],'Gaver':['🎁','#e11d48'],'Elektronikk':['💻','#475569'],'Husholdningsvarer':['🧴','#0d9488'],'Verktøy':['🔧','#b45309'],'Vipps':['📲','#ff5b24'],'Transport':['🚌','#0891b2'],'Internett':['🌐','#7c3aed'],'Underholdning':['🎬','#db2777'],'Klær':['👕','#c026d3'],'Abonnement':['🔁','#6366f1'],
 'Studielån':['🎓','#9333ea'],'Forbrukslån':['💳','#dc2626'],'Nordnet':['📈','#2563eb'],'IPS':['🏦','#0d9488'],'Pensjon':['🌴','#9333ea'],'BSU':['🔑','#ea580c'],'Sparekonto':['🐷','#db2777'],'Annet':['📦','#64748b']};
 const PAL=['#2563eb','#16a34a','#ea580c','#9333ea','#0891b2','#ca8a04','#db2777','#64748b','#dc2626','#65a30d'];
 const isSub=x=>!!x.sub||x.cat==='Abonnement';
@@ -576,19 +576,24 @@ document.addEventListener('pointerup',swEnd);document.addEventListener('pointerc
 /* ===== Kontoutskrift: les CSV, Oliver kategoriserer og spør ===== */
 const bk=()=>S.bk||(S.bk={ids:{},rules:{}});
 const KW={
-'Mat':[' rema','kiwi',' coop',' meny ',' spar ','joker','bunnpris',' extra ','matkroken',' oda ','oda.com','wolt','foodora','just eat','mcdonald','burger king','peppes','domino','starbucks','espresso house','narvesen','7-eleven','pizza','sushi','restaurant','kafe','cafe','bakeri','godtlevert','hello fresh','hellofresh','vinmonopol'],
+'Dagligvarer':[' rema','kiwi',' coop',' meny ',' spar ','joker','bunnpris',' extra ','matkroken',' oda ','oda.com','wolt','foodora','just eat','mcdonald','burger king','peppes','domino','starbucks','espresso house','narvesen','7-eleven','pizza','sushi','restaurant','kafe','cafe','bakeri','godtlevert','hello fresh','hellofresh','vinmonopol'],
 'Transport':[' ruter','vy.no',' vy ','flytoget','circle k','esso ',' shell','uno-x','uno x',' yx ',' st1','bompeng','autopass','fjellinjen','ferde','parkering','easypark','apcoa','bolt.eu',' bolt ','uber','taxi','norwegian air','sas ','widerøe','kolumbus','skyss',' atb ','brakar',' entur','ionity','recharge','mer ladeservice','fortum charge','tesla'],
 'Abonnement':['netflix','spotify','hbo','disney','viaplay','storytel','audible','apple.com','icloud','google one','google storage','youtube','amazon prime','prime video','dropbox','microsoft','adobe','chatgpt','openai','anthropic','claude.ai','vg+','aftenposten','dagbladet','podme','tidal','deezer','playstation','xbox',' sats ','evo fitness','3t ','treningssenter','strava','duolingo','nordvpn','1password','canva','patreon'],
-'Mobil og internett':['telenor','telia','ice.net',' ice ','talkmore','onecall','chilimobil','happybytes','get as','altibox','canal digital','nextgentel','phonero','oister','broadnet'],
+'Internett':['telenor','telia','ice.net',' ice ','talkmore','onecall','chilimobil','happybytes','get as','altibox','canal digital','nextgentel','phonero','oister','broadnet'],
 'Strøm':['fjordkraft','tibber','hafslund','ishavskraft','kraftriket','fortum','lyse energi','norgesenergi','nettleie','elvia','bkk ','tensio','glitre','arva'],
 'Forsikring':['gjensidige','if skadeforsikring',' if ','tryg','fremtind','storebrand','frende','codan','dnb forsikring','eika forsikring','ly forsikring','protector','forsikring'],
 'Klær':['h&m','h & m','zara','cubus','dressmann','bik bok','bikbok','lindex','kappahl','jack & jones','vero moda','weekday','monki','carlings','stadium','xxl','nelly','boozt','zalando','asos','ellos','intersport','varner','mango','uniqlo','skechers'],
 'Underholdning':['kino','filmweb','ticketmaster','billettservice','eventim','ticketco','spektrum','teater','nationaltheatret','konsert','opera','museum','tusenfryd','bowling','lekeland','badeland','sirkus','tivoli','steam ','epic games'],
 'Kommunale avgifter':['kommune','renovasjon','vann og avløp','feiing','eiendomsskatt','kemner','tomtefeste','renovest'],
+'Helse':['apotek','vitus','boots','legevakt','tannlege','tannlegen','fysio','kiropraktor','optiker','synsam','specsavers','helsesenter','legesenter'],
+'Gaver':['interflora','blomster','kremmerhuset','gave '],
+'Elektronikk':['elkjøp','elkjop','power.no',' power ','komplett','mediamarkt','proshop','webhallen','dustin','apple store','netonnet'],
+'Husholdningsvarer':['jysk','ikea','clas ohlson','europris','flying tiger','søstrene grene','tilbords','princess'],
+'Verktøy':['biltema','jernia','byggmakker','maxbo','byggmax','bauhaus','verktøy','monter'],
 'Studielån':['lånekassen'],
 'Huslån':['boliglån','huslån','boligkreditt'],
 'Billån':['billån','bilfinans','santander consumer','dnb finans']};
-const INK={'Lønn':['lønn','lonn','salary','lønning'],'Annet':['refusjon','tilbakebetaling','skatteoppgjør','skatteetaten','barnetrygd','utbytte']};
+const INK={'Lønn':['lønn','lonn','salary','lønning'],'Vipps':['vipps'],'Annet':['refusjon','tilbakebetaling','skatteoppgjør','skatteetaten','barnetrygd','utbytte']};
 const SKIPK=['mellom egne','egne konti','egen konto','overføring egen','intern overføring','avregning'];
 const SAVK=['nordnet','sparekonto','bsu ','ips ','pensjonskonto','fondskonto','sparing','spareavtale'];
 const hs=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
@@ -712,7 +717,11 @@ function welcome(){try{if(localStorage.getItem('okonomi-welcome'))return;if(S.in
 function pickTheme(t){setTheme(t);try{localStorage.setItem('okonomi-welcome','1')}catch(e){}const w=document.getElementById('welcome');if(w){w.classList.add('out');setTimeout(()=>w.remove(),320)}render()}
 function impFile(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{document.getElementById('bk').value=t;imp()})}
 const ORDER=['ov','inc','exp','sav','set'];let lastTab=tab,dirOv=null;
-function render(){swOpen=null;
+const CATREN={'Mat':'Dagligvarer','Mobil og internett':'Internett'};
+function migCats(){let ch=false;(S.exp||[]).forEach(i=>{if(CATREN[i.cat]){i.cat=CATREN[i.cat];ch=true}});(S.dep||[]);
+ if(S.bud)Object.keys(CATREN).forEach(o=>{if(S.bud[o]!=null){S.bud[CATREN[o]]=(S.bud[CATREN[o]]||0)+S.bud[o];delete S.bud[o];ch=true}});
+ if(S.bk&&S.bk.rules)Object.values(S.bk.rules).forEach(r=>{if(r&&CATREN[r.c]){r.c=CATREN[r.c];ch=true}});return ch}
+function render(){if(migCats())save();swOpen=null;
  const app0=document.getElementById('app');
  const mv=dirOv&&tab===lastTab?dirOv:null;if(tab!==lastTab||(dirOv&&!mv)){const dir=dirOv||(ORDER.indexOf(tab)>ORDER.indexOf(lastTab)?'go-r':'go-l');app0.className='';void app0.offsetWidth;app0.className=dir;setTimeout(()=>{app0.className=''},300)}
  lastTab=tab;dirOv=null;
