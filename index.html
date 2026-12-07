@@ -139,10 +139,10 @@ window.addEventListener('error',function(){setTimeout(function(){if(!window.__ok
 <script>
 const INC=['Lønn','Salg','Ekstraarbeid','Overtid','Vipps','Annet'];
 const LOANC=['Huslån','Billån','Studielån'];
-const EXP=['Huslån','Billån','Studielån','Kommunale avgifter','Strøm','Forsikring','Dagligvarer','Transport','Internett','Helse','Underholdning','Klær','Elektronikk','Husholdningsvarer','Verktøy','Gaver','Abonnement','Annet'];
+const EXP=['Huslån','Billån','Studielån','Kommunale avgifter','Strøm','Forsikring','Dagligvarer','Transport','Internett','Helse','Underholdning','Klær','Elektronikk','Husholdningsvarer','Verktøy','Gaver','Regninger','Abonnement','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1796589367';
+const VERSION='0.6';const BUILD='1796602120';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -178,7 +178,7 @@ function dBal(d){let B=d.bal||0;if(!d.asof)return B;const r=(d.rate||0)/100;let 
 const payTot=d=>debtPays(d).reduce((t,p)=>t+p.amt,0);
 function splitHtml(x){return `<label class="c"><input type="checkbox" name="split" ${x.sh?'checked':''} onchange="this.form.querySelector('.shw').style.display=this.checked?'':'none'"> Delt med samboer</label><div class="shw" style="${x.sh?'':'display:none'}"><div class="k">Min andel (%). Skriv inn hele beløpet, så regner appen ut din del.</div><input name="sh" type="number" inputmode="decimal" min="1" max="99" step="any" value="${x.sh||50}"></div>`}
 function shFrom(f){const v=parseFloat(f.get('sh'));return f.get('split')==='on'&&v>0&&v<100?v:undefined}
-const CV={'Lønn':['💼','#16a34a'],'Salg':['🏷️','#0d9488'],'Ekstraarbeid':['🛠️','#65a30d'],'Overtid':['⏱️','#0891b2'],
+const CV={'Regninger':['🧾','#0284c7'],'Lønn':['💼','#16a34a'],'Salg':['🏷️','#0d9488'],'Ekstraarbeid':['🛠️','#65a30d'],'Overtid':['⏱️','#0891b2'],
 'Huslån':['🏠','#dc2626'],'Billån':['🚗','#ea580c'],'Kommunale avgifter':['🏛️','#9333ea'],'Strøm':['⚡','#ca8a04'],'Forsikring':['🛡️','#2563eb'],'Dagligvarer':['🛒','#16a34a'],'Helse':['🩺','#0ea5e9'],'Gaver':['🎁','#e11d48'],'Elektronikk':['💻','#475569'],'Husholdningsvarer':['🧴','#0d9488'],'Verktøy':['🔧','#b45309'],'Vipps':['📲','#ff5b24'],'Transport':['🚌','#0891b2'],'Internett':['🌐','#7c3aed'],'Underholdning':['🎬','#db2777'],'Klær':['👕','#c026d3'],'Abonnement':['🔁','#6366f1'],
 'Studielån':['🎓','#9333ea'],'Forbrukslån':['💳','#dc2626'],'Nordnet':['📈','#2563eb'],'IPS':['🏦','#0d9488'],'Pensjon':['🌴','#9333ea'],'BSU':['🔑','#ea580c'],'Sparekonto':['🐷','#db2777'],'Annet':['📦','#64748b']};
 const PAL=['#2563eb','#16a34a','#ea580c','#9333ea','#0891b2','#ca8a04','#db2777','#64748b','#dc2626','#65a30d'];
