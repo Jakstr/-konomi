@@ -59,7 +59,7 @@ nav button{transition:color .2s ease,transform .12s ease}nav button:active:not(.
 .dl{display:flex;justify-content:space-between;gap:10px}.sw-more .dl,.sw-more>.mi>.mi-in>div{align-items:flex-start}
 .fb{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd);font-size:14px}.fb button{border:0;background:var(--bd);color:var(--tx);border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
 .gcard{background:linear-gradient(145deg,color-mix(in srgb,#fb923c 16%,var(--card)) 0%,var(--card) 62%);border-color:color-mix(in srgb,#fb923c 28%,var(--bd))}
-.gb{touch-action:pan-y}.gb.sl{animation-name:gsl}.gb.sr{animation-name:gsr}@keyframes gsl{from{opacity:0;transform:translateX(34px)}}@keyframes gsr{from{opacity:0;transform:translateX(-34px)}}.gsk{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:600;color:var(--sv)}.gh{display:flex;align-items:center;gap:6px}.gh svg{width:124px;height:124px;flex:none;margin:-6px 0 2px -6px;overflow:visible}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pcol{background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:10px}.pcol b{display:block;font-size:17px;margin:3px 0 2px}.pcol small{display:block;color:var(--mu);font-size:12.5px}.pcol.on{border-color:var(--sv);background:color-mix(in srgb,var(--sv) 10%,var(--card))}.pb{height:7px;border-radius:4px;background:var(--bd);margin-top:8px;overflow:hidden}.pb i{display:block;height:100%;border-radius:4px;background:var(--sv)}.pbig{margin-top:10px;padding:11px 12px;border-radius:14px;background:color-mix(in srgb,var(--in) 14%,var(--card));color:var(--tx);line-height:1.4}.po{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.po span{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:4px 10px 4px 4px;font-size:13.5px}.po i{font-style:normal;width:20px;height:20px;border-radius:50%;background:var(--sv);color:#fff;font-size:12px;display:grid;place-items:center}.gb{touch-action:pan-y}.gb.sl{animation-name:gsl}.gb.sr{animation-name:gsr}@keyframes gsl{from{opacity:0;transform:translateX(34px)}}@keyframes gsr{from{opacity:0;transform:translateX(-34px)}}.gsk{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:600;color:var(--sv)}.gh{display:flex;align-items:center;gap:6px}.gh svg{width:124px;height:124px;flex:none;margin:-6px 0 2px -6px;overflow:visible}
 .gi{min-width:0;flex:1}.gname{font-size:22px;font-weight:750;letter-spacing:-.3px}.gsub{color:var(--mu);font-size:13.5px;margin-top:1px}
 .gdots{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}.gdots i{width:8px;height:8px;border-radius:99px;background:var(--bd);cursor:pointer;transition:width .25s,background .25s}.gdots i.on{width:22px;background:#f97316}
 .gb{position:relative;margin-top:6px;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:14px 15px;box-shadow:0 6px 18px rgba(0,0,0,.08);animation:gin .35s cubic-bezier(.2,.8,.2,1) both}
@@ -142,7 +142,7 @@ const LOANC=['Huslån','Billån','Studielån'];
 const EXP=['Huslån','Billån','Studielån','Kommunale avgifter','Strøm','Forsikring','Dagligvarer','Transport','Internett','Helse','Underholdning','Klær','Elektronikk','Husholdningsvarer','Verktøy','Gaver','Regninger','Abonnement','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1796676076';
+const VERSION='0.6';const BUILD='1796677080';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -916,7 +916,7 @@ function dblFix(id){S.exp=S.exp.filter(x=>x.id!==id);save();render()}
 function dblKeep(id){S.dd=(S.dd||[]).concat(id);save();render()}
 
 /* Nedbetalingsplaner */
-let PL={id:'all',ex:1000,lump:0,yrs:0};
+let PL={id:'all',ex:1000,lump:0,yrs:0,st:'av'};
 function planSim(ds,budget,ord,lump){const L=ds.map(d=>({B:d.bal,r:(d.rate||0)/1200,p:d.pay||0,n:d.name||d.type}));let int=0,m=0,lp=lump||0;const o=ord(L);
  for(const x of o){if(lp<=0)break;const u=Math.min(lp,x.B);x.B-=u;lp-=u}
  while(L.some(x=>x.B>0.5)&&m<1200){m++;let bud=budget;L.forEach(x=>{if(x.B>0){const i=x.B*x.r;x.B+=i;int+=i}});
@@ -924,36 +924,29 @@ function planSim(ds,budget,ord,lump){const L=ds.map(d=>({B:d.bal,r:(d.rate||0)/1
   for(const x of o){if(bud<=0.001)break;if(x.B>0){const u=Math.min(bud,x.B);x.B-=u;bud-=u}}
   L.forEach(x=>{if(x.B<=0.5)x.B=0})}
  return m>=1200?null:{n:m,int,ord:o.map(x=>x.n)}}
-function planRow(t,r,base,note){const f=n=>{const e=addM(nowM(),Math.ceil(n));return dur(n)+' ('+cap(MNL(e))+' '+e.slice(0,4)+')'};
- if(!r)return `<div class="gt w"><b>${t}</b><p>Betalingen dekker ikke rentene, så gjelden blir ikke nedbetalt.</p></div>`;
- let sv='';if(base&&base!==r){const ds=base.int-r.int,dn=Math.ceil(base.n)-Math.ceil(r.n);if(ds>1||dn>0)sv=`<span class="ys">${ds>1?'Sparer ca '+kr(ds)+' i renter':''}${ds>1&&dn>0?' · ':''}${dn>0?'ferdig '+dur(dn)+' tidligere':''}</span>`;else if(ds<-1)sv=`<span class="ys" style="background:color-mix(in srgb,var(--ex) 14%,transparent);color:var(--ex)">${kr(-ds)} mer i renter</span>`}
- return `<div class="gt${base?' g':''}"><b>${t}</b><p>Ferdig om ${f(r.n)}. Renter totalt ca ${kr(r.int)}.${note?' '+note:''}</p>${sv}</div>`}
+function planDate(n){const e=addM(nowM(),Math.ceil(n));return cap(MNL(e))+' '+e.slice(0,4)}
+function planCol(t,r,on,mx){const w=r?Math.max(4,Math.min(100,r.n/mx*100)):100;return `<div class="pcol${on?' on':''}"><span class="k">${t}</span>${r?`<b>${dur(r.n)}</b><small>Ferdig ${planDate(r.n)}</small><small>Renter ca ${kr(r.int)}</small><div class="pb"><i style="width:${w}%;${on?'':'background:var(--mu)'}"></i></div>`:'<b style="color:var(--ex)">Aldri</b><small>Betalingen dekker ikke rentene</small>'}</div>`}
+function planCmp(base,r,lbl){const mx=Math.max(base?base.n:0,r?r.n:0,1);let h=`<div class="pc">${planCol('I dag',base,false,mx)}${planCol(lbl||'Med planen',r,true,mx)}</div>`;
+ if(r&&base){const ds=base.int-r.int,dn=Math.ceil(base.n)-Math.ceil(r.n);h+=ds>1||dn>0?`<div class="pbig">🎉 Du sparer ca <b>${kr(ds)}</b> i renter${dn>0?' og er ferdig <b>'+dur(dn)+'</b> tidligere':''}</div>`:`<div class="pbig" style="background:var(--bg);color:var(--mu)">Ingen forskjell. Dra i glidebryterne.</div>`}
+ else if(r&&!base)h+=`<div class="pbig">Med planen blir gjelden nedbetalt, det blir den ikke i dag.</div>`;return h}
 function planOut(){const l=S.debt.map(dmine).filter(d=>d.bal>0);if(!l.length)return '<div class="em">Ingen gjeld å regne på</div>';
- const ex=Math.max(0,PL.ex||0),lp=Math.max(0,PL.lump||0),yr=Math.max(0,PL.yrs||0);
- if(PL.id==='all'||!l.some(d=>d.id===PL.id)&&false){
-  const pays=l.map(d=>payoff(d)),okB=pays.every(Boolean),base=okB?{n:Math.max(...pays.map(x=>x.n)),int:pays.reduce((t,x)=>t+x.int,0)}:null,bud=l.reduce((t,d)=>t+(d.pay||0),0)+ex;
-  const aval=planSim(l,bud,L=>L.slice().sort((a,b)=>b.r-a.r)),snow=planSim(l,bud,L=>L.slice().sort((a,b)=>a.B-b.B)),av2=lp>0?planSim(l,bud,L=>L.slice().sort((a,b)=>b.r-a.r),lp):null;
-  let h=`<div class="k" style="margin-bottom:6px">Samlet månedlig betaling ${kr(bud)}${ex>0?' (inkl. '+kr(ex)+' ekstra)':''}. Når en gjeld er nedbetalt, går betalingen videre til neste.</div>`;
-  h+=base?planRow('Som i dag, hver gjeld for seg',base,null,'Ingen ekstra og ingen omfordeling.'):`<div class="gt w"><b>Som i dag</b><p>Minst én gjeld dekker ikke rentene eller mangler månedlig betaling.</p></div>`;
-  const nt=r=>r?'Rekkefølge: '+r.ord.join(', ')+'.':'';
-  h+=planRow('Skredmetoden: høyest rente først',aval,base,nt(aval)+' Gir som regel lavest rentekostnad.');
-  h+=planRow('Snøballmetoden: minste gjeld først',snow,base,nt(snow)+' Gir raske seire og motivasjon.');
-  if(lp>0)h+=planRow('Skredmetoden med '+kr(lp)+' ekstra nå',av2,base,'');
-  return h}
- const d=l.find(x=>x.id===PL.id),base=payoff(d);let h='';
- h+=planRow('Dagens betaling ('+kr(d.pay||0)+' per måned)',base,null,'');
- if(ex>0)h+=planRow(kr(ex)+' ekstra per måned',payoff(d,ex),base,'');
- if(lp>0){const d2=Object.assign({},d,{bal:Math.max(0,d.bal-lp)});h+=planRow(kr(lp)+' ekstra nå, én gang',payoff(d2),base,'');if(ex>0)h+=planRow(kr(lp)+' nå og '+kr(ex)+' per måned',payoff(d2,ex),base,'')}
- if(yr>0){const n=yr*12,r=(d.rate||0)/1200,P=r>0?d.bal*r/(1-Math.pow(1+r,-n)):d.bal/n,res={n,int:P*n-d.bal},df=P-(d.pay||0);h+=planRow('Ferdig på '+yr+' år',res,base,`Krever ${kr(P)} per måned${(d.pay||0)>0?' ('+(df>=0?kr(df)+' mer':kr(-df)+' mindre')+' enn i dag)':''}.`)}
- return h+'<div class="k" style="margin-top:8px">Regnet med nominell rente og dagens saldo. Tallene er anslag, og renten kan endres.</div>'}
-function planSet(k,v){PL[k]=k==='id'?v:parseFloat(v)||0;if(k==='id'){openPlan();return}const e=document.getElementById('planout');if(e)e.innerHTML=planOut()}
+ const ex=PL.ex||0,lp=PL.lump||0,yr=PL.yrs||0;
+ if(PL.id==='all'){
+  const pays=l.map(d=>payoff(d)),base=pays.every(Boolean)?{n:Math.max(...pays.map(x=>x.n)),int:pays.reduce((t,x)=>t+x.int,0)}:null,bud=l.reduce((t,d)=>t+(d.pay||0),0)+ex,
+   ord=PL.st==='sn'?L=>L.slice().sort((a,b)=>a.B-b.B):L=>L.slice().sort((a,b)=>b.r-a.r),r=planSim(l,bud,ord,lp);
+  return `<div class="k" style="margin-bottom:6px">${PL.st==='sn'?'Du betaler ned den minste gjelden først. Det gir raske seire.':'Du betaler ned gjelden med høyest rente først. Det gir som regel lavest rentekostnad.'} Når en gjeld er ferdig, går betalingen videre til neste.</div>`+planCmp(base,r)+(r?`<div class="k" style="margin-top:10px">Rekkefølge</div><div class="po">${r.ord.map((n,i)=>`<span><i>${i+1}</i>${esc(n)}</span>`).join('')}</div>`:'')+`<div class="k" style="margin-top:8px">Samlet betaling per måned: ${kr(bud)}</div>`}
+ const d=l.find(x=>x.id===PL.id)||l[0],base=payoff(d),d2=Object.assign({},d,{bal:Math.max(0,d.bal-lp)});let h=planCmp(base,payoff(d2,ex));
+ if(yr>0){const n=yr*12,r=(d.rate||0)/1200,P=r>0?d.bal*r/(1-Math.pow(1+r,-n)):d.bal/n,df=P-(d.pay||0);h+=`<div class="gt" style="margin-top:12px"><b>Ferdig om ${yr} år</b><p>Da må du betale <strong>${kr(P)}</strong> per måned${(d.pay||0)>0?', '+(df>=0?kr(df)+' mer':kr(-df)+' mindre')+' enn i dag':''}. Renter totalt ca ${kr(P*n-d.bal)}.</p></div>`}
+ return h}
+function planSet(k,v){PL[k]=k==='id'||k==='st'?v:parseFloat(v)||0;if(k==='id'||k==='st'){openPlan();return}const e=document.getElementById('planout');if(e)e.innerHTML=planOut();const t=document.getElementById('pv_'+k);if(t)t.textContent=k==='yrs'?(PL.yrs>0?PL.yrs+' år':'Av'):kr(PL[k])}
+function planSl(k,l,max,step,hint){return `<div class="row" style="border:0;padding:10px 0 0"><span>${l}</span><b id="pv_${k}" style="color:var(--sv)">${k==='yrs'?(PL.yrs>0?PL.yrs+' år':'Av'):kr(PL[k]||0)}</b></div><input type="range" min="0" max="${max}" step="${step}" value="${PL[k]||0}" oninput="planSet('${k}',this.value)" style="padding:0;margin:4px 0 0">${hint?`<div class="k">${hint}</div>`:''}`}
 function openPlan(){const l=S.debt.map(dmine).filter(d=>d.bal>0);if(!l.length)return;if(PL.id!=='all'&&!l.some(d=>d.id===PL.id))PL.id='all';
- sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Nedbetalingsplan</b><div class="k" style="margin:2px 0 10px">Se hva ekstra nedbetaling gir, og sammenlign strategier.</div>
+ const one=PL.id==='all'?null:l.find(d=>d.id===PL.id),tb=one?one.bal:l.reduce((t,d)=>t+d.bal,0),lm=Math.max(5000,Math.min(Math.ceil(tb/5000)*5000,1000000)),ls=lm>200000?10000:lm>40000?5000:1000;
+ sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Nedbetalingsplan</b><div class="k" style="margin:2px 0 8px">Dra i glidebryterne og se hva du sparer.</div>
  <select onchange="planSet('id',this.value)"><option value="all" ${PL.id==='all'?'selected':''}>Alle gjeldene dine</option>${l.map(d=>`<option value="${d.id}" ${PL.id===d.id?'selected':''}>${esc(d.name||d.type)} (${kr(d.bal)})</option>`).join('')}</select>
- <div class="k">Ekstra per måned (kr)</div><input type="number" inputmode="decimal" min="0" step="100" value="${PL.ex||''}" oninput="planSet('ex',this.value)" placeholder="0">
- <div class="k">Ekstra beløp nå, én gang (kr)</div><input type="number" inputmode="decimal" min="0" step="1000" value="${PL.lump||''}" oninput="planSet('lump',this.value)" placeholder="0">
- ${PL.id==='all'?'':`<div class="k">Jeg vil være ferdig om (år)</div><input type="number" inputmode="numeric" min="0" max="60" value="${PL.yrs||''}" oninput="planSet('yrs',this.value)" placeholder="For eksempel 15">`}
- <div id="planout" style="margin-top:8px">${planOut()}</div></div>`)}
+ ${PL.id==='all'&&l.length>1?`<div class="seg" style="grid-template-columns:1fr 1fr;margin:6px 0 0"><button class="${PL.st==='sn'?'':'on'}" onclick="planSet('st','av')">Høyest rente først</button><button class="${PL.st==='sn'?'on':''}" onclick="planSet('st','sn')">Minste gjeld først</button></div>`:''}
+ ${planSl('ex','Ekstra hver måned',10000,250)}${planSl('lump','Ekstra beløp nå, én gang',lm,ls)}${one?planSl('yrs','Jeg vil være ferdig om',40,1,'Dra for å se hva du må betale per måned.'):''}
+ <div id="planout" style="margin-top:14px">${planOut()}</div><div class="k" style="margin-top:10px">Regnet med nominell rente og dagens saldo. Tallene er anslag.</div></div>`)}
 function openImport(){IM={stage:'pick'};imRender()}
 function toast(m){const d=document.createElement('div');d.className='upd';d.style.top='auto';d.style.bottom='calc(96px + env(safe-area-inset-bottom,0px))';d.innerHTML='<span>'+esc(m)+'</span>';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 async function imFile(inp){imFlags();const f=inp.files&&inp.files[0];if(!f)return;if(/\.(xlsx|xls|pdf)$/i.test(f.name)){IM.err='Jeg kan ikke lese '+f.name.split('.').pop().toUpperCase()+'-filer. Velg CSV som eksportformat i nettbanken, eller åpne filen i Excel og lagre den som CSV.';imRender();return}
