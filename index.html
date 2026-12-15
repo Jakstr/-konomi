@@ -117,6 +117,7 @@ nav button.fab:active{transform:translateY(-20px) scale(.96)}
 #sheet .hd{width:42px;height:5px;border-radius:3px;background:var(--bd);margin:0 auto 12px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:12px}
 .seg button{background:none;border:0;border-radius:9px;padding:9px 4px;font:inherit;font-size:14px;color:var(--mu);cursor:pointer}
+.seg.s6{grid-auto-columns:auto}.seg.s6 button{font-size:13px;padding:9px 5px}.txv{background:none;border:0;font:inherit;color:var(--tx);padding:2px 0;cursor:pointer;white-space:nowrap;text-align:right}.txv:active{opacity:.6}
 .seg button.on{background:var(--card);color:var(--tx);font-weight:650;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .seg button[data-t=inc].on{color:var(--in)}.seg button[data-t=exp].on{color:var(--ex)}.seg button[data-t=sav].on{color:var(--sv)}
 .seg button[data-t=inc]:not(.on){color:color-mix(in srgb,var(--in) 65%,var(--mu))}.seg button[data-t=exp]:not(.on){color:color-mix(in srgb,var(--ex) 65%,var(--mu))}.seg button[data-t=sav]:not(.on){color:color-mix(in srgb,var(--sv) 65%,var(--mu))}
@@ -142,7 +143,7 @@ const LOANC=['Huslån','Billån','Studielån'];
 const EXP=['Huslån','Billån','Studielån','Kommunale avgifter','Strøm','Forsikring','Dagligvarer','Transport','Internett','Helse','Underholdning','Klær','Elektronikk','Husholdningsvarer','Verktøy','Gaver','Regninger','Abonnement','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1796678324';
+const VERSION='0.6';const BUILD='1797359537';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -418,6 +419,46 @@ function debtMore(d0){const d=dmine(d0),a=payoff(d),b=payoff(d,1000),row=(l,v)=>
 function debtCard(){const tot=S.debt.reduce((t,d)=>t+dmine(d).bal,0),mp=S.debt.reduce((t,d)=>t+dmine(d).pay,0);
  return `<div class="card"><div class="row" style="border:0;padding:0"><b>Gjeld</b><button style="font-size:14px;color:var(--ex)" onclick="openDebt()">+ Ny gjeld</button></div>
  ${S.debt.length?`<div class="k" style="margin:2px 0 6px">Totalt ${kr(tot)} · ${kr(mp)} per måned</div>`+S.debt.map(d=>`<div class="sw${swExp.has(d.id)?' xp':''}" data-id="${d.id}"><div class="sw-act"><button onclick="openDebt('${d.id}')">Endre</button><button class="d" onclick="delDebt('${d.id}')">Slett</button></div><div class="sw-front"><div class="sw-main"><div class="lh">${av(d.type)}<div>${esc(d.name||d.type)}<small>${esc(d.type)}${d.rate?' · nom. '+String(d.rate).replace('.',',')+' %':''}${d.eff?' · eff. '+String(d.eff).replace('.',',')+' %':''}${d.sh?' · delt, din andel '+String(d.sh).replace('.',',')+' %':''}</small></div></div><b>${kr(dmine(d).bal)}</b></div><div class="sw-more"><div class="mi"><div class="mi-in">${debtMore(d)}</div></div></div></div></div>`).join('')+(S.debt.some(d=>dmine(d).bal>0)?`<button class="b" style="margin-top:10px;background:var(--sv)" onclick="openPlan()">📉 Beregn nedbetalingsplan</button>`:'')+`<div class="row" style="border-top:1px solid var(--bd);margin-top:6px;padding:10px 0 0"><b>Nettoformue</b><b class="v ${totSav()-tot<0?'ex':'in'}" style="font-size:18px">${kr(totSav()-tot)}</b></div><div class="k">Sparing minus gjeld</div>`:'<div class="k" style="margin-top:6px">Legg inn lån for å se nedbetalingstid, renter og nettoformue.</div>'}</div>`}
+let TXY=null;const TAXINC=['Lønn','Overtid','Ekstraarbeid'];
+function txYear(){const n=new Date();return TXY||(n.getMonth()>=10?n.getFullYear()+1:n.getFullYear())}
+function txDebt(d0,Y){const d=dmine(d0),r=(d.rate||0)/1200,p=d.pay||0,nm=nowM(),ny=+nm.slice(0,4);let B=d.bal,int=0,est=false,start=B;
+ if(Y===ny){const done=+nm.slice(5,7);int+=B*r*done;est=true;start=null}
+ for(let m=addM(nm,1);m<=Y+'-12';m=addM(m,1)){if(m.slice(0,4)===String(Y)&&m.slice(5,7)==='01')start=B;if(B<=0)continue;const i=B*r;if(+m.slice(0,4)===Y)int+=i;B=Math.max(0,B+i-p)}
+ return{bal:B,int,start,est}}
+function txInc(Y){const fast=[],varr=[];let miss=0;const nm=nowM(),from=addM(nm,-11);
+ S.inc.filter(i=>TAXINC.includes(i.cat)).forEach(i=>{if(i.rec){let n=0;for(let k=1;k<=12;k++){const m=Y+'-'+String(k).padStart(2,'0');if(inM(i,m))n++}if(!n)return;const g=i.gross>0?i.gross:amtRaw(i,nm);if(!(i.gross>0))miss++;fast.push({n:i.name||i.cat,mnd:g,mo:n,sum:g*n,net:!(i.gross>0)})}
+  else if(i.month>=from&&i.month<=nm){const g=i.gross>0?i.gross:amtRaw(i,i.month);if(!(i.gross>0))miss++;varr.push(g)}});
+ const A=fast.reduce((t,x)=>t+x.sum,0),B=varr.reduce((t,x)=>t+x,0);return{fast,A,B,nb:varr.length,miss}}
+function cpN(v){const t=String(Math.round(v));try{navigator.clipboard.writeText(t).then(()=>toast('Kopiert: '+t),()=>toast(t))}catch(e){toast(t)}}
+function txRow(l,v,sub,strong){return `<div class="row"><span style="min-width:0">${l}${sub?`<small class="k" style="display:block">${sub}</small>`:''}</span><button class="txv" onclick="cpN(${Math.round(v)})" aria-label="Kopier ${l}">${strong?'<b>'+kr(v)+'</b>':kr(v)}</button></div>`}
+function taxCard(){const Y=txYear(),ny=new Date().getFullYear(),inc=txInc(Y),ds=S.debt.filter(d=>dmine(d).bal>0),dd=ds.map(d=>Object.assign({d},txDebt(d,Y))),tInt=dd.reduce((t,x)=>t+x.int,0),tBal=dd.reduce((t,x)=>t+x.bal,0);
+ const sv=t=>S.sav.filter(x=>t.includes(x.type)).reduce((s,x)=>s+(x.val||0),0),bank=sv(['Sparekonto','BSU']),fond=sv(['Nordnet']),pens=sv(['IPS','Pensjon']),ann=sv(['Annet']);
+ const yb=y=>`<button data-t="sav" class="${y===Y?'on':''}" onclick="TXY=${y};render()">${y}</button>`;
+ const hd=(t,s)=>`<b style="display:block;margin-top:2px">${t}</b>${s?`<div class="k" style="margin:2px 0 2px">${s}</div>`:''}`;
+ let h=`<div class="card"><b style="font-size:18px">Skattekort ${Y}</b><div class="k" style="margin:4px 0 10px">Tallene du skal sjekke når du endrer skattekortet. Trykk på et beløp for å kopiere det. Alt er anslag ut fra det du har lagt inn i appen.</div>
+ <div class="seg" style="grid-template-columns:1fr 1fr;grid-auto-flow:row;margin-bottom:10px">${yb(ny)}${yb(ny+1)}</div>
+ <a style="display:block;text-align:center;text-decoration:none;background:var(--sv);color:#fff;font-weight:650;padding:13px;border-radius:12px" href="https://www.skatteetaten.no/person/skatt/skattekort/endre/" target="_blank" rel="noopener">Åpne Skatteetaten og endre skattekortet ↗</a>
+ <div class="k" style="margin-top:6px">Du logger inn med BankID der. Appen kan ikke sende inn for deg.</div></div>`;
+  h+=`<div class="card">${hd('Samlet inntekt','Lønn før skatt for hele '+Y+'. Skattekortet vil ha samlet inntekt, ikke utbetalt beløp.')}`;
+ if(!inc.fast.length&&!inc.nb)h+=`<div class="em">Ingen lønn, overtid eller ekstraarbeid er lagt inn ennå.</div>`;
+ else{inc.fast.forEach(x=>{h+=txRow(esc(x.n),x.sum,kr(x.mnd)+' × '+x.mo+' mnd'+(x.net?' · etter skatt, mangler før skatt':''))});
+  if(inc.nb)h+=txRow('Overtid, ekstraarbeid o.l.',inc.B,'Engangsposter siste 12 måneder ('+inc.nb+')');
+  h+=`<div class="row"><b>Forslag til samlet inntekt</b><button class="txv" onclick="cpN(${Math.round(inc.A+inc.B)})"><b class="v in">${kr(inc.A+inc.B)}</b></button></div>`;
+  if(inc.miss)h+=`<div class="pbig" style="background:color-mix(in srgb,var(--ex) 12%,var(--card))">${inc.miss} ${inc.miss>1?'poster':'post'} mangler beløp før skatt, så appen har brukt utbetalt beløp. Da blir summen for lav. Legg inn «før skatt» på inntektene for et riktig tall.</div>`}
+ h+=`<div class="k" style="margin-top:8px">Ta med feriepenger, bonus og forventet lønnsøkning. Justerer du lønnen enkelte måneder for overtid, er ikke det med her. Legg til et anslag.</div></div>`;
+  h+=`<div class="card">${hd('Gjeld og renter','Din andel av hvert lån. Regnet med dagens rente og månedlige betaling.')}`;
+ if(!dd.length)h+=`<div class="em">Ingen gjeld lagt inn. Legg inn lån under Gjeld.</div>`;
+ else{dd.forEach(x=>{const d=x.d,n=esc(d.name||d.type);h+=`<div style="border-top:1px solid var(--bd);padding-top:8px;margin-top:6px"><div class="lh" style="gap:10px">${av(d.type)}<div><b style="font-weight:600">${n}</b><small class="k" style="display:block">${esc(d.type)}${d.sh?' · din andel '+String(d.sh).replace('.',',')+' %':''}</small></div></div>${txRow('Renter i '+Y,x.int,x.est?'Januar til nå er anslått ut fra dagens saldo':'')}${txRow('Gjeld 31.12.'+Y,x.bal)}</div>`});
+  h+=`<div style="border-top:2px solid var(--bd);margin-top:8px">${txRow('Renter totalt '+Y,tInt,'',true)}${txRow('Gjeld totalt 31.12.'+Y,tBal,'',true)}</div>`;
+  if(ds.some(d=>d.sh))h+=`<div class="gt"><b>Delt lån med samboer</b><p>Samboere skal fordele gjeld og renter etter hva dere har avtalt om ansvaret for lånet. Ofte står hele lånet på den som er hovedlåntaker. Sjekk at andelene deres til sammen blir 100 %, og at begge endrer skattekortet.</p></div>`;
+  if(ds.some(d=>d.type==='Studielån'))h+=`<div class="k" style="margin-top:6px">Studielån: Rentene får du fradrag for som annen gjeld. Lånekassen rapporterer dem til Skatteetaten.</div>`}
+ h+=`<div class="k" style="margin-top:8px">Endres renten i løpet av året, bør du endre skattekortet igjen.</div></div>`;
+  h+=`<div class="card">${hd('Formue','Dagens verdi fra Sparing. Skattekortet spør etter verdien 31.12.'+Y+'.')}`;
+ if(!S.sav.length)h+=`<div class="em">Ingen sparing lagt inn.</div>`;
+ else{if(bank)h+=txRow('Bankinnskudd',bank,'Sparekonto og BSU');if(fond)h+=txRow('Aksjer og fond',fond,'Nordnet. Skriv markedsverdi, Skatteetaten trekker fra rabatten selv.');if(ann)h+=txRow('Annet',ann,'Sjekk selv om dette skal føres');
+  if(pens)h+=`<div class="row"><span>IPS og pensjon<small class="k" style="display:block">Skal ikke føres som formue</small></span><span class="k">${kr(pens)}</span></div>`}
+ h+=`<div class="k" style="margin-top:8px">Boligens verdi fyller Skatteetaten inn selv. Renteinntekter fra sparekonto vet ikke appen, sjekk det tallet mot banken. BSU gir bare fradrag hvis du ikke eier bolig.</div></div>`;
+ return h}
 function openDebt(id){const x=id?S.debt.find(d=>d.id===id):{};if(!x)return;sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>${id?'Endre gjeld':'Ny gjeld'}</b><form onsubmit="saveDebt(event,'${id||''}')" style="margin-top:10px"><select name="type">${DEBT.map(c=>`<option ${x.type===c?'selected':''}>${c}</option>`).join('')}</select><input name="name" placeholder="Navn (valgfritt)" value="${esc(x.name||'')}"><div class="k">Restgjeld, hele lånet (kr)</div><input name="bal" type="number" inputmode="decimal" step="any" min="0" required value="${x.bal??''}"><div class="k">Restgjelden gjelder fra og med dato. Utgifter i kategorien Huslån, Billån og Studielån etter denne datoen senker gjelden. Oppdater saldo og dato når du får ny saldo fra banken.</div><input name="asof" type="date" value="${x.asof||(id?'':new Date().toISOString().slice(0,10))}"><div class="k">Nominell rente per år (%)</div><input name="rate" type="number" inputmode="decimal" step="any" min="0" value="${x.rate??''}"><div class="k">Effektiv rente per år (%), valgfritt. Står i lånevilkårene og inkluderer gebyrer.</div><input name="eff" type="number" inputmode="decimal" step="any" min="0" value="${x.eff??''}"><div class="k">Betaling per måned, hele lånet, avdrag og renter (kr)</div><input name="pay" type="number" inputmode="decimal" step="any" min="0" value="${x.pay??''}">${splitHtml(x)}<button class="b" style="background:var(--ex)">Lagre</button></form></div>`)}
 function saveDebt(ev,id){ev.preventDefault();const f=new FormData(ev.target),b=parseFloat(f.get('bal'));if(!(b>=0))return;const o={sh:shFrom(f),type:f.get('type'),name:f.get('name').trim(),bal:b,rate:parseFloat(f.get('rate'))||0,eff:parseFloat(f.get('eff'))||0,pay:parseFloat(f.get('pay'))||0,upd:Date.now()};if(/^\d{4}-\d{2}-\d{2}$/.test(f.get('asof')||''))o.asof=f.get('asof');else o.asof=undefined;
  if(id){Object.assign(S.debt.find(d=>d.id===id),o)}else S.debt.push(Object.assign({id:uid()},o));save();closeSheet();render()}
@@ -536,8 +577,8 @@ function savHero(){const ts=totSav(),td=S.sav.reduce((t,x)=>t+depOf(x),0),g=ts-t
  if(vs.length>=2){const W=300,H=44,l=lineArea(vs,W,H,4);sp=`<svg class="sp" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="${l.ar}" fill="url(#gs)"/><path d="${l.ln}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${l.x(vs.length-1)}" cy="${l.y(vs[vs.length-1])}" r="3.5" fill="#fff"/></svg>`}
  return `<div class="hero svh"><div class="t" style="margin-top:0">Total sparing</div><div class="big">${kr(ts)}</div>${ch!==null&&Math.round(ch)!==0?`<div class="chg">${ch>0?'▲':'▼'} ${sg(ch).slice(1)} siden ${MNL(ks[ks.length-2])}</div>`:''}${sp}
  ${goalRing()}<div class="hr"><div><span>Innskutt totalt</span><b>${kr(td)}</b></div><div><span>Avkastning</span><b>${td>0?sg(g):'–'}</b>${td>0&&pc!==null?`<span style="margin-top:1px">${pc>=0?'+':'−'}${Math.abs(pc).toFixed(1).replace('.',',')} % totalt</span>`:''}</div></div></div>`}
-const STABS=[['post','Poster'],['dep','Innskudd'],['debt','Gjeld'],['goal','Mål'],['fc','Prognose']];
-function savSeg(){return `<div class="seg">${STABS.map(([t,l])=>`<button data-t="sav" class="${t===stab?'on':''}" onclick="stab='${t}';render();scrollTo(0,0)">${l}</button>`).join('')}</div>`}
+const STABS=[['post','Poster'],['dep','Innskudd'],['debt','Gjeld'],['goal','Mål'],['fc','Prognose'],['tax','Skatt']];
+function savSeg(){return `<div class="seg s6">${STABS.map(([t,l])=>`<button data-t="sav" class="${t===stab?'on':''}" onclick="stab='${t}';render();scrollTo(0,0)">${l}</button>`).join('')}</div>`}
 function list(k){
  const isS=k==='sav',items=isS?S.sav:S[k].filter(inMon),tot=isS?totSav():sum(items);
  const fx=k==='exp'?`<div class="k" style="margin-top:-4px;margin-bottom:6px;text-align:right">Faste ${kr(sum(items.filter(i=>i.rec)))} · Engang ${kr(sum(items.filter(i=>!i.rec)))}</div>`:'';
@@ -549,7 +590,7 @@ function list(k){
  ${items.length?(!isS&&items.length>=4&&VIEW==='g'?grouped(k,items,row):items.map(row).join(''))+`<div class="k" style="text-align:center;padding-top:8px">${isS?'Trykk på en post for detaljer. ':''}Dra mot venstre for å endre eller slette.</div>${!isS&&(items.some(i=>i.rec===false)||(k==='exp'&&S.dep.some(i=>i.rec===false&&inMon(i)&&isBank(i))))?`<button class="dng" onclick="openClear('${k}')">Tøm ${MNL(mon)} …</button>`:''}`:emptyBox(k)}</div>`;
  const MAIN=(isS?'':monthBar())+CARD;
  if(k==='exp')return monthBar()+expSeg()+(etab==='bud'?budgetCard():etab==='sub'?subsCard():CARD);
- return (isS?savSeg()+(stab==='dep'?(depCard()||'<div class="card"><div class="em">Legg først til en sparepost under Poster, så kan du registrere innskudd til den.</div></div>')+yearly():stab==='debt'?debtCard():stab==='goal'?goalsCard():stab==='fc'?forecast():(S.sav.length?savHero():'')+MAIN+sv):MAIN)}
+ return (isS?savSeg()+(stab==='dep'?(depCard()||'<div class="card"><div class="em">Legg først til en sparepost under Poster, så kan du registrere innskudd til den.</div></div>')+yearly():stab==='debt'?debtCard():stab==='goal'?goalsCard():stab==='fc'?forecast():stab==='tax'?taxCard():(S.sav.length?savHero():'')+MAIN+sv):MAIN)}
 function add(ev,k){ev.preventDefault();const f=new FormData(ev.target),a=parseFloat(f.get('amt'));if(!(a>=0))return;let o;
  if(k==='sav'){const d=parseFloat(f.get('dep'));o={id:uid(),type:f.get('cat'),name:f.get('name').trim(),val:a,dep:d>=0?d:a,upd:Date.now()}}
  else if(k==='dep'){const p=S.sav.find(x=>x.id===f.get('sid'));if(!p)return;o={id:uid(),cat:p.type,name:p.name||p.type,sid:p.id,amt:a,rec:f.get('rec')==='on',month:mon}}
