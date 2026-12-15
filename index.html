@@ -143,7 +143,7 @@ const LOANC=['Huslån','Billån','Studielån'];
 const EXP=['Huslån','Billån','Studielån','Kommunale avgifter','Strøm','Forsikring','Dagligvarer','Transport','Internett','Helse','Underholdning','Klær','Elektronikk','Husholdningsvarer','Verktøy','Gaver','Regninger','Abonnement','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1797359537';
+const VERSION='0.6';const BUILD='1797360629';
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -425,10 +425,16 @@ function txDebt(d0,Y){const d=dmine(d0),r=(d.rate||0)/1200,p=d.pay||0,nm=nowM(),
  if(Y===ny){const done=+nm.slice(5,7);int+=B*r*done;est=true;start=null}
  for(let m=addM(nm,1);m<=Y+'-12';m=addM(m,1)){if(m.slice(0,4)===String(Y)&&m.slice(5,7)==='01')start=B;if(B<=0)continue;const i=B*r;if(+m.slice(0,4)===Y)int+=i;B=Math.max(0,B+i-p)}
  return{bal:B,int,start,est}}
-function txInc(Y){const fast=[],varr=[];let miss=0;const nm=nowM(),from=addM(nm,-11);
- S.inc.filter(i=>TAXINC.includes(i.cat)).forEach(i=>{if(i.rec){let n=0;for(let k=1;k<=12;k++){const m=Y+'-'+String(k).padStart(2,'0');if(inM(i,m))n++}if(!n)return;const g=i.gross>0?i.gross:amtRaw(i,nm);if(!(i.gross>0))miss++;fast.push({n:i.name||i.cat,mnd:g,mo:n,sum:g*n,net:!(i.gross>0)})}
-  else if(i.month>=from&&i.month<=nm){const g=i.gross>0?i.gross:amtRaw(i,i.month);if(!(i.gross>0))miss++;varr.push(g)}});
- const A=fast.reduce((t,x)=>t+x.sum,0),B=varr.reduce((t,x)=>t+x,0);return{fast,A,B,nb:varr.length,miss}}
+function txP(){const t=S.tax||{},p=parseFloat(t.p);return p>0&&p<70?p:0}
+function txF(m,act){const p=txP();if(!p)return 1;return act&&S.tax.hn&&m.slice(5,7)==='11'?1-p/200:1-p/100}
+function txG(i,m){const net=amtRaw(i,m),act=!i.rec||(i.ov&&i.ov[m]!=null),p=txP();
+ if(act&&i.ov&&i.ov[m]!=null&&p)return{g:net/txF(m,true),net,ok:true};if(i.gross>0)return{g:i.gross,net,ok:true};if(p)return{g:net/txF(m,act),net,ok:true};return{g:net,net,ok:false}}
+function txInc(Y){const fast=[],nm=nowM(),from=addM(nm,-11),L=S.inc.filter(i=>TAXINC.includes(i.cat));let miss=0,B=0,nb=0;
+ L.forEach(i=>{if(i.rec){let n=0,s=0,ok=true;for(let k=1;k<=12;k++){const m=Y+'-'+String(k).padStart(2,'0');if(inM(i,m)){const r=txG(i,m);n++;s+=r.g;ok=ok&&r.ok}}if(!n)return;if(!ok)miss++;fast.push({n:i.name||i.cat,mnd:s/n,mo:n,sum:s,net:!ok})}
+  else if(i.month>=from&&i.month<=nm){const r=txG(i,i.month);if(!r.ok)miss++;B+=r.g;nb++}});
+ let C=0,N=0,mo=0;for(let m=from;m<=nm;m=addM(m,1)){const its=L.filter(i=>inM(i,m));if(its.length)mo++;its.forEach(i=>{const r=txG(i,m);C+=r.g;N+=r.net})}
+ const A=fast.reduce((t,x)=>t+x.sum,0);return{fast,A,B,nb,miss,C,N,mo,C12:mo?C*12/mo:0}}
+function txSet(k,v){S.tax=S.tax||{};S.tax[k]=v;save();render()}
 function cpN(v){const t=String(Math.round(v));try{navigator.clipboard.writeText(t).then(()=>toast('Kopiert: '+t),()=>toast(t))}catch(e){toast(t)}}
 function txRow(l,v,sub,strong){return `<div class="row"><span style="min-width:0">${l}${sub?`<small class="k" style="display:block">${sub}</small>`:''}</span><button class="txv" onclick="cpN(${Math.round(v)})" aria-label="Kopier ${l}">${strong?'<b>'+kr(v)+'</b>':kr(v)}</button></div>`}
 function taxCard(){const Y=txYear(),ny=new Date().getFullYear(),inc=txInc(Y),ds=S.debt.filter(d=>dmine(d).bal>0),dd=ds.map(d=>Object.assign({d},txDebt(d,Y))),tInt=dd.reduce((t,x)=>t+x.int,0),tBal=dd.reduce((t,x)=>t+x.bal,0);
@@ -439,14 +445,20 @@ function taxCard(){const Y=txYear(),ny=new Date().getFullYear(),inc=txInc(Y),ds=
  <div class="seg" style="grid-template-columns:1fr 1fr;grid-auto-flow:row;margin-bottom:10px">${yb(ny)}${yb(ny+1)}</div>
  <a style="display:block;text-align:center;text-decoration:none;background:var(--sv);color:#fff;font-weight:650;padding:13px;border-radius:12px" href="https://www.skatteetaten.no/person/skatt/skattekort/endre/" target="_blank" rel="noopener">Åpne Skatteetaten og endre skattekortet ↗</a>
  <div class="k" style="margin-top:6px">Du logger inn med BankID der. Appen kan ikke sende inn for deg.</div></div>`;
-  h+=`<div class="card">${hd('Samlet inntekt','Lønn før skatt for hele '+Y+'. Skattekortet vil ha samlet inntekt, ikke utbetalt beløp.')}`;
+  const P=txP(),hn=!!(S.tax&&S.tax.hn);
+ h+=`<div class="card">${hd('Samlet inntekt','Lønn før skatt for hele '+Y+'. Skattekortet vil ha samlet inntekt, ikke utbetalt beløp.')}
+ <div class="k" style="margin-top:8px">Skatteprosent (står på skattekortet eller lønnsslippen)</div><input type="number" inputmode="decimal" step="any" min="0" max="69" placeholder="F.eks. 32" value="${P||''}" onchange="txSet('p',parseFloat(this.value)||0)">
+ <label class="c"><input type="checkbox" ${hn?'checked':''} onchange="txSet('hn',this.checked)"> Halv skatt i november</label>
+ <div class="k">Appen regner utbetalingene dine om til lønn før skatt med denne prosenten.${hn?' I november regnes det med halv skatt.':''}</div>`;
  if(!inc.fast.length&&!inc.nb)h+=`<div class="em">Ingen lønn, overtid eller ekstraarbeid er lagt inn ennå.</div>`;
- else{inc.fast.forEach(x=>{h+=txRow(esc(x.n),x.sum,kr(x.mnd)+' × '+x.mo+' mnd'+(x.net?' · etter skatt, mangler før skatt':''))});
+ else{inc.fast.forEach(x=>{h+=txRow(esc(x.n),x.sum,'Ca '+kr(x.mnd)+' før skatt × '+x.mo+' mnd'+(x.net?' · etter skatt, mangler skatteprosent':''))});
   if(inc.nb)h+=txRow('Overtid, ekstraarbeid o.l.',inc.B,'Engangsposter siste 12 måneder ('+inc.nb+')');
-  h+=`<div class="row"><b>Forslag til samlet inntekt</b><button class="txv" onclick="cpN(${Math.round(inc.A+inc.B)})"><b class="v in">${kr(inc.A+inc.B)}</b></button></div>`;
-  if(inc.miss)h+=`<div class="pbig" style="background:color-mix(in srgb,var(--ex) 12%,var(--card))">${inc.miss} ${inc.miss>1?'poster':'post'} mangler beløp før skatt, så appen har brukt utbetalt beløp. Da blir summen for lav. Legg inn «før skatt» på inntektene for et riktig tall.</div>`}
- h+=`<div class="k" style="margin-top:8px">Ta med feriepenger, bonus og forventet lønnsøkning. Justerer du lønnen enkelte måneder for overtid, er ikke det med her. Legg til et anslag.</div></div>`;
-  h+=`<div class="card">${hd('Gjeld og renter','Din andel av hvert lån. Regnet med dagens rente og månedlige betaling.')}`;
+  if(P&&inc.mo)h+=txRow('Ut fra utbetalingene',inc.C12,'Utbetalt '+kr(inc.N)+' på '+inc.mo+' mnd, regnet om med '+String(P).replace('.',',')+' %'+(inc.mo<12?', regnet opp til 12 mnd':''));
+  const F=P&&inc.mo?inc.C12:inc.A+inc.B;
+  h+=`<div class="row"><span><b>Forslag til samlet inntekt</b>${P&&inc.mo?'<small class="k" style="display:block">Ut fra utbetalingene</small>':''}</span><button class="txv" onclick="cpN(${Math.round(F)})"><b class="v in">${kr(F)}</b></button></div>`;
+  if(inc.miss)h+=`<div class="pbig" style="background:color-mix(in srgb,var(--ex) 12%,var(--card))">${inc.miss} ${inc.miss>1?'poster':'post'} mangler beløp før skatt, så appen har brukt utbetalt beløp. Da blir summen for lav. Skriv inn skatteprosenten over.</div>`}
+ h+=`<div class="k" style="margin-top:8px">Ta med feriepenger, bonus og forventet lønnsøkning. Skatteprosenten gir et anslag, for trekket varierer litt fra måned til måned.</div></div>`;
+ h+=`<div class="card">${hd('Gjeld og renter','Din andel av hvert lån. Regnet med dagens rente og månedlige betaling.')}`;
  if(!dd.length)h+=`<div class="em">Ingen gjeld lagt inn. Legg inn lån under Gjeld.</div>`;
  else{dd.forEach(x=>{const d=x.d,n=esc(d.name||d.type);h+=`<div style="border-top:1px solid var(--bd);padding-top:8px;margin-top:6px"><div class="lh" style="gap:10px">${av(d.type)}<div><b style="font-weight:600">${n}</b><small class="k" style="display:block">${esc(d.type)}${d.sh?' · din andel '+String(d.sh).replace('.',',')+' %':''}</small></div></div>${txRow('Renter i '+Y,x.int,x.est?'Januar til nå er anslått ut fra dagens saldo':'')}${txRow('Gjeld 31.12.'+Y,x.bal)}</div>`});
   h+=`<div style="border-top:2px solid var(--bd);margin-top:8px">${txRow('Renter totalt '+Y,tInt,'',true)}${txRow('Gjeld totalt 31.12.'+Y,tBal,'',true)}</div>`;
