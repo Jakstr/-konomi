@@ -16,7 +16,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 body:has(#sheet .pn){overflow:hidden}
 button{color:inherit;font-family:inherit;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-main{max-width:640px;margin:0 auto;padding:14px 16px calc(120px + env(safe-area-inset-bottom,0px))}
+main{max-width:640px;margin:0 auto;padding:14px 16px calc(150px + env(safe-area-inset-bottom,0px))}
 h1{font-size:28px;line-height:1.15;letter-spacing:-.6px;margin:0;font-weight:700}
 h2{font-size:17px;line-height:1.3;margin:0;font-weight:650}
 h3{font-size:15px;line-height:1.35;margin:18px 0 2px;font-weight:650}
@@ -142,6 +142,14 @@ label.c{display:flex;gap:11px;align-items:center;font-size:15px;min-height:30px}
 .pig{animation:bob 3.4s ease-in-out infinite}.pig .tl{transform-box:fill-box;transform-origin:0% 100%;animation:wag 2.2s ease-in-out infinite}.pig .ey{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
 .snow{position:absolute;inset:-10px -6px 0;overflow:hidden;pointer-events:none}.snow i{position:absolute;top:-6px;border-radius:50%;background:#fff;animation:snowf linear infinite}
 
+/* Oliver som går langs menylinjen. Ligger bak menyen, så han kan dukke ned når du ruller. */
+#cat{position:fixed;left:0;bottom:calc(65px + env(safe-area-inset-bottom,0px));z-index:8;width:64px;height:64px;padding:0;border:0;background:none;cursor:pointer}
+#cat>span{display:block;height:64px;transition:transform .3s cubic-bezier(.2,.8,.2,1)}#cat svg{display:block;height:64px;width:64px;overflow:visible;pointer-events:none}#cat svg.wk{width:89.6px;margin-left:-14px}
+#cat.duck>span{transform:translateY(36px)}#cat.off{pointer-events:none;visibility:hidden;transition:visibility 0s .3s!important}#cat.off>span{transform:translateY(84px)}#cat.lt svg.wk{transform:scaleX(-1);margin-left:-11.6px}
+#cat .lg{transform-box:fill-box;transform-origin:50% 8%;animation:step .44s ease-in-out infinite}#cat .bd,#cat .hd1{animation:trot .22s ease-in-out infinite alternate}#cat .hd1{animation-delay:-.08s}#cat .tl2{transform-box:fill-box;transform-origin:90% 100%;animation:wag .9s ease-in-out infinite}
+@keyframes step{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-24deg)}}@keyframes trot{to{transform:translateY(-1.8px)}}
+#guide .olp>svg{transition:opacity .15s}#guide.wait .olp>svg{opacity:0}#guide.back .olp>svg{animation:catUp .4s cubic-bezier(.2,.9,.3,1.25),bob 3.4s .4s ease-in-out infinite}@keyframes catUp{from{opacity:0;transform:translateY(26px) scale(.8)}}
+
 /* Import */
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}.chips button{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;border:0;border-radius:12px;background:var(--fill);font-size:15px;line-height:1.2;text-align:left;cursor:pointer}.chips .av{width:auto;height:auto;background:none!important}.chips .skip{grid-column:1/-1;color:var(--mu)}
 .imb{max-height:46vh;overflow:auto;overscroll-behavior:contain}.imr{border-top:1px solid var(--bd);padding:12px 0}.imr .t1{display:flex;gap:10px;align-items:center;justify-content:space-between}.imr .t1 .c{flex:1;min-width:0;overflow-wrap:anywhere}.imr select{margin-top:8px}
@@ -169,7 +177,7 @@ label.c{display:flex;gap:11px;align-items:center;font-size:15px;min-height:30px}
 #app.go-r,#app>.mvr{animation:inR .24s cubic-bezier(.2,.8,.2,1) both}#app.go-l,#app>.mvl{animation:inL .24s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.snow{display:none}}
 </style></head><body><main id="app"></main>
-<nav id="nav"></nav><div id="sheet"></div>
+<nav id="nav"></nav><button id="cat" class="off" aria-label="Oliver, åpne sparetips" onclick="olSheet('tips')"><span></span></button><div id="sheet"></div>
 <script>
 /* Sikkerhetsnett: egen liten script, uavhengig av hovedkoden. Viser gjenopprettingsskjerm hvis appen ikke starter. */
 window.recoverUI=function(why){if(document.getElementById('rcv'))return;var raw='',ak=[];try{ak=JSON.parse(localStorage.getItem('okonomi-auto'))||[]}catch(e){}try{raw=localStorage.getItem('okonomi-v1')||localStorage.getItem('okonomi-corrupt')||''}catch(e){}
@@ -191,7 +199,7 @@ const LOANC=['Huslån','Billån','Studielån'];
 const EXP=['Huslån','Billån','Studielån','Kommunale avgifter','Strøm','Forsikring','Dagligvarer','Transport','Internett','Helse','Underholdning','Klær','Elektronikk','Husholdningsvarer','Verktøy','Gaver','Regninger','Abonnement','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1797982734';
+const VERSION='0.6';const BUILD='1797983529';
 const themeSet=()=>{try{return localStorage.getItem('okonomi-theme')}catch(e){return null}},effTheme=()=>themeSet()||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -369,6 +377,7 @@ function swMore(i){const d=depOf(i),g=(i.val||0)-d,pc=d>0?' ('+(g>=0?'+':'−')+
 function settings(){const t=effTheme(),B=bk(),nr=Object.keys(B.rules).length,al=autoList();
  return `<div class="card"><div class="sh"><h2>Utseende</h2></div><div class="seg" style="margin:0 0 6px"><button class="${t==='light'?'on':''}" onclick="setTheme('light')">Lys</button><button class="${t==='dark'?'on':''}" onclick="setTheme('dark')">Mørk</button></div>
  <label class="tg"><span>Oliver, spareguiden<small>Viser sparetips på Oversikt</small></span><input type="checkbox" ${S.guideOff?'':'checked'} onchange="setGuide(this.checked)"></label>
+ ${S.guideOff?'':`<label class="tg"><span>Oliver går med deg<small>Følger etter når du bytter side</small></span><input type="checkbox" ${S.walkOff?'':'checked'} onchange="setWalk(this.checked)"></label>`}
  <label class="tg"><span>Julekåpe og nisselue på Oliver<small>I desember og til 6. januar</small></span><input type="checkbox" ${S.xmasOff?'':'checked'} onchange="setXmas(this.checked)"></label>
  <button class="b b2" style="margin-top:6px" onclick="olSheet('skole')">Åpne Olivers spareskole</button></div>
  <div class="card"><div class="sh"><h2>Bank</h2></div><div class="k" style="margin-bottom:14px">Last opp en fil fra nettbanken, så sorterer Oliver postene.${nr?` Han husker ${nr} ${nr===1?'sted':'steder'} du har sortert.`:''}</div><div class="stk" style="margin:0"><button class="b" onclick="openImport()">Importer kontoutskrift</button><button class="b b2" onclick="openAr()">Importer årsoppgave</button>${Object.keys(B.ids).length?`<button class="b b2" onclick="confirmDel('',()=>{bk().ids={};save();render()},'Nullstille importhistorikk?','Oliver glemmer hvilke transaksjoner som er importert, så du kan importere samme utskrift på nytt. Poster du har lagt inn berøres ikke.','Nullstill')">Nullstill importhistorikk</button>`:''}${nr?`<button class="b b2" onclick="confirmDel('',()=>{bk().rules={};save();render()},'Glemme alle valg?','Oliver spør igjen neste gang han ser de samme stedene. Allerede importerte poster beholdes.','Glem')">Glem valgene</button>`:''}</div></div>
@@ -604,29 +613,61 @@ function cutTips(){const ms=[0,1,2,3,4,5].map(k=>addM(mon,-k)),cs=ms.map(catSums
  return t.sort((a,b)=>b[0]-a[0]).slice(0,4)}
 function cutCard(){const t=cutTips();if(!t.length)return '';return `<details class="card"><summary><h2 style="flex:1">Forslag til å kutte</h2><span class="k">${t.length}</span></summary><div style="margin-top:8px">${t.map(([n,c,m])=>`<div class="row"><span class="lh" style="align-items:flex-start;text-align:left;flex:1">${av(c)}<span>${esc(c)}<small>${m}</small></span></span></div>`).join('')}</div></details>`}
 const xmas=()=>{if(S.xmasOff)return false;const d=new Date(),m=d.getMonth()+1;return m===12||(m===1&&d.getDate()<=6)};
-function pig(mood){const w=mood==='w',g=mood==='g',x=xmas();
- const body=x?`<ellipse cx="40" cy="65" rx="19" ry="12.5" fill="#dc2626"/><path d="M22 71q18 9 36 0l1 3q-19 10-38 0z" fill="#fff"/><g fill="#fff"><circle cx="24" cy="73" r="2.2"/><circle cx="31" cy="76" r="2.4"/><circle cx="40" cy="77.2" r="2.4"/><circle cx="49" cy="76" r="2.4"/><circle cx="56" cy="73" r="2.2"/></g><rect x="21.5" y="63.5" width="37" height="4.4" rx="1" fill="#1f2937"/><rect x="36.5" y="62.8" width="7" height="5.8" rx="1" fill="none" stroke="#fbbf24" stroke-width="1.3"/>`
- :`<ellipse cx="40" cy="65" rx="19" ry="12.5" fill="#fb923c"/><ellipse cx="40" cy="69" rx="10" ry="7" fill="#fed7aa"/><path d="M25 60c-2 4-1 9 2 11M55 60c2 4 1 9-2 11" fill="none" stroke="#c2410c" stroke-width="2" stroke-linecap="round" opacity=".7"/>`;
- const collar=x?`<path d="M22.5 54Q40 66 57.5 54L58 60Q40 73 22 60Z" fill="#fff"/><g fill="#fff"><circle cx="24" cy="58.2" r="2.6"/><circle cx="30" cy="62.5" r="2.7"/><circle cx="40" cy="66.4" r="2.8"/><circle cx="50" cy="62.5" r="2.7"/><circle cx="56" cy="58.2" r="2.6"/></g><path d="M27 57.5Q40 66 53 57.5" fill="none" stroke="#e5e7eb" stroke-width="1"/>`
- :`<path d="M23.5 54.5Q40 65 56.5 54.5L55.5 59Q40 69.5 24.5 59Z" fill="#dc2626"/><path d="M26 56.5Q40 66 54 56.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".9" stroke-dasharray="2 2"/><circle cx="40" cy="64.3" r="1.7" fill="#fbbf24" stroke="#b45309" stroke-width=".7"/>`;
+/* Hodet og hatten er felles for sittende og gående Oliver */
+function pigHead(mood){const w=mood==='w',g=mood==='g',x=xmas();
  const hat=x?`<path d="M27 18C26 8 35 -1 49 -1c9 0 15 5 17 12-5-4-10-2-10 7z" fill="#dc2626"/><path d="M33 8C38 3 45 1 51 2" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/><circle cx="66.5" cy="11" r="5" fill="#fff"/><rect x="23" y="15" width="37" height="8" rx="4" fill="#fff"/><g fill="#fff"><circle cx="27" cy="22" r="2.4"/><circle cx="35" cy="23.4" r="2.5"/><circle cx="44" cy="23.6" r="2.5"/><circle cx="53" cy="23.2" r="2.5"/><circle cx="58" cy="21.5" r="2.2"/></g>`:'';
- const tag=`<rect x="27.5" y="65.5" width="25" height="10.5" rx="5.2" fill="#fbbf24" stroke="#b45309" stroke-width=".9"/><text x="40" y="73.2" text-anchor="middle" font-size="6.3" font-weight="800" font-family="system-ui,-apple-system,sans-serif" fill="#7c2d12">Oliver</text><circle cx="40" cy="64.6" r="1.6" fill="#fbbf24" stroke="#b45309" stroke-width=".7"/>`;
  const eye=(cx)=>`<ellipse cx="${cx}" cy="35" rx="4.8" ry="${w?3.7:5.3}" fill="#fff"/><ellipse cx="${cx+.5}" cy="35.4" rx="3.5" ry="${w?2.9:4.4}" fill="#a3b86c"/><ellipse cx="${cx+.5}" cy="35.5" rx="2" ry="${w?2.6:3.8}" fill="#0f172a"/><circle cx="${cx+1.4}" cy="33.8" r="1.1" fill="#fff"/>`;
- return `<svg viewBox="0 0 80 80" class="pig" role="img" aria-label="Oliver, spareguiden">
- <ellipse cx="40" cy="76" rx="21" ry="3" fill="#000" opacity=".14"/>
- <g class="tl"><path d="M58 68c11 1 15-10 8-18" fill="none" stroke="#f97316" stroke-width="6.5" stroke-linecap="round"/><path d="M65 54l3 4M64 60l4 1" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/></g>
- ${body}
- <rect x="25" y="69" width="10" height="8" rx="4" fill="#fdba74"/><rect x="45" y="69" width="10" height="8" rx="4" fill="#fdba74"/>
- <path d="M17 33L15 9l17 12z" fill="#f97316"/><path d="M63 33l2-24-17 12z" fill="#f97316"/><path d="M20 28l-1-12 9 7z" fill="#fbcfe8"/><path d="M60 28l1-12-9 7z" fill="#fbcfe8"/>
+ return {hat,face:`<path d="M17 33L15 9l17 12z" fill="#f97316"/><path d="M63 33l2-24-17 12z" fill="#f97316"/><path d="M20 28l-1-12 9 7z" fill="#fbcfe8"/><path d="M60 28l1-12-9 7z" fill="#fbcfe8"/>
  <ellipse cx="40" cy="38" rx="25.5" ry="21.5" fill="#fb923c"/><ellipse cx="40" cy="30" rx="14" ry="8" fill="#fff" opacity=".12"/>
  <path d="M40 17.5v8M32 18.5l2 6M48 18.5l-2 6" stroke="#c2410c" stroke-width="2.4" stroke-linecap="round"/><path d="M14.5 38h6.5M15.5 45h6.5M65.5 38H59M64.5 45H58" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round"/>
  <ellipse cx="40" cy="47" rx="10.5" ry="7.5" fill="#fed7aa"/><ellipse cx="40" cy="53" rx="6" ry="3" fill="#fff" opacity=".85"/>
  <g class="ey">${eye(30)}${eye(50)}</g>
  ${w?'<path d="M24 31l11-3M56 31l-11-3" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round"/>':''}
  <path d="M37.5 43h5l-2.5 3z" fill="#f472b6" stroke="#be185d" stroke-width=".6" stroke-linejoin="round"/>
- ${w?'<path d="M34 52q6-4 12 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>':g?'<path d="M34 47q3 6 6 0q3 6 6 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="44" r="3" fill="#f472b6" opacity=".5"/><circle cx="58" cy="44" r="3" fill="#f472b6" opacity=".5"/>':'<path d="M34 47q3 4 6 0q3 4 6 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'}
- ${collar}${tag}${hat}
+ ${w?'<path d="M34 52q6-4 12 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>':g?'<path d="M34 47q3 6 6 0q3 6 6 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="44" r="3" fill="#f472b6" opacity=".5"/><circle cx="58" cy="44" r="3" fill="#f472b6" opacity=".5"/>':'<path d="M34 47q3 4 6 0q3 4 6 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'}`}}
+function pig(mood){const w=mood==='w',g=mood==='g',x=xmas(),H=pigHead(mood);
+ const body=x?`<ellipse cx="40" cy="65" rx="19" ry="12.5" fill="#dc2626"/><path d="M22 71q18 9 36 0l1 3q-19 10-38 0z" fill="#fff"/><g fill="#fff"><circle cx="24" cy="73" r="2.2"/><circle cx="31" cy="76" r="2.4"/><circle cx="40" cy="77.2" r="2.4"/><circle cx="49" cy="76" r="2.4"/><circle cx="56" cy="73" r="2.2"/></g><rect x="21.5" y="63.5" width="37" height="4.4" rx="1" fill="#1f2937"/><rect x="36.5" y="62.8" width="7" height="5.8" rx="1" fill="none" stroke="#fbbf24" stroke-width="1.3"/>`
+ :`<ellipse cx="40" cy="65" rx="19" ry="12.5" fill="#fb923c"/><ellipse cx="40" cy="69" rx="10" ry="7" fill="#fed7aa"/><path d="M25 60c-2 4-1 9 2 11M55 60c2 4 1 9-2 11" fill="none" stroke="#c2410c" stroke-width="2" stroke-linecap="round" opacity=".7"/>`;
+ const collar=x?`<path d="M22.5 54Q40 66 57.5 54L58 60Q40 73 22 60Z" fill="#fff"/><g fill="#fff"><circle cx="24" cy="58.2" r="2.6"/><circle cx="30" cy="62.5" r="2.7"/><circle cx="40" cy="66.4" r="2.8"/><circle cx="50" cy="62.5" r="2.7"/><circle cx="56" cy="58.2" r="2.6"/></g><path d="M27 57.5Q40 66 53 57.5" fill="none" stroke="#e5e7eb" stroke-width="1"/>`
+ :`<path d="M23.5 54.5Q40 65 56.5 54.5L55.5 59Q40 69.5 24.5 59Z" fill="#dc2626"/><path d="M26 56.5Q40 66 54 56.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".9" stroke-dasharray="2 2"/><circle cx="40" cy="64.3" r="1.7" fill="#fbbf24" stroke="#b45309" stroke-width=".7"/>`;
+ const tag=`<rect x="27.5" y="65.5" width="25" height="10.5" rx="5.2" fill="#fbbf24" stroke="#b45309" stroke-width=".9"/><text x="40" y="73.2" text-anchor="middle" font-size="6.3" font-weight="800" font-family="system-ui,-apple-system,sans-serif" fill="#7c2d12">Oliver</text><circle cx="40" cy="64.6" r="1.6" fill="#fbbf24" stroke="#b45309" stroke-width=".7"/>`;
+ return `<svg viewBox="0 0 80 80" class="pig" role="img" aria-label="Oliver, spareguiden">
+ <ellipse cx="40" cy="76" rx="21" ry="3" fill="#000" opacity=".14"/>
+ <g class="tl"><path d="M58 68c11 1 15-10 8-18" fill="none" stroke="#f97316" stroke-width="6.5" stroke-linecap="round"/><path d="M65 54l3 4M64 60l4 1" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/></g>
+ ${body}
+ <rect x="25" y="69" width="10" height="8" rx="4" fill="#fdba74"/><rect x="45" y="69" width="10" height="8" rx="4" fill="#fdba74"/>
+ ${H.face}
+ ${collar}${tag}${H.hat}
  ${x?'':'<circle cx="70" cy="12" r="7" fill="#fbbf24"/><circle cx="70" cy="12" r="4.5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>'}</svg>`}
+/* Gående Oliver, sett fra siden (går mot høyre) */
+function catWalk(mood){const x=xmas(),H=pigHead(mood),leg=(cx,c,d)=>`<g class="lg" style="animation-delay:${d}s"><path d="M${cx} 60V74.5" stroke="${c}" stroke-width="7.5" stroke-linecap="round"/></g>`;
+ return `<svg viewBox="0 0 112 80" class="wk" aria-hidden="true"><ellipse cx="50" cy="78" rx="36" ry="2.6" fill="#000" opacity=".14"/>
+ <g class="tl2"><path d="M15 53C3 50 1 38 7 27" fill="none" stroke="#f97316" stroke-width="6.5" stroke-linecap="round"/><path d="M2.6 38l5.6 1.4M4 31l5.4 2.4" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/></g>
+ ${leg(27,'#ea7a2c',-.22)}${leg(58,'#ea7a2c',0)}<g class="bd"><ellipse cx="40" cy="55" rx="28" ry="13" fill="#fb923c"/><path d="M20 60q20 9 42 1" fill="none" stroke="#fed7aa" stroke-width="5" stroke-linecap="round"/>
+ ${x?'<path d="M25 44q16-6 31 0l4 17q-19 7-38 1z" fill="#dc2626"/><path d="M22.5 62q18 6 37-1" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M42 41.5l1 23" stroke="#1f2937" stroke-width="3.6"/>':'<path d="M24 45l2 9M33 42.5l1 10M42 42.5v9M51 44l-1 8" stroke="#c2410c" stroke-width="2.4" stroke-linecap="round"/>'}
+ </g>${leg(20,'#fb923c',0)}${leg(51,'#fb923c',-.22)}
+ <g class="hd1"><g transform="translate(40 3) scale(.9)">${H.face}${x?'<path d="M24 55.5Q40 66 56 55.5" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>':'<path d="M24.5 56Q40 66 55.5 56" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/><circle cx="40" cy="64" r="3.4" fill="#fbbf24" stroke="#b45309"/>'}${H.hat}</g></g></svg>`}
+/* Oliver følger med: går langs menylinjen til siden du åpner. På Oversikt sitter han i tipskortet i stedet. */
+let catAt='ov',catT=0;
+const catOn=()=>!S.guideOff&&!S.walkOff,catSits=()=>tab==='ov'&&otab==='mnd'&&!!document.getElementById('guide');
+function catX(){const v=document.documentElement.clientWidth,b=document.querySelector('#nav button.on'),r=b&&b.getBoundingClientRect(),c=r?r.left+r.width/2:Math.min(v,v/2+320)-44;return Math.round(Math.max(4,Math.min(v-68,c-32)))}
+function catMood(){return tab==='exp'&&over().length?'w':tab==='inc'&&S.inc.some(inMon)?'g':''}
+function catHome(on){const g=document.getElementById('guide');if(!g)return;g.classList.toggle('wait',!on);if(on)g.classList.add('back')}
+function catSit(){const c=document.getElementById('cat');clearTimeout(catT);c.classList.remove('go','lt');
+ if(catSits()){c.classList.add('off');catHome(true);return}
+ c.classList.remove('off');c.firstElementChild.innerHTML=pig(catMood())}
+function catGo(){const c=document.getElementById('cat'),key=tab+(tab==='ov'?otab:'');
+ if(!catOn()){clearTimeout(catT);c.className='off';catAt=key;c.style.transition='none';c.style.transform=`translateX(${catX()}px)`;catHome(true);return}
+ const x=catX();if(!c.dataset.i){c.dataset.i=1;catAt=key;c.style.transform=`translateX(${x}px)`;catSit();return}
+ if(key===catAt){if(!c.classList.contains('go')){if(catSits())c.classList.add('off');else{const m=catMood();if(c.dataset.m!==m||c.classList.contains('off'))catSit();c.dataset.m=m}}else if(catSits())catHome(false);return}
+ const was=new DOMMatrix(getComputedStyle(c).transform).m41,d=Math.abs(x-was);catAt=key;c.dataset.m=catMood();clearTimeout(catT);
+ if(d<8||matchMedia('(prefers-reduced-motion:reduce)').matches){c.style.transition='none';c.style.transform=`translateX(${x}px)`;catSit();return}
+ const ms=Math.max(550,Math.min(1500,d*5.2));if(!c.classList.contains('go'))c.firstElementChild.innerHTML=catWalk(catMood());
+ c.classList.remove('off','duck');c.classList.add('go');c.classList.toggle('lt',x<was);if(catSits())catHome(false);
+ c.style.transition=`transform ${ms}ms cubic-bezier(.35,.1,.45,1)`;c.style.transform=`translateX(${x}px)`;catT=setTimeout(catSit,ms)}
+function setWalk(v){if(v)delete S.walkOff;else S.walkOff=true;save();render()}
+let catY=0;addEventListener('scroll',()=>{const y=scrollY,c=document.getElementById('cat'),end=y+innerHeight>document.documentElement.scrollHeight-30;if(end||y<catY-5)c.classList.remove('duck');else if(y>catY+5&&!c.classList.contains('go'))c.classList.add('duck');catY=y},{passive:true});
+addEventListener('resize',()=>{const c=document.getElementById('cat');if(c.classList.contains('go'))return;c.style.transition='none';c.style.transform=`translateX(${catX()}px)`});
 function guideTips(){const T=[],f=S.fc,cy=+nowM().slice(0,4),[ti,te]=monthSums(mon),net=ti-te,rate=ti>0?net/ti:0;
  const add=(kind,y,ic,t,x,yt)=>T.push({kind,y,ic,t,x,yt});
  const ex=Math.max(1000,Math.min(5000,Math.floor(Math.max(net,0)/2/500)*500));
@@ -1245,6 +1286,7 @@ function render(){if(migCats())save();swOpen=null;
  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=effTheme()==='dark'?'#0f1413':'#f3f5f4';
  app0.innerHTML=`<div class="top"><h1>${TABS.find(t=>t[0]===tab)[1]}</h1><button class="gear ${tab==='set'?'on':''}" onclick="tab=tab==='set'?'ov':'set';render();scrollTo(0,0)" aria-label="${tab==='set'?'Lukk innstillinger':'Innstillinger'}">${svgI(tab==='set'?'x':'settings')}</button></div>`+(tab==='ov'?ov():tab==='set'?settings():list(tab));
  if(mv){const c=mv==='go-r'?'mvr':'mvl';[...document.getElementById('app').children].forEach(e=>{if(!e.matches('.top,.mn,.tabs'))e.classList.add(c)})}
+ catGo();
 }
 if(!S.mig2){normRec('inc');normRec('exp');S.mig2=true}
 autoSnap();
