@@ -200,7 +200,7 @@ const LOANC=['Huslån','Billån','Studielån'];
 const EXP=['Huslån','Billån','Studielån','Kommunale avgifter','Strøm','Forsikring','Dagligvarer','Transport','Internett','Helse','Underholdning','Klær','Elektronikk','Husholdningsvarer','Verktøy','Gaver','Regninger','Abonnement','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1797984447';
+const VERSION='0.6';const BUILD='1798051373';
 const themeSet=()=>{try{return localStorage.getItem('okonomi-theme')}catch(e){return null}},effTheme=()=>themeSet()||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -640,7 +640,7 @@ function pigSvg(mood){const w=mood==='w',g=mood==='g',x=xmas(),H=pigHead(mood);
  ${H.face}
  ${collar}${tag}${H.hat}
  ${x?'':'<circle cx="70" cy="12" r="7" fill="#fbbf24"/><circle cx="70" cy="12" r="4.5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>'}</svg>`}
-/* Oliver i 3D: en liten modell som tegnes i sanntid med WebGL. Virker ikke WebGL, brukes tegningen (pigSvg). */
+/* Oliver: en 3D-modell tegnet som tegnefilm (flate farger, to toner, omriss) i sanntid med WebGL. Virker ikke WebGL, brukes tegningen (pigSvg). */
 const O3=(()=>{
 const FS=`precision highp float;uniform float N,ST;uniform mat3 BM,HM;uniform vec3 B,BR,H,C,CN,L[12],T[5];uniform vec2 LR,EA;uniform vec4 E;uniform vec3 M;
 float el(vec3 p,vec3 r){float k=length(p/r);return k*(k-1.)/max(length(p/(r*r)),1e-4);}
@@ -668,18 +668,17 @@ vec2 map(vec3 p){
  vec3 f=normalize(vec3(0.,0.,1.)-CN*CN.z),g=c-f*.19+CN*.062;vec3 bx=abs(vec3(g.x,dot(g,CN),dot(g,f)))-vec3(.088,.026,.004);r=mn(r,vec2(length(max(bx,0.))-.018,10.));
  return r;}
 vec3 nor(vec3 p){vec2 e=vec2(.0022,-.0022);return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
-float ns(vec3 p){return fract(sin(dot(floor(p*95.),vec3(12.99,78.2,37.7)))*43758.5);}
 float band(float v,float w){return smoothstep(w,w+.22,sin(v));}
 void main(){
  vec2 uv=gl_FragCoord.xy/N*1.6+vec2(-.8,-.08);
  const float a=.13;vec3 up=vec3(0.,cos(a),-sin(a)),fw=vec3(0.,-sin(a),-cos(a));
  vec3 ro=BM*(vec3(uv.x,0.,0.)+up*uv.y-fw*2.),rd=BM*fw;
- float t=.9,px=1.6/N,near=1.;vec2 h=vec2(1.);bool hit=false;
- for(int i=0;i<64;i++){h=map(ro+rd*t);near=min(near,h.x);if(h.x<.0012){hit=true;break;}t+=h.x*.88;if(t>3.2)break;}
- float al=hit?1.:1.-smoothstep(0.,px*1.3,near);if(al<=0.){gl_FragColor=vec4(0.);return;}
- if(!hit){t=.9;float bt=t,bd=1.;for(int i=0;i<40;i++){float d=map(ro+rd*t).x;if(d<bd){bd=d;bt=t;}t+=max(d,.004)*.9;if(t>3.2)break;}t=bt;h=map(ro+rd*t);}
+ const float W0=.0165;float t=.9,px=1.6/N,near=1.,pd=1.,ed=1.;vec2 h=vec2(1.);bool hit=false;
+ for(int i=0;i<64;i++){h=map(ro+rd*t);near=min(near,h.x);if(h.x>pd&&pd<W0+px)ed=min(ed,pd);pd=h.x;if(h.x<.0012){hit=true;break;}t+=h.x*.8;if(t>3.2)break;}
+ const vec3 INK=vec3(.36,.145,.05);
+ if(!hit){float o=1.-smoothstep(W0-px*.6,W0+px*.6,near);gl_FragColor=vec4(INK*o,o);return;}
  vec3 p=ro+rd*t,n=nor(p),q=HM*(p-H);float id=h.y;
- vec3 F=vec3(1.,.585,.225),S=vec3(.8,.335,.07),W=vec3(1.,.885,.74),RD=vec3(.87,.12,.13),c=F;float sp=.12,gl=9.;
+ vec3 F=vec3(1.,.615,.27),S=vec3(.9,.43,.13),W=vec3(1.,.925,.82),RD=vec3(.9,.2,.2),c=F;float sp=.12,gl=9.;
  if(id<1.5){float s=mix(p.y*40.,p.z*31.,ST);float bl=mix(smoothstep(.13,.07,abs(p.x))*step(0.,p.z),smoothstep(B.y-.05,B.y-.11,p.y),ST);c=mix(F,S,band(s,.25)*(1.-bl));c=mix(c,W,bl);
   if(M.z>.5){float v=mix((p.y-.27)/.2,(p.z+.08)/.23,ST),av=abs(v);if(av<1.||(ST<.5&&v>0.)){c=RD;if(abs(v+.1)<.13)c=vec3(.13,.14,.18);if(v<-.72||(ST>.5&&av>.78))c=vec3(.97);}}}
  else if(id<2.5){c=mix(F,S,band(p.y*46.+1.,.45)*smoothstep(.07,.1,p.y));c=mix(c,W,smoothstep(.075,.05,p.y));}
@@ -706,17 +705,16 @@ void main(){
  else if(id<6.5){c=vec3(.96,.45,.5);sp=.5;gl=20.;}
  else if(id<7.5){c=RD;sp=.35;gl=24.;}
  else if(id<8.5){c=RD;}
- else if(id<9.5){c=vec3(.98)-.07*ns(p*.45);sp=0.;}
+ else if(id<9.5){c=vec3(1.,.99,.97);sp=0.;}
  else{c=vec3(1.,.77,.2);sp=.8;gl=30.;}
- if(id<4.6)c*=.955+.09*ns(p);
  vec3 l=BM*normalize(vec3(-.45,.85,.62)),v=-rd;float d=dot(n,l);
- float ao=0.;for(int i=1;i<4;i++){float s=float(i)*.045;ao+=(s-map(p+n*s).x)/s;}ao=clamp(1.-ao*.2,.35,1.);
- float sky=.5+.5*dot(n,BM*vec3(0.,1.,0.));
- vec3 lt=vec3(1.,.97,.92)*smoothstep(-.35,1.,d)*.62+mix(vec3(.5,.4,.42),vec3(.62,.66,.74),sky)*.72;
- if(id>4.5&&id<5.5)lt=mix(lt,vec3(1.),.6);
- vec3 o=c*lt*mix(vec3(ao)*vec3(1.,.93,.9),vec3(1.),ao);
- o+=sp*pow(max(dot(normalize(l+v),n),0.),gl)*vec3(1.,.95,.88);o+=pow(1.-max(dot(n,v),0.),3.)*.16*vec3(1.,.86,.7)*sky;
- gl_FragColor=vec4(clamp(o,0.,1.)*al,al);}`;
+ float oc=clamp((map(p+n*.09).x)/.09,0.,1.);
+ float lit=smoothstep(-.1,.02,d)*smoothstep(.3,.5,oc);if(id>4.5&&id<5.5)lit=1.;
+ vec3 o=c*mix(vec3(.86,.74,.75),vec3(1.),lit);
+ o+=.07*smoothstep(.86,.9,d)*step(id,4.6)*vec3(1.,.9,.7);
+ if(sp>.2)o=mix(o,vec3(1.),.6*smoothstep(.95,.97,dot(normalize(l+v),n)));
+ o=mix(INK,o,smoothstep(W0-px*.6,W0+px*.6,ed));
+ gl_FragColor=vec4(clamp(o,0.,1.),1.);}`;
 let gl,cv,U,bad=false;
 function init(){cv=document.createElement('canvas');gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false});if(!gl)return false;
  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o},P=gl.createProgram();
@@ -772,8 +770,8 @@ function draw(el,s,m,xm){const v=s.v,st=s.st*s.st*(3-2*s.st),T=v.T,am=cl(s.sp/1.
  g.save();g.translate(ox+(st*Math.sin(s.yaw)*.02)*k,oy-.012*k);g.scale(mix(.36,.46,st)*sc*k,.06*sc*k);g.fillStyle=sg;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();
  g.drawImage(cv,0,cv.height-px,px,px,0,0,px,px);
  const pj=p=>{const X=p[0]*c+p[2]*n,Z=-p[0]*n+p[2]*c;return [ox+X*k,oy-(p[1]*.9916-Z*.1296)*k,Z]},hd=q=>H.map((h,i)=>h+ax[i]*q[0]+ay[i]*q[1]+az[i]*q[2]);
- g.lineCap='round';g.lineWidth=Math.max(.7,.0085*k);g.strokeStyle='rgba(255,250,240,.95)';g.shadowColor='rgba(70,35,10,.75)';g.shadowBlur=.012*k;
- [-1,1].forEach(d=>[0,1].forEach(i=>{const o=pj(hd([d*.1,-.085-i*.03,.245])),q=pj(hd([d*.33,-.055-i*.075,.2]));if(q[2]<pj(H)[2]-.05)return;g.beginPath();g.moveTo(o[0],o[1]);g.quadraticCurveTo((o[0]+q[0])/2,(o[1]+q[1])/2-.012*k,q[0],q[1]);g.stroke()}));g.shadowBlur=0;
+ g.lineCap='round';g.lineWidth=Math.max(.8,.0105*k);g.strokeStyle='#7a3a14';
+ [-1,1].forEach(d=>[0,1].forEach(i=>{const o=pj(hd([d*.1,-.085-i*.03,.245])),q=pj(hd([d*.33,-.055-i*.075,.2]));if(q[2]<pj(H)[2]-.05)return;g.beginPath();g.moveTo(o[0],o[1]);g.quadraticCurveTo((o[0]+q[0])/2,(o[1]+q[1])/2-.012*k,q[0],q[1]);g.stroke()}));
  const f=Math.cos(s.yaw);if(st<.3&&css>=80&&s.lk<.1){const t=pj([C[0],C[1]-.062*CN[1]-.19*CN[2],C[2]+.19*CN[1]-.062*CN[2]+.022]);g.save();g.translate(t[0],t[1]);g.scale(f,1);g.fillStyle='#6b2a0c';g.font='800 '+(.062*k)+'px "Schibsted Grotesk",system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('Oliver',0,.004*k);g.restore()}
  if(s.sl>.6){g.fillStyle=getComputedStyle(el).color;g.textAlign='center';[0,1].forEach(i=>{const z=(T*.35+i*.5)%1;g.globalAlpha=(s.sl-.6)*2.5*Math.sin(z*3.14159)*.8;g.font='700 '+((.09+z*.07)*k)+'px "Schibsted Grotesk",system-ui';g.fillText('z',ox+(.33+z*.12)*k,oy-(.78+z*.3)*k)});g.globalAlpha=1}}
 let q=1,avg=33,cnt=0,last=0,calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -805,7 +803,7 @@ const catDx=()=>{const a=catApp();return a.getBoundingClientRect().left-a.offset
 function catBusy(){const a=catApp(),dx=catDx(),o=[],put=q=>{if(q.width&&q.height&&q.bottom>-60&&q.top<innerHeight+60)o.push([q.left-dx,q.right-dx,q.top,q.bottom])};
  a.querySelectorAll('button:not(.card):not(.fr):not(.cgh),input,select,.av,.bar,.big,.chev,svg').forEach(x=>{if(!x.closest(CHID))put(x.getBoundingClientRect())});
  const w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT),r=document.createRange();let n;while(n=w.nextNode())if(n.data.trim()&&!n.parentElement.closest(CHID)){r.selectNodeContents(n);[...r.getClientRects()].forEach(put)}return o}
-function catSpots(p,B){const q=p.getBoundingClientRect(),t=q.top,l=q.left-catDx(),busy=(B||catBusy()).filter(b=>b[3]>t-CK-2&&b[2]<t),card=p.matches('.hero,.card'),L=l+(card?14:0),R=l+q.width-CK-(card?14:0),o=[];
+function catSpots(p,B){const q=p.getBoundingClientRect(),t=q.top,l=q.left-catDx(),busy=(B||catBusy()).filter(b=>b[3]>t-CK+3&&b[2]<t),card=p.matches('.hero,.card'),L=l+(card?14:0),R=l+q.width-CK-(card?14:0),o=[];
  for(let x=R;x>=L;x-=6)if(!busy.some(b=>b[0]<x+CK-6&&b[1]>x+6))o.push(Math.round(x));return o}
 function catTop(){const c=catEl(),o=catCard();if(c.classList.contains('off'))return;const p=o||catPerch()[catI];if(p)c.style.top=Math.round(p.getBoundingClientRect()[o?'bottom':'top']+scrollY)+'px'}
 function catPlace(x){const c=catEl();c.style.transition='none';c.style.transform=`translateX(${x}px)`;catPX=x;void c.offsetWidth}
