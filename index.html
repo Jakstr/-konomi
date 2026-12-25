@@ -143,11 +143,15 @@ label.c{display:flex;gap:11px;align-items:center;font-size:15px;min-height:30px}
 .pig{animation:bob 3.4s ease-in-out infinite}.pig .tl{transform-box:fill-box;transform-origin:0% 100%;animation:wag 2.2s ease-in-out infinite}.pig .ey{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
 .snow{position:absolute;inset:-10px -6px 0;overflow:hidden;pointer-events:none}.snow i{position:absolute;top:-6px;border-radius:50%;background:#fff;animation:snowf linear infinite}
 
-/* Oliver på siden. --k er størrelsen, top er kanten han går på. */
-#cat{--k:58px;position:absolute;left:0;top:0;margin-top:calc(var(--k)*-.985);z-index:5;width:var(--k);height:var(--k);padding:0;border:0;background:none;cursor:pointer}
-#cat>span{display:block}#cat svg{display:block;height:var(--k);width:var(--k);overflow:visible;pointer-events:none}#cat svg.wk{width:calc(var(--k)*1.4);margin-left:calc(var(--k)*-.22)}
-#cat .c3w{width:var(--k);height:var(--k)}#cat.go{pointer-events:none}#cat.off{visibility:hidden;pointer-events:none}#cat.lt svg.wk{transform:scaleX(-1);margin-left:calc(var(--k)*-.18)}
-#cat .lg{transform-box:fill-box;transform-origin:50% 8%;animation:step .44s ease-in-out infinite}#cat .bd,#cat .hd1{animation:trot .22s ease-in-out infinite alternate}#cat .hd1{animation-delay:-.08s}#cat .tl2{transform-box:fill-box;transform-origin:90% 100%;animation:wag .9s ease-in-out infinite}
+/* Kattene på siden. --k er størrelsen, top er kanten de går på. */
+#cat,#syl{--k:58px;position:absolute;left:0;top:0;margin-top:calc(var(--k)*-.985);z-index:5;width:var(--k);height:var(--k);padding:0;border:0;background:none;cursor:pointer}
+#cat>span,
+#syl>span{display:block}#cat svg,#syl svg{display:block;height:var(--k);width:var(--k);overflow:visible;pointer-events:none}#cat svg.wk,#syl svg.wk{width:calc(var(--k)*1.4);margin-left:calc(var(--k)*-.22)}
+#cat .c3w,
+#syl .c3w{width:var(--k);height:var(--k)}#cat.go,#syl.go{pointer-events:none}#cat.off,#syl.off{visibility:hidden;pointer-events:none}#cat.lt svg.wk,#syl.lt svg.wk{transform:scaleX(-1);margin-left:calc(var(--k)*-.18)}
+#cat .lg,
+#syl .lg{transform-box:fill-box;transform-origin:50% 8%;animation:step .44s ease-in-out infinite}#cat .bd,#syl .bd,#cat .hd1,#syl .hd1{animation:trot .22s ease-in-out infinite alternate}#cat .hd1,#syl .hd1{animation-delay:-.08s}#cat .tl2,#syl .tl2{transform-box:fill-box;transform-origin:90% 100%;animation:wag .9s ease-in-out infinite}
+#syl{z-index:4}
 @keyframes step{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-24deg)}}@keyframes trot{to{transform:translateY(-1.8px)}}
 #guide.wait .olp>svg,#guide.wait .olp>.c3w,#guide.wait .c3{visibility:hidden}
 
@@ -169,9 +173,7 @@ body::before{background:var(--hb)!important;transition:background-color .35s}
 .fl{position:relative}
 
 /* Kattene. --k er størrelsen, top er kanten de sitter på. */
-#cat.home{--k:86px}#cat.home .c3,#syl .c3{color:rgba(255,255,255,.85)}
-#syl{--k:86px;position:absolute;margin-top:calc(var(--k)*-.985);width:var(--k);height:var(--k);padding:0;border:0;background:none;cursor:pointer;z-index:4}#syl .c3w{width:var(--k);height:var(--k)}#syl svg{display:block;width:var(--k);height:var(--k);overflow:visible}
-#syl.off{visibility:hidden;pointer-events:none}#syl.dn,#syl.up{z-index:-1}#syl.dn{transform:translateY(105%)}#syl.up{transition:transform .55s cubic-bezier(.2,1.2,.4,1)}
+#cat.home .c3,#syl.home .c3{color:rgba(255,255,255,.85)}
 
 /* Kort med ører */
 :root{--sylf:#343848}:root[data-theme=dark]{--sylf:#4a5066}
@@ -237,7 +239,7 @@ const LOANC=['Huslån','Billån','Studielån'];
 const EXP=['Huslån','Billån','Studielån','Kommunale avgifter','Strøm','Forsikring','Dagligvarer','Transport','Internett','Helse','Underholdning','Klær','Elektronikk','Husholdningsvarer','Verktøy','Gaver','Regninger','Abonnement','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.7';const BUILD='1798204182';
+const VERSION='0.7';const BUILD='1798204719';
 const themeSet=()=>{try{return localStorage.getItem('okonomi-theme')}catch(e){return null}},effTheme=()=>themeSet()||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
@@ -438,7 +440,7 @@ function swMore(i){const d=depOf(i),g=(i.val||0)-d,pc=d>0?' ('+(g>=0?'+':'−')+
 function settings(){const t=effTheme(),B=bk(),nr=Object.keys(B.rules).length,al=autoList();
  return `<div class="card"><div class="sh"><h2>Utseende</h2></div><div class="seg" style="margin:0 0 6px"><button class="${t==='light'?'on':''}" onclick="setTheme('light')">Lys</button><button class="${t==='dark'?'on':''}" onclick="setTheme('dark')">Mørk</button></div>
  <label class="tg"><span>Oliver og Sylvester<small>Kattene på sidene, og tips på Oversikt</small></span><input type="checkbox" ${S.guideOff?'':'checked'} onchange="setGuide(this.checked)"></label>
- ${S.guideOff?'':`<label class="tg"><span>Oliver rusler rundt<small>Av: han sitter i ro øverst på siden</small></span><input type="checkbox" ${S.walkOff?'':'checked'} onchange="setWalk(this.checked)"></label>`}
+ ${S.guideOff?'':`<label class="tg"><span>Kattene rusler rundt<small>Av: de sitter i ro øverst på siden</small></span><input type="checkbox" ${S.walkOff?'':'checked'} onchange="setWalk(this.checked)"></label>`}
  <label class="tg"><span>Juleklær og snø<small>I desember og til 6. januar</small></span><input type="checkbox" ${S.xmasOff?'':'checked'} onchange="setXmas(this.checked)"></label>
  <button class="b b2" style="margin-top:6px" onclick="olSheet('skole')">Åpne Olivers spareskole</button></div>
  <div class="card"><div class="sh"><h2>Bank</h2></div><div class="k" style="margin-bottom:14px">Last opp en fil fra nettbanken, så sorterer Sylvester postene.${nr?` Han husker ${nr} ${nr===1?'sted':'steder'} du har sortert.`:''}</div><div class="stk" style="margin:0"><button class="b" onclick="openImport()">Importer kontoutskrift</button><button class="b b2" onclick="openAr()">Importer årsoppgave</button>${Object.keys(B.ids).length?`<button class="b b2" onclick="confirmDel('',()=>{bk().ids={};save();render()},'Nullstille importhistorikk?','Sylvester glemmer hvilke transaksjoner som er importert, så du kan importere samme utskrift på nytt. Poster du har lagt inn berøres ikke.','Nullstill')">Nullstill importhistorikk</button>`:''}${nr?`<button class="b b2" onclick="confirmDel('',()=>{bk().rules={};save();render()},'Glemme alle valg?','Sylvester spør igjen neste gang han ser de samme stedene. Allerede importerte poster beholdes.','Glem')">Glem valgene</button>`:''}</div></div>
@@ -794,7 +796,7 @@ let look={x:0,y:0,t:-9e9};document.addEventListener('pointerdown',e=>{look={x:e.
 const ACT=[['lick',3.4],['yawn',2.2],['tilt',1.9],['lick',3.4],['look',2.6]];
 function step(el,now){let s=el._s;if(!s){s=el._s={t:now,st:0,yaw:0,hy:0,hp:0,hr:0,ph:0,bl:0,nb:now+rnd(900,3000),ne:now+rnd(1500,5000),ear:0,es:1,act:null,at:0,na:now+rnd(3500,7000),gx:0,gy:0,lk:0,mo:0,sl:0,x:null,sp:0,hop:-1,woke:now,sq:0,ls:0}}
  const dt=Math.min(.08,(now-s.t)/1000);s.t=now;const T=now/1000,dir=+el.dataset.w||0,e=(k,to,r)=>{s[k]+=(to-s[k])*(1-Math.exp(-dt*r))};
- let spd=0;if(dir){const c=el.closest('#cat'),x=c?new DOMMatrix(getComputedStyle(c).transform).m41:0,K=el.clientWidth/1.6||58;if(s.x!=null&&dt>0)spd=Math.abs(x-s.x)/K/dt;s.x=x;s.woke=now}else s.x=null;
+ let spd=0;if(dir){const c=el.closest('#cat,#syl'),x=c?new DOMMatrix(getComputedStyle(c).transform).m41:0,K=el.clientWidth/1.6||58;if(s.x!=null&&dt>0)spd=Math.abs(x-s.x)/K/dt;s.x=x;s.woke=now}else s.x=null;
  e('sp',Math.min(spd,3),10);e('st',dir?1:0,dir?11:6);e('yaw',dir*1.17,dir?9:6);s.ph+=dt*s.sp*1.75*6.283;
  if(Math.abs(s.st-s.ls)>.02&&!dir&&s.st<.25&&s.ls>=.25)s.sq=1;s.ls=s.st;e('sq',0,6);
  if(now>s.nb){s.bl0=now;s.nb=now+rnd(1800,5200)}const b=s.bl0?(now-s.bl0)/170:9;let blink=b<1?Math.sin(b*3.14159):0;
@@ -841,13 +843,14 @@ function draw(el,s,m,xm){const SY=el.dataset.k==='s',v=s.v,st=s.st*s.st*(3-2*s.s
  if(s.sl>.6){g.fillStyle=getComputedStyle(el).color;g.textAlign='center';[0,1].forEach(i=>{const z=(T*.35+i*.5)%1;g.globalAlpha=(s.sl-.6)*2.5*Math.sin(z*3.14159)*.8;g.font='700 '+((.09+z*.07)*k)+'px "Schibsted Grotesk",system-ui';g.fillText('z',ox+(.33+z*.12)*k,oy-(.78+z*.3)*k)});g.globalAlpha=1}}
 let odd=false,q=1,avg=33,cnt=0,last=0,calm=matchMedia('(prefers-reduced-motion:reduce)');
 function frame(now){requestAnimationFrame(frame);if(bad||document.hidden||now-last<30)return;const d=now-last;last=now;/* Henger telefonen etter, tegnes han litt grovere */if(d<400&&document.querySelector('canvas.c3')){avg+=(d-avg)*.08;if(++cnt>45&&avg>62&&q>.5){q-=.2;cnt=0;avg=40}}const sh=document.querySelector('#sheet .pn'),xm=xmas();
- odd=!odd;document.querySelectorAll('canvas.c3').forEach(el=>{if(sh&&!sh.contains(el))return;if(odd&&el.dataset.k==='s'&&el.width>300)return;const key=el.dataset.m+xm+el.clientWidth;if(calm.matches&&el._k===key)return;const r=el.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth||getComputedStyle(el).visibility==='hidden')return;el._k=key;draw(el,step(el,now),el.dataset.m,xm)})}
+ odd=!odd;document.querySelectorAll('canvas.c3').forEach(el=>{if(sh&&!sh.contains(el))return;if(odd&&el.dataset.k==='s'&&el.dataset.w==='0'&&el.width>300)return;const key=el.dataset.m+xm+el.clientWidth;if(calm.matches&&el._k===key)return;const r=el.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth||getComputedStyle(el).visibility==='hidden')return;el._k=key;draw(el,step(el,now),el.dataset.m,xm)})}
 if(ok)requestAnimationFrame(frame);
 return {ok,hop(el){if(el&&el._s){el._s.hop=performance.now();el._s.woke=performance.now();el._s.act=null}},el:(m,w,k)=>`<span class="pig c3w" role="img" aria-label="${k?'Sylvester, regnskapsføreren':'Oliver, spareguiden'}"><canvas class="c3" data-m="${m||''}" data-w="${w||0}" data-k="${k||''}"></canvas></span>`,act(el,a){el._s.act=ACT.find(x=>x[0]===a);el._s.at=performance.now();el._s.dr=1}}})();
 const pig=m=>O3.ok?O3.el(m):pigSvg(m);
 /* Sylvester, broren i smoking. Uten WebGL: samme tegning med andre farger */
 const SYC={'#fb923c':'#343848','#f97316':'#343848','#ea7a2c':'#2b2f3d','#c2410c':'#343848','#fed7aa':'#fff','#fdba74':'#fff','#a3b86c':'#f2c53d','#fbbf24':'#dc2626','#b45309':'#991b1b'};
-const syl=m=>O3.ok?O3.el(m,0,'s'):pigSvg(m).replace(/#[0-9a-f]{6}/g,c=>SYC[c]||c).replace(/<text[^>]*>Oliver<\/text>/,'').replace('Oliver, spareguiden','Sylvester, regnskapsføreren');
+const sylCol=h=>h.replace(/#[0-9a-f]{6}/g,c=>SYC[c]||c);
+const syl=m=>O3.ok?O3.el(m,0,'s'):sylCol(pigSvg(m)).replace(/<text[^>]*>Oliver<\/text>/,'').replace('Oliver, spareguiden','Sylvester, regnskapsføreren');
 /* Gående Oliver, sett fra siden (går mot høyre) */
 function catWalk(mood){const x=xmas(),H=pigHead(mood),leg=(cx,c,d)=>`<g class="lg" style="animation-delay:${d}s"><path d="M${cx} 60V74.5" stroke="${c}" stroke-width="7.5" stroke-linecap="round"/></g>`;
  return `<svg viewBox="0 0 112 80" class="wk" aria-hidden="true"><ellipse cx="50" cy="78" rx="36" ry="2.6" fill="#000" opacity=".14"/>
@@ -857,79 +860,79 @@ function catWalk(mood){const x=xmas(),H=pigHead(mood),leg=(cx,c,d)=>`<g class="l
  </g>${leg(20,'#fb923c',0)}${leg(51,'#fb923c',-.22)}
  <g class="hd1"><g transform="translate(40 3) scale(.9)">${H.face}${x?'<path d="M24 55.5Q40 66 56 55.5" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>':'<path d="M24.5 56Q40 66 55.5 56" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/><circle cx="40" cy="64" r="3.4" fill="#fbbf24" stroke="#b45309"/>'}${H.hat}</g></g></svg>`}
 /* Toppen av hver side er et sted kattene bor. Overkanten på det første kortet er gulvet de sitter på.
- Oliver er med på alle sider. Sylvester er der det handler om det som er brukt, betalt eller skyldt.
- Ruller du ned, kommer Oliver gående inn på et kort du ser, og går hjem når du er øverst igjen. */
-let catAt='',catN=0,catI=0,catPX=0,catT=0,catW=0,catS=0,catLeft=0,catK=86,catLift=0;const CK=63,SK=86;
-const catOn=()=>!S.guideOff,catEl=()=>document.getElementById('cat'),sylEl=()=>document.getElementById('syl'),catApp=()=>document.getElementById('app');
-const sylOn=()=>catOn()&&(tab==='exp'||tab==='inc'||(tab==='ov'&&otab!=='fo')||(tab==='sav'&&(stab==='debt'||stab==='tax')));
+ Begge går inn når du bytter side. Ruller du ned, kommer de gående inn på hvert sitt kort, og går hjem når du er øverst igjen. */
+let catAt='',catN=0,catW=0,catLift=0;const CK=63,SK=86;
+const OLI={id:'cat',sy:false,i:0,px:0,t:0,s:0,left:0},SYL={id:'syl',sy:true,i:0,px:0,t:0,s:0,left:0},CATS=[OLI,SYL];
+const catOn=()=>!S.guideOff,cEl=c=>document.getElementById(c.id),catApp=()=>document.getElementById('app');
 const CHID='.sw-act,.cg:not(.op)>.cgb,.sw:not(.xp) .sw-more,.ear,.bow,.tby,.wh,.ntg';
 /* Gulvet i scenen først, så kortene, så radene i lister */
 const catFloor=()=>[...catApp().children].find(e=>e.matches('.card'));
 const catPerch=()=>{const a=catApp(),f=catFloor(),c=[...a.children].filter(e=>e!==f&&e.matches('.card:not(.cc)')&&e.offsetHeight>40);return (f?[f]:[]).concat(c,[...a.querySelectorAll('.cg,.sw,.card:not(.cc)>.row,.fr')].filter(e=>e.offsetHeight>40&&!e.closest(CHID)))};
 const catCalm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const catStill=()=>S.walkOff||catCalm();
-function catMood(){return tab==='exp'&&over().length?'w':tab==='inc'&&S.inc.some(inMon)?'g':''}
+const catMood=c=>c.sy?((tab==='exp'||tab==='ov')&&over().length?'w':''):tab==='exp'&&over().length?'w':tab==='inc'&&S.inc.some(inMon)?'g':'';
 const catDx=()=>{const a=catApp();return a.getBoundingClientRect().left-a.offsetLeft};
 const catTall=k=>k*(xmas()?1.14:1.02);
 /* Bygger scenen etter hver tegning: høyde, landskap, og nok luft til at kattene aldri dekker tekst */
-function stage(){const sc=document.getElementById('scn'),f=catFloor(),a=catApp(),hill=a.querySelector('.hill'),ar=a.getBoundingClientRect(),cs=getComputedStyle(a),R=ar.right-parseFloat(cs.paddingRight),n=(catOn()?1:0)+(sylOn()?1:0);
- sc.dataset.s=hill?'none':tab==='set'?'ov':tab;sc.classList.toggle('nt',(h=>h<7||h>=18)(new Date().getHours()));sc.classList.toggle('two',n>1);sc.classList.toggle('no',!n);
- const sn=sc.lastElementChild,x=xmas()&&catOn();if(x!==!!sn.innerHTML)sn.innerHTML=x?snowHtml():'';
- if(!f){sc.style.height='190px';return}f.style.marginTop='';if(hill)hill.style.marginTop='';catLift=0;f.classList.toggle('fl',true);
+function stage(){const sc=document.getElementById('scn'),f=catFloor(),a=catApp(),hill=a.querySelector('.hill'),ar=a.getBoundingClientRect(),cs=getComputedStyle(a),R=ar.right-parseFloat(cs.paddingRight),on=catOn();
+ sc.dataset.s=hill?'none':tab==='set'?'ov':tab;sc.classList.toggle('nt',(h=>h<7||h>=18)(new Date().getHours()));sc.classList.toggle('two',on);sc.classList.toggle('no',!on);
+ const sn=sc.lastElementChild,x=xmas()&&on;if(x!==!!sn.innerHTML)sn.innerHTML=x?snowHtml():'';
+ if(!f){sc.style.height='190px';return}f.style.marginTop='';if(hill)hill.style.marginTop='';catLift=0;f.classList.add('fl');
  const base=()=>hill?hill.getBoundingClientRect().top+hill.offsetHeight*+hill.dataset.y:f.getBoundingClientRect().top;
- if(n){const L=R-n*SK*.9-20,b=base();let mb=-1e9;const put=q=>{if(q.width&&q.right>L&&q.top<b)mb=Math.max(mb,q.bottom)};
-  for(const e of a.children){if(e===f)break;if(e.matches('.tabs,.mn')){put(e.getBoundingClientRect());continue}e.querySelectorAll('button,.big').forEach(y=>{if(!y.matches('.big'))put(y.getBoundingClientRect())});
+ if(on){const L=R-SK*1.8-20,b=base();let mb=-1e9;const put=q=>{if(q.width&&q.right>L&&q.top<b)mb=Math.max(mb,q.bottom)};
+  for(const e of a.children){if(e===f)break;if(e.matches('.tabs,.mn')){put(e.getBoundingClientRect());continue}e.querySelectorAll('button').forEach(y=>put(y.getBoundingClientRect()));
    const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),r=document.createRange();let t;while(t=w.nextNode())if(t.data.trim()){r.selectNodeContents(t);[...r.getClientRects()].forEach(put)}}
   const need=Math.ceil(mb+catTall(SK)+2-b);if(need>0)(hill||f).style.marginTop=need+'px'}
  if(hill)catLift=f.getBoundingClientRect().top-base();
- sc.style.height=Math.round(f.getBoundingClientRect().top+scrollY+32)+'px';sylGo(R)}
-/* Sylvester reiser seg bak kortkanten og blir sittende */
-let sylT=0;function sylGo(R){const e=sylEl(),f=catFloor();if(!sylOn()||!f){clearTimeout(sylT);e.className='off';return}
- const m=over().length&&(tab==='exp'||tab==='ov')?'w':'',b=e.firstElementChild,k=b.querySelector('canvas');if(k)k.dataset.m=m;else if(!b.innerHTML||!O3.ok)b.innerHTML=syl(m);
- e.style.left=Math.round(R-SK*1.8-20-catDx())+'px';e.style.top=Math.round(f.getBoundingClientRect().top+scrollY)+'px';
- if(e.classList.contains('off')){e.className='dn';void e.offsetWidth;e.className='up';clearTimeout(sylT);sylT=setTimeout(()=>{e.className=''},620)}}
-function sylTap(){const k=sylEl().querySelector('canvas');if(!k||catCalm()){sylSheet();return}O3.hop(k);setTimeout(sylSheet,430)}
-/* Ledige plasser på overkanten av et kort, målt mot tekst og knapper rett over. Fra høyre mot venstre. */
-function catBusy(){const a=catApp(),dx=catDx(),o=[],put=q=>{if(q.width&&q.height&&q.bottom>-60&&q.top<innerHeight+60)o.push([q.left-dx,q.right-dx,q.top,q.bottom])};
- a.querySelectorAll('button:not(.card):not(.fr):not(.cgh),input,select,.av,.bar,.chev,.ear,.bow,.ntg,svg').forEach(x=>{if(!x.closest('.sw-act,.cg:not(.op)>.cgb,.sw:not(.xp) .sw-more,.hill'))put(x.getBoundingClientRect())});if(!sylEl().classList.contains('off'))put(sylEl().getBoundingClientRect());
+ sc.style.height=Math.round(f.getBoundingClientRect().top+scrollY+32)+'px'}
+/* Ledige plasser på overkanten av et kort, målt mot tekst, knapper og den andre katten. Fra høyre mot venstre. */
+function catBusy(c){const a=catApp(),dx=catDx(),o=[],put=q=>{if(q.width&&q.height&&q.bottom>-60&&q.top<innerHeight+60)o.push([q.left-dx,q.right-dx,q.top,q.bottom])};
+ a.querySelectorAll('button:not(.card):not(.fr):not(.cgh),input,select,.av,.bar,.chev,.ear,.bow,.ntg,svg').forEach(x=>{if(!x.closest('.sw-act,.cg:not(.op)>.cgb,.sw:not(.xp) .sw-more,.hill'))put(x.getBoundingClientRect())});
+ const b=c===OLI?SYL:OLI,q=cEl(b).getBoundingClientRect();if(!cEl(b).classList.contains('off'))o.push([b.px-4,b.px+q.width+4,q.top,q.bottom]);
  const w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT),r=document.createRange();let n;while(n=w.nextNode())if(n.data.trim()&&!n.parentElement.closest(CHID)){r.selectNodeContents(n);[...r.getClientRects()].forEach(put)}return o}
-function catSpots(p,B){const q=p.getBoundingClientRect(),fl=p===catFloor(),K=fl?SK:CK,t=q.top-(fl?catLift:0),l=q.left-catDx(),busy=(B||catBusy()).filter(b=>b[3]>t-K+3&&b[2]<t),card=p.matches('.card')&&!fl,L=l+(card?14:0),R=l+q.width-K-(card?14:0),o=[];
- if(fl&&catLift)return [catHomeX(p)];
+const catHomeX=(c,f)=>Math.round(f.getBoundingClientRect().right-catDx()-(c.sy?SK*1.8+20:SK+10));
+function catSpots(c,p,B){const q=p.getBoundingClientRect(),fl=p===catFloor(),K=fl?SK:CK,t=q.top-(fl?catLift:0),l=q.left-catDx(),busy=(B||catBusy(c)).filter(b=>b[3]>t-K+3&&b[2]<t),card=p.matches('.card')&&!fl,L=l+(card?14:0),R=l+q.width-K-(card?14:10),o=[];
+ if(fl&&catLift)return [catHomeX(c,p)];
  for(let x=R;x>=L;x-=6)if(!busy.some(b=>b[0]<x+K-6&&b[1]>x+6))o.push(Math.round(x));return o}
-function catTop(){const c=catEl();if(c.classList.contains('off'))return;const p=catPerch()[catI];if(p)c.style.top=Math.round(p.getBoundingClientRect().top-(catI?0:catLift)+scrollY)+'px';
- const f=catFloor(),s=sylEl();if(f&&!s.classList.contains('off'))s.style.top=Math.round(f.getBoundingClientRect().top+scrollY)+'px'}
-function catPlace(x){const c=catEl();c.style.transition='none';c.style.transform=`translateX(${x}px)`;catPX=x;void c.offsetWidth}
+function catTop(only){const ps=catPerch();CATS.forEach(c=>{if(only&&only!==c)return;const e=cEl(c),p=ps[c.i];if(p&&!e.classList.contains('off'))e.style.top=Math.round(p.getBoundingClientRect().top-(c.i?0:catLift)+scrollY)+'px'})}
+function catPlace(c,x){const e=cEl(c);e.style.transition='none';e.style.transform=`translateX(${x}px)`;c.px=x;void e.offsetWidth}
 /* Samme katt hele veien, så han snur seg og setter seg mykt i stedet for å bytte bilde */
-function catDraw(dir){const b=catEl().firstElementChild,m=catMood();if(!O3.ok){b.innerHTML=dir?catWalk(m):pigSvg(m);return}
- let k=b.querySelector('canvas');if(!k){b.innerHTML=O3.el(m,dir);return}k.dataset.m=m;k.dataset.w=dir}
-function catTap(){const k=catEl().querySelector('canvas');if(!k||catCalm()){olSheet('tips');return}O3.hop(k);setTimeout(()=>olSheet('tips'),430)}
-function catSit(){const c=catEl();clearTimeout(catT);c.classList.remove('go','lt','off');catDraw(0);catTop();catStroll()}
-function catSize(i){catK=i?CK:SK;catEl().style.setProperty('--k',catK+'px');catEl().classList.toggle('home',!i)}
-function catWalkTo(x,from){const c=catEl();clearTimeout(catT);clearTimeout(catS);if(from!=null)catPlace(from);
- const was=new DOMMatrix(getComputedStyle(c).transform).m41,d=Math.abs(x-was);if(d<6||catStill()){c.classList.remove('off');catPlace(x);catSit();return}
- const ms=Math.max(700,Math.min(2600,d*7.6));catDraw(x<was?-1:1);c.classList.remove('off');c.classList.add('go');c.classList.toggle('lt',x<was);catTop();
- c.style.transition=`transform ${ms}ms cubic-bezier(.3,.1,.5,1)`;c.style.transform=`translateX(${x}px)`;catPX=x;catT=setTimeout(catSit,ms)}
-/* Går en liten tur på samme kort, noen få ganger per side */
-function catStroll(){clearTimeout(catS);if(catLeft<=0||catStill())return;catS=setTimeout(()=>{const p=catPerch()[catI];if(!p||!catOn())return;
-  if(sheetOpen()||document.hidden||!catSeen(p)){catStroll();return}
-  const l=catSpots(p).filter(x=>Math.abs(x-catPX)>70);if(l.length){catLeft--;catWalkTo(l[Math.floor(Math.random()*l.length)])}},11000+Math.random()*8000)}
+function catDraw(c,dir){const b=cEl(c).firstElementChild,m=catMood(c);if(!O3.ok){const h=dir?catWalk(m):c.sy?'':pigSvg(m);b.innerHTML=c.sy?(dir?sylCol(h):syl(m)):h;return}
+ const k=b.querySelector('canvas');if(!k){b.innerHTML=O3.el(m,dir,c.sy?'s':'');return}k.dataset.m=m;k.dataset.w=dir}
+function tapCat(c,fn){const k=cEl(c).querySelector('canvas');if(!k||catCalm()){fn();return}O3.hop(k);setTimeout(fn,430)}
+const catTap=()=>tapCat(OLI,()=>olSheet('tips')),sylTap=()=>tapCat(SYL,sylSheet);
+function catStop(c){clearTimeout(c.t);clearTimeout(c.s)}
+function catSit(c){clearTimeout(c.t);cEl(c).classList.remove('go','lt','off');catDraw(c,0);catTop(c);catStroll(c)}
+function catSize(c,i){c.i=i;cEl(c).style.setProperty('--k',(i?CK:SK)+'px');cEl(c).classList.toggle('home',!i)}
+/* wait: den som skal lengst går først, så de kommer på rekke */
+function catWalkTo(c,x,from,wait){const e=cEl(c);catStop(c);if(from!=null)catPlace(c,from);
+ const was=new DOMMatrix(getComputedStyle(e).transform).m41,d=Math.abs(x-was);if(d<6||catStill()){e.classList.remove('off');catPlace(c,x);catSit(c);return}
+ catDraw(c,x<was?-1:1);e.classList.remove('off');e.classList.add('go');e.classList.toggle('lt',x<was);catTop(c);c.px=x;
+ const ms=Math.max(700,Math.min(2600,d*7.6)),go=()=>{e.style.transition=`transform ${ms}ms cubic-bezier(.3,.1,.5,1)`;e.style.transform=`translateX(${x}px)`;c.t=setTimeout(()=>catSit(c),ms)};
+ if(wait)c.t=setTimeout(go,wait);else go()}
+/* Går en liten tur på samme kort, noen få ganger per side, uten å gå gjennom den andre */
+function catStroll(c){clearTimeout(c.s);if(c.left<=0||catStill())return;c.s=setTimeout(()=>{const p=catPerch()[c.i];if(!p||!catOn())return;const b=c===OLI?SYL:OLI;
+  if(sheetOpen()||document.hidden||!catSeen(p)||cEl(b).classList.contains('go')){catStroll(c);return}
+  const l=catSpots(c,p).filter(x=>Math.abs(x-c.px)>60&&(b.i!==c.i||(x<b.px)===(c.px<b.px)));if(l.length){c.left--;catWalkTo(c,l[Math.floor(Math.random()*l.length)])}},(c.sy?8000:11000)+Math.random()*8000)}
 const catSeen=p=>{const t=p.getBoundingClientRect().top;return t-(p===catFloor()?SK*.6+catLift:CK)>4&&t<innerHeight-90};
 const catEdge=r=>{const a=catApp();return r?Math.min(document.documentElement.clientWidth+12,a.offsetLeft+a.offsetWidth+40):Math.max(-120,a.offsetLeft-140)};
-const catHomeX=f=>Math.round(f.getBoundingClientRect().right-catDx()-SK-10);
-function catGo(){const c=catEl(),sub=tab==='ov'?otab:tab==='exp'?etab:tab==='sav'?stab:'',key=tab+sub,n=ORDER.indexOf(tab)*10+(tab==='ov'?['mnd','yr','fo']:tab==='exp'?ETABS.map(e=>e[0]):tab==='sav'?STABS.map(e=>e[0]):['']).indexOf(sub);
- if(!catOn()){clearTimeout(catT);clearTimeout(catS);c.className='off';catAt=key;catN=n;return}
- const ps=catPerch(),same=key===catAt,right=n<catN,first=!catAt;catAt=key;catN=n;if(!ps.length){c.classList.add('off');return}
- if(same){if(!ps[catI]||(catI&&!catSpots(ps[catI]).includes(catPX))){catI=0;catSize(0);catPlace(catHomeX(ps[0]))}
-  if(c.classList.contains('go'))catTop();else catSit();return}
- clearTimeout(catT);clearTimeout(catS);c.classList.remove('go','lt');catLeft=3;catI=0;catSize(0);
- if(first){catPlace(catHomeX(ps[0]));catSit();return}catWalkTo(catHomeX(ps[0]),catEdge(right))}
+/* Begge inn i scenen fra samme kant. På sparekurven alltid fra høyre, der bakken er flat. */
+function catEnter(right,who){right=right||catLift>0;(who||CATS).forEach(c=>{catSize(c,0);catWalkTo(c,catHomeX(c,catFloor()),catEdge(right),!who||who.length>1?(c.sy===right?0:620):0)})}
+function catGo(){const sub=tab==='ov'?otab:tab==='exp'?etab:tab==='sav'?stab:'',key=tab+sub,n=ORDER.indexOf(tab)*10+(tab==='ov'?['mnd','yr','fo']:tab==='exp'?ETABS.map(e=>e[0]):tab==='sav'?STABS.map(e=>e[0]):['']).indexOf(sub),ps=catPerch(),same=key===catAt,right=n<catN,first=!catAt;
+ catAt=key;catN=n;
+ if(!catOn()||!ps.length){CATS.forEach(c=>{catStop(c);cEl(c).className='off'});if(!catOn())catAt='';return}
+ if(same){CATS.forEach(c=>{if(!ps[c.i]||(c.i&&!catSpots(c,ps[c.i]).includes(c.px))){catStop(c);cEl(c).classList.remove('go','lt');catSize(c,0);catPlace(c,catHomeX(c,ps[0]))}
+   if(cEl(c).classList.contains('go'))catTop(c);else catSit(c)});return}
+ CATS.forEach(c=>{catStop(c);cEl(c).classList.remove('go','lt');c.left=3});
+ if(first){CATS.forEach(c=>{catSize(c,0);catPlace(c,catHomeX(c,ps[0]));catSit(c)});return}
+ catEnter(right)}
 function setWalk(v){if(v)delete S.walkOff;else S.walkOff=true;save();render()}
-/* Når rullingen stopper: hjem hvis scenen er i syne, ellers inn på et kort på skjermen med ledig plass */
-function catCheck(){clearTimeout(catW);catW=setTimeout(()=>{if(!catAt||!catOn()||S.walkOff||sheetOpen()||catEl().classList.contains('go'))return;const ps=catPerch(),cur=ps[catI],f=ps[0];if(!f)return;
-  if(catSeen(f)){if(catI){catI=0;catSize(0);catWalkTo(catHomeX(f),catEdge(true))}return}
-  if(cur&&catSeen(cur)&&catSpots(cur).some(x=>Math.abs(x-catPX)<7))return;
-  const B=catBusy(),k=ps.map((p,i)=>[i,p,i&&catSeen(p)?catSpots(p,B):[]]).filter(a=>a[2].length).sort((a,b)=>Math.abs(a[1].getBoundingClientRect().top-innerHeight*.45)-Math.abs(b[1].getBoundingClientRect().top-innerHeight*.45))[0];
-  if(!k)return;catI=k[0];catSize(catI);const r=Math.random()<.5;catWalkTo(k[2][Math.floor(Math.random()*k[2].length)],catEdge(r))},450)}
+/* Når rullingen stopper: hjem hvis scenen er i syne, ellers inn på hvert sitt kort med ledig plass */
+function catCheck(){clearTimeout(catW);catW=setTimeout(()=>{if(!catAt||!catOn()||S.walkOff||sheetOpen())return;const ps=catPerch(),f=ps[0];if(!f)return;const idle=CATS.filter(c=>!cEl(c).classList.contains('go'));
+  if(catSeen(f)){const h=idle.filter(c=>c.i);if(h.length)catEnter(true,h);if(idle.length<2)catCheck();return}
+  idle.forEach(c=>{const cur=ps[c.i],b=c===OLI?SYL:OLI,B=catBusy(c);if(cur&&catSeen(cur)&&catSpots(c,cur,B).some(x=>Math.abs(x-c.px)<7))return;
+   const mid=innerHeight*(c.sy?.68:.36),y=p=>p.getBoundingClientRect().top,by=b.i&&ps[b.i]&&catSeen(ps[b.i])?y(ps[b.i]):-1e9,k=ps.map((p,i)=>[i,p]).filter(([i,p])=>i&&catSeen(p)&&Math.abs(y(p)-by)>CK+12).map(([i,p])=>[i,p,catSpots(c,p,B)]).filter(a=>a[2].length).sort((a,d)=>Math.abs(y(a[1])-mid)-Math.abs(y(d[1])-mid))[0];
+   if(!k)return;catSize(c,k[0]);catWalkTo(c,k[2][Math.floor(Math.random()*k[2].length)],catEdge(!c.sy))})},450)}
 addEventListener('scroll',catCheck,{passive:true});
 let rzW=innerWidth;addEventListener('resize',()=>{if(innerWidth===rzW)return;rzW=innerWidth;if(!sheetOpen())render()});
 if(window.ResizeObserver)new ResizeObserver(()=>{catTop();catCheck()}).observe(document.getElementById('app'));
@@ -1000,7 +1003,7 @@ function goalRing(){const g=mainGoal();if(!g)return '';const cur=goalCur(g),pc=M
  return `<button class="card gl" onclick="stab='goal';render();scrollTo(0,0)"><svg viewBox="-2 -9 58 65" aria-hidden="true"><path d="M3 22L2-3Q2.3-7.5 6-5.5L25 5ZM51 22L52-3Q51.7-7.5 48-5.5L29 5Z" fill="var(--c1)"/><circle cx="27" cy="27" r="25.5" fill="var(--card)"/><circle cx="27" cy="27" r="23" fill="none" stroke="var(--fill)" stroke-width="5"/><circle cx="27" cy="27" r="23" fill="none" stroke="var(--c1)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(pc/100*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 27 27)"/><text x="27" y="31.5" text-anchor="middle" font-size="13" font-weight="650" fill="var(--tx)">${Math.floor(pc)} %</text></svg><span><b>${esc(g.name)}</b><small>${esc(goalMsg(g))}</small></span></button>`}
 function savHero(){const ts=totSav(),td=totDep(),g=ts-td,pc=td>0?g/td*100:null,ks=Object.keys(S.hist).sort().slice(-12),vs=ks.map(k=>S.hist[k]);
  const ch=ks.length>=2?Math.round(vs[vs.length-1]-vs[vs.length-2]):0,sg=v=>(v>=0?'+':'−')+kr(Math.abs(v));let sp='';
- if(vs.length>=2){const W=390,H=92,E=270,mx=Math.max(...vs),mn=Math.min(...vs),X=i=>E*i/(vs.length-1),Y=v=>H-8-(mx>mn?(v-mn)/(mx-mn):.5)*56,ye=Y(vs[vs.length-1]),pts=vs.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)),ln='M'+pts.join('L'),px=v=>(v/W*100).toFixed(2)+'%';
+ if(vs.length>=2){const W=390,H=92,E=196,mx=Math.max(...vs),mn=Math.min(...vs),X=i=>E*i/(vs.length-1),Y=v=>H-8-(mx>mn?(v-mn)/(mx-mn):.5)*56,ye=Y(vs[vs.length-1]),pts=vs.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)),ln='M'+pts.join('L'),px=v=>(v/W*100).toFixed(2)+'%';
   sp=`<div class="hill" data-y="${(ye/H).toFixed(4)}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Sparing fra ${MNL(ks[0])} til ${MNL(ks[ks.length-1])}: ${kr(vs[0])} til ${kr(vs[vs.length-1])}"><path d="${ln}H${W}V${H}H0Z" fill="#000" fill-opacity=".2"/><path d="M${E} ${ye}H${W}" stroke="#fff" stroke-opacity=".3" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="${ln}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><i style="left:${px(E)};top:${(ye/H*100).toFixed(2)}%"></i></div>`}
  return `<section class="hero"><div class="k">Total sparing</div><div class="big">${big(ts)}</div>${ch?`<div class="k"><b>${sg(ch)}</b> siden ${MNL(ks[ks.length-2])}</div>`:''}${sp||'<div style="height:14px"></div>'}
  <div class="st${sp?' gr':''}"><div><span>Satt inn</span><b>${kr(td)}</b></div><div><span>Avkastning${pc!==null?` (${fp1(pc)})`:''}</span><b>${td>0?sg(g):'Ingen ennå'}</b></div></div></section>${goalRing()}`}
