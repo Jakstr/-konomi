@@ -151,6 +151,43 @@ label.c{display:flex;gap:11px;align-items:center;font-size:15px;min-height:30px}
 @keyframes step{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-24deg)}}@keyframes trot{to{transform:translateY(-1.8px)}}
 #guide.wait .olp>svg,#guide.wait .olp>.c3w,#guide.wait .c3{visibility:hidden}
 
+/* Scenen øverst på hver side: et landskap i sidens farge, med kattene foran */
+#scn{position:absolute;left:0;right:0;top:0;height:190px;z-index:-1;overflow:hidden;background:var(--hb);transition:background-color .35s}
+#scn .til{position:absolute;left:0;right:0;bottom:0;height:170px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='390' height='170' viewBox='0 0 390 170'><path d='M0 92L34 66 58 80 104 34 140 66 168 48 214 88 258 60 300 84 346 58 390 92V170H0Z' fill='%23000' fill-opacity='.13'/><path d='M0 122Q60 104 130 116T270 112T390 122V170H0Z' fill='%23000' fill-opacity='.12'/><path d='M6 138V116L19.0 102.48L32 116V138Z' fill='%23000' fill-opacity='0.3'/><rect x='11' y='121' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><rect x='21' y='121' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><path d='M36 138V104L47.0 92.56L58 104V138Z' fill='%23000' fill-opacity='0.3'/><rect x='44' y='109' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><rect x='44' y='122' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><path d='M62 138V114L77.0 98.4L92 114V138Z' fill='%23000' fill-opacity='0.3'/><rect x='68' y='120' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><rect x='80' y='120' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><path d='M98 138V108L109.0 96.56L120 108V138Z' fill='%23000' fill-opacity='0.3'/><rect x='106' y='114' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><rect x='106' y='126' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><path d='M126 138V118L140.0 103.44L154 118V138Z' fill='%23000' fill-opacity='0.3'/><rect x='132' y='123' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><rect x='142' y='123' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><path d='M170 138V112L182.0 99.52L194 112V138Z' fill='%23000' fill-opacity='0.3'/><rect x='179' y='119' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><path d='M204 138V118L218.0 103.44L232 118V138Z' fill='%23000' fill-opacity='0.3'/><rect x='210' y='123' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><rect x='220' y='123' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><path d='M240 138V108L251.0 96.56L262 108V138Z' fill='%23000' fill-opacity='0.3'/><rect x='248' y='114' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><path d='M270 138V116L285.0 100.4L300 116V138Z' fill='%23000' fill-opacity='0.3'/><rect x='277' y='122' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><rect x='288' y='122' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><path d='M308 138V106L319.0 94.56L330 106V138Z' fill='%23000' fill-opacity='0.3'/><rect x='316' y='112' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><path d='M338 138V116L352.0 101.44L366 116V138Z' fill='%23000' fill-opacity='0.3'/><rect x='344' y='122' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><rect x='355' y='122' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.35'/><path d='M0 138H390V170H0Z' fill='%23000' fill-opacity='.3'/></svg>") repeat-x center bottom}
+#scn.nt .til{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='390' height='170' viewBox='0 0 390 170'><path d='M0 92L34 66 58 80 104 34 140 66 168 48 214 88 258 60 300 84 346 58 390 92V170H0Z' fill='%23000' fill-opacity='.13'/><path d='M0 122Q60 104 130 116T270 112T390 122V170H0Z' fill='%23000' fill-opacity='.12'/><path d='M6 138V116L19.0 102.48L32 116V138Z' fill='%23000' fill-opacity='0.3'/><rect x='11' y='121' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><rect x='21' y='121' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><path d='M36 138V104L47.0 92.56L58 104V138Z' fill='%23000' fill-opacity='0.3'/><rect x='44' y='109' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><rect x='44' y='122' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><path d='M62 138V114L77.0 98.4L92 114V138Z' fill='%23000' fill-opacity='0.3'/><rect x='68' y='120' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><rect x='80' y='120' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><path d='M98 138V108L109.0 96.56L120 108V138Z' fill='%23000' fill-opacity='0.3'/><rect x='106' y='114' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><rect x='106' y='126' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><path d='M126 138V118L140.0 103.44L154 118V138Z' fill='%23000' fill-opacity='0.3'/><rect x='132' y='123' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><rect x='142' y='123' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><path d='M170 138V112L182.0 99.52L194 112V138Z' fill='%23000' fill-opacity='0.3'/><rect x='179' y='119' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><path d='M204 138V118L218.0 103.44L232 118V138Z' fill='%23000' fill-opacity='0.3'/><rect x='210' y='123' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><rect x='220' y='123' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><path d='M240 138V108L251.0 96.56L262 108V138Z' fill='%23000' fill-opacity='0.3'/><rect x='248' y='114' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><path d='M270 138V116L285.0 100.4L300 116V138Z' fill='%23000' fill-opacity='0.3'/><rect x='277' y='122' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><rect x='288' y='122' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><path d='M308 138V106L319.0 94.56L330 106V138Z' fill='%23000' fill-opacity='0.3'/><rect x='316' y='112' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><path d='M338 138V116L352.0 101.44L366 116V138Z' fill='%23000' fill-opacity='0.3'/><rect x='344' y='122' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><rect x='355' y='122' width='6' height='8' rx='1' fill='%23ffd98a' fill-opacity='.95'/><path d='M0 138H390V170H0Z' fill='%23000' fill-opacity='.3'/></svg>")}
+#scn[data-s=inc] .til{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='390' height='170' viewBox='0 0 390 170'><path d='M0 108Q50 92 110 102T230 98T320 104T390 108V170H0Z' fill='%23000' fill-opacity='.12'/><path d='M0 112H390V170H0Z' fill='%23000' fill-opacity='.16'/><g transform='translate(50 68) scale(.52)'><path d='M22 56V110M22 60L52 100H22ZM19 66L2 100H19Z' fill='%23fff' fill-opacity='.62' stroke='%23fff' stroke-opacity='.5' stroke-width='1.5'/><path d='M-6 106H60Q56 122 44 122H10Q-2 122 -6 106Z' fill='%23000' fill-opacity='.42'/></g><path d='M150 121q12-20 24 0' fill='none' stroke='%23fff' stroke-opacity='.28' stroke-width='2' stroke-dasharray='3 5'/><path d='M163 104q8-8 18-2l7-5v12l-7-4q-10 6-18-1Z' fill='%23fff' fill-opacity='.6'/><g fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='2' stroke-linecap='round'><path d='M10 130q8-6 16 0t16 0M120 134q8-6 16 0t16 0M210 128q8-6 16 0t16 0M330 132q8-6 16 0t16 0'/></g></svg>")}#scn[data-s=exp] .til{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='390' height='170' viewBox='0 0 390 170'><path d='M0 96H40V84H84V100H130V80H176V96H226V88H280V104H330V84H372V96H390V170H0Z' fill='%23000' fill-opacity='.1'/><path d='M4 138V93H70V138Z' fill='%23000' fill-opacity='.24'/><rect x='11' y='115' width='34' height='16' rx='2' fill='%23ffe2a6' fill-opacity='.5'/><rect x='50' y='115' width='13' height='23' rx='2' fill='%23000' fill-opacity='.3'/><path d='M4.0 99h11.0v8a5.5 5.5 0 0 1-11.0 0Z' fill='%23fff' fill-opacity='0.2'/><path d='M15.0 99h11.0v8a5.5 5.5 0 0 1-11.0 0Z' fill='%23fff' fill-opacity='0.62'/><path d='M26.0 99h11.0v8a5.5 5.5 0 0 1-11.0 0Z' fill='%23fff' fill-opacity='0.2'/><path d='M37.0 99h11.0v8a5.5 5.5 0 0 1-11.0 0Z' fill='%23fff' fill-opacity='0.62'/><path d='M48.0 99h11.0v8a5.5 5.5 0 0 1-11.0 0Z' fill='%23fff' fill-opacity='0.2'/><path d='M59.0 99h11.0v8a5.5 5.5 0 0 1-11.0 0Z' fill='%23fff' fill-opacity='0.62'/><path d='M76 138V97H134V138Z' fill='%23000' fill-opacity='.24'/><rect x='83' y='119' width='26' height='12' rx='2' fill='%23ffe2a6' fill-opacity='.5'/><rect x='114' y='119' width='13' height='19' rx='2' fill='%23000' fill-opacity='.3'/><path d='M76.0 103h11.6v8a5.8 5.8 0 0 1-11.6 0Z' fill='%23fff' fill-opacity='0.2'/><path d='M87.6 103h11.6v8a5.8 5.8 0 0 1-11.6 0Z' fill='%23fff' fill-opacity='0.62'/><path d='M99.2 103h11.6v8a5.8 5.8 0 0 1-11.6 0Z' fill='%23fff' fill-opacity='0.2'/><path d='M110.8 103h11.6v8a5.8 5.8 0 0 1-11.6 0Z' fill='%23fff' fill-opacity='0.62'/><path d='M122.4 103h11.6v8a5.8 5.8 0 0 1-11.6 0Z' fill='%23fff' fill-opacity='0.2'/><path d='M214 138V93H280V138Z' fill='%23000' fill-opacity='.24'/><rect x='221' y='115' width='34' height='16' rx='2' fill='%23ffe2a6' fill-opacity='.5'/><rect x='260' y='115' width='13' height='23' rx='2' fill='%23000' fill-opacity='.3'/><path d='M214.0 99h11.0v8a5.5 5.5 0 0 1-11.0 0Z' fill='%23fff' fill-opacity='0.2'/><path d='M225.0 99h11.0v8a5.5 5.5 0 0 1-11.0 0Z' fill='%23fff' fill-opacity='0.62'/><path d='M236.0 99h11.0v8a5.5 5.5 0 0 1-11.0 0Z' fill='%23fff' fill-opacity='0.2'/><path d='M247.0 99h11.0v8a5.5 5.5 0 0 1-11.0 0Z' fill='%23fff' fill-opacity='0.62'/><path d='M258.0 99h11.0v8a5.5 5.5 0 0 1-11.0 0Z' fill='%23fff' fill-opacity='0.2'/><path d='M269.0 99h11.0v8a5.5 5.5 0 0 1-11.0 0Z' fill='%23fff' fill-opacity='0.62'/><path d='M300 138V97H360V138Z' fill='%23000' fill-opacity='.24'/><rect x='307' y='119' width='28' height='12' rx='2' fill='%23ffe2a6' fill-opacity='.5'/><rect x='340' y='119' width='13' height='19' rx='2' fill='%23000' fill-opacity='.3'/><path d='M300.0 103h12.0v8a6.0 6.0 0 0 1-12.0 0Z' fill='%23fff' fill-opacity='0.2'/><path d='M312.0 103h12.0v8a6.0 6.0 0 0 1-12.0 0Z' fill='%23fff' fill-opacity='0.62'/><path d='M324.0 103h12.0v8a6.0 6.0 0 0 1-12.0 0Z' fill='%23fff' fill-opacity='0.2'/><path d='M336.0 103h12.0v8a6.0 6.0 0 0 1-12.0 0Z' fill='%23fff' fill-opacity='0.62'/><path d='M348.0 103h12.0v8a6.0 6.0 0 0 1-12.0 0Z' fill='%23fff' fill-opacity='0.2'/><path d='M164 138V90' stroke='%23000' stroke-opacity='.4' stroke-width='4'/><circle cx='164' cy='87' r='7' fill='%23ffe2a6' fill-opacity='.85'/><path d='M0 138H390V170H0Z' fill='%23000' fill-opacity='.24'/></svg>")}#scn[data-s=sav] .til{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='390' height='170' viewBox='0 0 390 170'><path d='M0 118L40 94 66 106 110 86 146 108 190 76 236 112 280 88 330 108 390 118V170H0Z' fill='%23000' fill-opacity='.16'/><path d='M190 76L175 88 186 86 192 92 199 86 204 87Z' fill='%23fff' fill-opacity='.5'/><path d='M190 77V60L204 65 190 69' fill='%23fb923c' stroke='%23fff' stroke-opacity='.9' stroke-width='1.8' stroke-linejoin='round'/><path d='M8 134Q70 128 110 122T164 106T187 84' fill='none' stroke='%23fff' stroke-opacity='.45' stroke-width='2' stroke-dasharray='1 6' stroke-linecap='round'/><path d='M0 138Q90 122 200 134T390 138V170H0Z' fill='%23000' fill-opacity='.22'/></svg>")}#scn[data-s=none] .til{background-image:none}
+#scn .halo{position:absolute;bottom:-14px;right:max(-30px,calc(50vw - 350px));width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,205,.34) 0 52%,rgba(255,240,205,.13) 53% 68%,transparent 69%)}#scn.two .halo{right:max(4px,calc(50vw - 316px))}#scn.no .halo{display:none}#scn[data-s=none] .halo{bottom:96px}
+#scn .snow{inset:0;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.4),#000 65%);mask-image:linear-gradient(90deg,rgba(0,0,0,.4),#000 65%)}#scn .snow i{opacity:.8;animation-name:snowbig}@keyframes snowbig{to{transform:translate(14px,420px)}}
+body::before{background:var(--hb)!important;transition:background-color .35s}
+:root:has(#app>.hero.neg){--hb:#a92832}
+.top h1{color:#fff}.gear,.gear.on{color:rgba(255,255,255,.88)}
+.tabs{border-color:rgba(255,255,255,.24)}.tabs button{color:rgba(255,255,255,.84)}.tabs button.on{color:#fff;border-color:#fff}
+.mn,.mn .mb{color:#fff}.mn .mb:active{background:rgba(255,255,255,.16)}.mp small{font-size:12.5px;font-weight:600;background:rgba(255,255,255,.2);border-radius:7px;padding:2px 7px;margin-left:8px}
+.hero,.hero.neg{background:none;border-radius:0;padding:2px 2px 52px;margin:0;position:relative}.hero:has(.hill){padding-bottom:14px}.hero .hw{line-height:1.4}.hero .pill{position:absolute;right:0;top:0;background:rgba(0,0,0,.24)}
+.hill{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:92px}.hill svg{display:block;width:100%;height:100%}.hill i{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--hb)}
+.hero .st.gr{margin:0 -2px -46px;padding:10px 2px 58px;border-image:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2)) fill 0//0 100vw}
+.fl{position:relative}
+
+/* Kattene. --k er størrelsen, top er kanten de sitter på. */
+#cat.home{--k:86px}#cat.home .c3,#syl .c3{color:rgba(255,255,255,.85)}
+#syl{--k:86px;position:absolute;margin-top:calc(var(--k)*-.985);width:var(--k);height:var(--k);padding:0;border:0;background:none;cursor:pointer;z-index:4}#syl .c3w{width:var(--k);height:var(--k)}#syl svg{display:block;width:var(--k);height:var(--k);overflow:visible}
+#syl.off{visibility:hidden;pointer-events:none}#syl.dn,#syl.up{z-index:-1}#syl.dn{transform:translateY(105%)}#syl.up{transition:transform .55s cubic-bezier(.2,1.2,.4,1)}
+
+/* Kort med ører */
+:root{--sylf:#343848}:root[data-theme=dark]{--sylf:#4a5066}
+.cc{position:relative;margin-top:40px;margin-bottom:32px;background:var(--fur);padding-bottom:24px}
+.cc.o{--fur:#ffc98f;--str:#ee8b3a;--tx:#33190a;--mu:#6b3d1c;--ac:#8a3a06;--in:#1f5b2c;--bd:#e9a767;padding-top:38px;color:var(--tx)}:root[data-theme=dark] .cc.o{--fur:#a3510f;--str:#74360a;--tx:#fff6ec;--mu:#ffe6cf;--ac:#fff;--in:#fff;--bd:#c97a3a}
+.cc.s{--fur:#2b2e3b;--tx:#fff;--mu:#d5d8e3;color:#fff}:root[data-theme=dark] .cc.s{--fur:#383d4f}
+.cc.o#guide{background:var(--fur)}.cc.o#guide .k{color:var(--mu)}.cc.o#guide .gf{border-color:var(--bd)}
+.cc .ear{position:absolute;left:14px;top:-27px;width:52px;height:42px}.cc .ear.r{left:auto;right:14px;transform:scaleX(-1)}.cc .ci{position:relative}
+.cc .tby{position:absolute;left:calc(50% - 40px);top:0;width:80px;height:23px}
+.cc .wh{position:absolute;left:-13px;top:52%;width:17px;height:2px;border-radius:2px;background:var(--mu);opacity:.6;transform:rotate(6deg);box-shadow:0 11px 0 var(--mu)}.cc .wh.rr{left:auto;right:-13px;transform:rotate(-6deg)}
+.cc .bow{position:absolute;left:calc(50% - 27px);bottom:-14px;width:54px;height:26px}.cc .ntg{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);background:#ffc833;color:#5c2a06;font-size:13px;font-weight:750;line-height:26px;padding:0 13px;border-radius:13px;box-shadow:0 0 0 2px #b9720a}
+.cc p{margin:6px 0 0;font-size:15.5px}.cc.s .b{margin-top:14px;background:#fff;color:#1c1f2a}
+.cc.fl{margin-top:0}.cc.fl .ear{display:none}
+.nap{display:block;width:150px;margin:26px auto 4px}
+
+
 /* Import */
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}.chips button{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;border:0;border-radius:12px;background:var(--fill);font-size:15px;line-height:1.2;text-align:left;cursor:pointer}.chips .av{width:auto;height:auto;background:none!important}.chips .skip{grid-column:1/-1;color:var(--mu)}
 .imb{max-height:46vh;overflow:auto;overscroll-behavior:contain}.imr{border-top:1px solid var(--bd);padding:12px 0}.imr .t1{display:flex;gap:10px;align-items:center;justify-content:space-between}.imr .t1 .c{flex:1;min-width:0;overflow-wrap:anywhere}.imr select{margin-top:8px}
@@ -177,8 +214,8 @@ label.c{display:flex;gap:11px;align-items:center;font-size:15px;min-height:30px}
 @keyframes wag{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(12deg)}}@keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}@keyframes bob{50%{transform:translateY(-2px)}}@keyframes snowf{to{transform:translate(8px,110px)}}@keyframes updin{from{transform:translateY(12px);opacity:0}}
 #app.go-r,#app>.mvr{animation:inR .24s cubic-bezier(.2,.8,.2,1) both}#app.go-l,#app>.mvl{animation:inL .24s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.snow{display:none}}
-</style></head><body><main id="app"></main>
-<nav id="nav"></nav><button id="cat" class="off" aria-label="Oliver, åpne sparetips" onclick="catTap()"><span></span></button><div id="sheet"></div>
+</style></head><body><div id="scn" aria-hidden="true"><i class="halo"></i><i class="til"></i><div class="sn"></div></div><main id="app"></main>
+<nav id="nav"></nav><button id="cat" class="off" aria-label="Oliver, åpne sparetips" onclick="catTap()"><span></span></button><button id="syl" class="off" aria-label="Sylvester, åpne månedsoppgjør" onclick="sylTap()"><span></span></button><div id="sheet"></div>
 <script>
 /* Sikkerhetsnett: egen liten script, uavhengig av hovedkoden. Viser gjenopprettingsskjerm hvis appen ikke starter. */
 window.recoverUI=function(why){if(document.getElementById('rcv'))return;var raw='',ak=[];try{ak=JSON.parse(localStorage.getItem('okonomi-auto'))||[]}catch(e){}try{raw=localStorage.getItem('okonomi-v1')||localStorage.getItem('okonomi-corrupt')||''}catch(e){}
@@ -200,13 +237,13 @@ const LOANC=['Huslån','Billån','Studielån'];
 const EXP=['Huslån','Billån','Studielån','Kommunale avgifter','Strøm','Forsikring','Dagligvarer','Transport','Internett','Helse','Underholdning','Klær','Elektronikk','Husholdningsvarer','Verktøy','Gaver','Regninger','Abonnement','Annet'];
 const SAV=['Nordnet','IPS','Pensjon','BSU','Sparekonto','Annet'];
 const TABS=[['ov','Oversikt'],['inc','Inntekter'],['exp','Utgifter'],['sav','Sparing'],['set','Innstillinger']];
-const VERSION='0.6';const BUILD='1798051373';
+const VERSION='0.6';const BUILD='1798203146';
 const themeSet=()=>{try{return localStorage.getItem('okonomi-theme')}catch(e){return null}},effTheme=()=>themeSet()||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('okonomi-theme',t)}catch(e){}render()}
 try{const t=localStorage.getItem('okonomi-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
 const dayS=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),nowM=()=>dayS().slice(0,7);
 function normS(d){const o=Object.assign({},d);['inc','exp','sav','yr','ar','goals','debt','dep'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});['bud','hist'].forEach(k=>{if(!o[k]||typeof o[k]!=='object')o[k]={}});o.fc=Object.assign({m:2000,y:20,r:7,sc:true},o.fc);return o}
-let S=normS({}),tab='ov',mon=nowM(),NOSAVE=false,saveErr=false;
+let S=normS({}),tab='ov',mon='',NOSAVE=false,saveErr=false;
 try{const r=localStorage.getItem('okonomi-v1');if(r){try{S=normS(JSON.parse(r))}catch(e){NOSAVE=true;try{localStorage.setItem('okonomi-corrupt',r)}catch(e2){}}}}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 /* Bytter ut alle data (import og gjenoppretting) */
@@ -303,12 +340,16 @@ const MN=m=>new Date(m+'-01T12:00:00').toLocaleDateString('nb-NO',{month:'short'
 const MNL=m=>new Date(m+'-01T12:00:00').toLocaleDateString('nb-NO',{month:'long'});
 const addM=(m,d)=>{const [y,mm]=m.split('-').map(Number),t=new Date(y,mm-1+d,1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')};
 function snapAll(){const m=nowM();S.hist[m]=Math.round(S.sav.reduce((t,x)=>t+(x.val||0),0));S.sav.forEach(x=>{x.h=x.h||[];const l=x.h.find(p=>p.m===m);if(l)l.v=x.val;else{x.h.push({m,v:x.val});x.h.sort((a,b)=>a.m<b.m?-1:1)}})}
+/* Kontoutskriften kommer først når måneden er over. Appen åpner derfor på forrige måned, med mindre du har ført
+ enkeltutgifter for hånd i inneværende måned, eller forrige måned er helt tom. */
+function startM(){const c=nowM(),p=addM(c,-1);return S.exp.some(i=>!i.rec&&i.month===c)||!(S.inc.some(i=>inM(i,p))||S.exp.some(i=>inM(i,p)))?c:p}
+const hasBank=m=>['inc','exp','dep'].some(k=>S[k].some(i=>i.rec===false&&i.month===m&&isBank(i)));
 const sum=a=>a.reduce((t,i)=>t+amtOf(i),0);
 const totSav=()=>S.sav.reduce((t,x)=>t+(x.val||0),0);
 const depOf=x=>x.dep>=0&&x.dep!==''&&x.dep!=null?x.dep:x.val||0;
 const totDep=()=>S.sav.reduce((t,x)=>t+depOf(x),0);
 function by(list,key){const m={};list.forEach(i=>m[i[key]]=(m[i[key]]||0)+amtOf(i));return Object.entries(m).sort((a,b)=>b[1]-a[1])}
-function monthBar(){return `<div class="mn"><button class="mb" aria-label="Forrige måned" onclick="shift(-1)">${svgI('chevron-left')}</button><label class="mp"><span>${cap(MNL(mon))} ${mon.slice(0,4)}</span><input type="month" aria-label="Velg måned" value="${mon}" onclick="try{this.showPicker()}catch(e){}" onchange="mon=this.value||mon;render()"></label><button class="mb" aria-label="Neste måned" onclick="shift(1)">${svgI('chevron-right')}</button></div>`}
+function monthBar(){return `<div class="mn"><button class="mb" aria-label="Forrige måned" onclick="shift(-1)">${svgI('chevron-left')}</button><label class="mp"><span>${cap(MNL(mon))} ${mon.slice(0,4)}${mon===nowM()?'<small>Pågår</small>':''}</span><input type="month" aria-label="Velg måned" value="${mon}" onclick="try{this.showPicker()}catch(e){}" onchange="mon=this.value||mon;render()"></label><button class="mb" aria-label="Neste måned" onclick="shift(1)">${svgI('chevron-right')}</button></div>`}
 function shift(d){dirOv=d>0?'go-r':'go-l';mon=addM(mon,d);render()}
 const depM=m=>S.dep.filter(i=>inM(i,m)).reduce((t,i)=>t+amtAt(i,m),0);
 const depPost=i=>S.sav.find(x=>x.id===i.sid);
@@ -352,15 +393,34 @@ function yearCard(){const y=mon.slice(0,4),nm=nowM(),ms=Array.from({length:12},(
  <div class="card"><div class="sh"><h2>Seks måneder til ${MNL(mon)}</h2></div><div class="k" style="display:flex;gap:16px;margin-bottom:6px"><span class="lh" style="gap:7px"><i style="width:11px;height:11px;border-radius:3px;background:var(--ci)"></i><span>Inntekter</span></span><span class="lh" style="gap:7px"><i style="width:11px;height:11px;border-radius:3px;background:var(--cf)"></i><span>Utgifter</span></span></div>${monthsChart()}</div>
  ${top.length?`<div class="card"><div class="sh"><h2>Hvor pengene gikk i ${y}</h2></div>${catBars(top,te,5)}</div>`:''}`}
 function ov(){return tabsH('otab',[['mnd','Måned'],['yr','År'],['fo','Formue']],otab)+(otab==='yr'?`<div class="mn"><button class="mb" aria-label="Forrige år" onclick="shift(-12)">${svgI('chevron-left')}</button><b>${mon.slice(0,4)}</b><button class="mb" aria-label="Neste år" onclick="shift(12)">${svgI('chevron-right')}</button></div>`+yearCard():otab==='fo'?ovWealth():ovMonth())}
+/* Kort med ører: oransje stripete er Oliver, svart med sløyfe er Sylvester */
+const EAR='<svg class="ear" viewBox="0 0 50 40" aria-hidden="true"><path d="M2 40Q4 14 10 3Q12 0 15 2.5Q34 14 47 40Z" fill="var(--fur)"/><path d="M11 36Q11 20 14.5 11Q26 20 33 36Z" fill="#f79aa5" fill-opacity=".75"/></svg>';
+const WHS='<i class="wh"></i><i class="wh rr"></i>';
+function ccard(k,h,id){if(S.guideOff)return `<div class="card"${id?` id="${id}"`:''}>${h}</div>`;
+ return `<div class="card cc ${k}"${id?` id="${id}"`:''}>${EAR}${EAR.replace('class="ear"','class="ear r"')}${WHS}${k==='o'?'<svg class="tby" viewBox="0 0 90 26" aria-hidden="true"><path d="M45 0V21M24 0L29 15M66 0L61 15" stroke="var(--str)" stroke-width="7" stroke-linecap="round"/></svg>':''}<div class="ci">${h}</div>${k==='s'?'<svg class="bow" viewBox="0 0 64 30" aria-hidden="true"><path d="M32 15L8 2.5Q3 1 3 6V24Q3 29 8 27.5ZM32 15L56 2.5Q61 1 61 6V24Q61 29 56 27.5Z" fill="#dc2f36"/><rect x="25.5" y="8.5" width="13" height="13" rx="4.5" fill="#a91d26"/></svg>':'<span class="ntg" aria-hidden="true">Oliver</span>'}</div>`}
+/* Sylvester gjør opp måneden: han ber om utskriften når den er klar, og sier fra når noe sprekker */
+function sylCard(){const c=nowM(),nm=cap(MNL(mon)),any=S.exp.some(i=>!i.rec&&i.month===mon);if(any||mon>c||!(S.inc.length||S.exp.length))return '';
+ if(mon===c){const n=addM(c,1),p=addM(c,-1);return ccard('s',`<h2>${nm} pågår fortsatt</h2><p>Bare faste poster er med så langt. Kontoutskriften kan du laste opp fra 1. ${MNL(n)}.</p><button class="b" onclick="shift(-1)">Se ${MNL(p)}</button>`)}
+ return ccard('s',`<h2>${nm} er klar for oppgjør</h2><p>Last opp kontoutskriften, så sorterer jeg postene og sier fra om noe sprakk.</p><button class="b" onclick="openImport()">Last opp kontoutskrift</button>`)}
+function sylSheet(){const c=nowM(),ms=[1,2,3,4].map(k=>addM(c,-k)).filter(m=>S.exp.some(i=>inM(i,m))||S.inc.some(i=>inM(i,m))||m===addM(c,-1)),o=over();
+ const st=m=>hasBank(m)?['Importert','in']:S.exp.some(i=>!i.rec&&i.month===m)?['Ført for hånd','k']:['Mangler utskrift','old'];
+ sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><div class="imq"><div class="gh">${syl(o.length?'w':'')}<div class="gi"><div class="gname">Sylvester</div><div class="gsub">Regnskapsføreren. Holder orden på det som er brukt.</div></div></div></div>
+ <h3>Månedsoppgjør</h3>${ms.map(m=>{const [t,k]=st(m),[a,b]=monthSums(m);return `<button class="fr" onclick="closeSheet();mon='${m}';tab='ov';otab='mnd';render();scrollTo(0,0)"><span>${cap(MNL(m))} ${m.slice(0,4)}<small class="${k}">${t}</small></span><b>${kr(a-b-depM(m))}</b></button>`}).join('')}
+ <h3>Budsjett i ${MNL(mon)}</h3><p class="k" style="margin:2px 0 0">${o.length?'Over budsjett: '+o.map(esc).join(', ')+'.':Object.values(S.bud).some(v=>v>0)?'Alt er innenfor budsjettet.':'Du har ikke satt noe budsjett ennå.'}</p>
+ <div class="stk"><button class="b" onclick="openImport()">Importer kontoutskrift</button><button class="b b2" onclick="closeSheet();tab='exp';etab='bud';render();scrollTo(0,0)">Åpne budsjettet</button></div></div>`)}
+/* Nederst sover de i lag */
+const NAP=()=>S.guideOff?'':`<svg class="nap" viewBox="0 0 150 86" role="img" aria-label="Oliver og Sylvester sover"><ellipse cx="75" cy="79" rx="62" ry="5" fill="#000" opacity=".09"/>
+ <g><path d="M14 58Q12 26 46 24Q78 24 82 56Q83 78 50 78Q16 79 14 58Z" fill="#fb923c"/><path d="M30 29l5 12M43 25l2 12M57 26l-2 11" stroke="#d2570f" stroke-width="4" stroke-linecap="round"/><path d="M22 50L20 33L33 42ZM51 43L62 34L61 51Z" fill="#fb923c"/><ellipse cx="41" cy="58" rx="21" ry="16.5" fill="#fda75c"/><path d="M41 43v6M34 44l1.5 5M48 44l-1.5 5" stroke="#d2570f" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="41" cy="66" rx="9" ry="6" fill="#ffe3c4"/><path d="M27 58q4 3.5 8 0M47 58q4 3.5 8 0M41 64v2.5" stroke="#7c2d12" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M39 62h4l-2 2.2z" fill="#e5677d"/><path d="M18 73Q46 84 74 72" stroke="#f97f22" stroke-width="9" fill="none" stroke-linecap="round"/></g>
+ <g><path d="M136 58Q138 26 104 25Q72 25 69 56Q68 78 100 78Q134 79 136 58Z" fill="var(--sylf)"/><path d="M92 50L91 33L104 42ZM121 43L132 34L131 51Z" fill="var(--sylf)"/><ellipse cx="111" cy="58" rx="21" ry="16.5" fill="var(--sylf)"/><path d="M111 47Q113 55 120 61Q124 73 111 74Q98 73 102 61Q109 55 111 47Z" fill="#fff"/><path d="M95 57q4 3.5 8 0M119 57q4 3.5 8 0" stroke="#cfd3e0" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M109 62h4l-2 2.2z" fill="#e5677d"/><path d="M111 64v2.5" stroke="#444" stroke-width="1.6"/><path d="M132 73Q106 84 78 73" stroke="var(--sylf)" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="79" cy="73.5" r="4.5" fill="#fff"/></g></svg>`;
 function ovMonth(){const i=S.inc.filter(inMon),e=S.exp.filter(inMon),te=sum(e),yy=mon.slice(0,4),nm0=nowM(),ov_=over();
  const dep=S.yr.filter(e=>String(e.year)===yy).reduce((t,e)=>t+e.amt,0)+Array.from({length:12},(_,k)=>yy+'-'+String(k+1).padStart(2,'0')).filter(m=>m<=nm0).reduce((t,m)=>t+depM(m),0);
  return `${monthBar()}${leftCard(i,e)}
  ${dblCard()}
- ${ov_.length?`<div class="card al"><h2 class="ex">Over budsjett</h2><div class="k" style="margin-top:2px">${ov_.map(esc).join(', ')} i ${MNL(mon)}</div><button class="lk" style="margin:4px 0 -8px" onclick="tab='exp';etab='bud';render();scrollTo(0,0)">Se budsjettet</button></div>`:''}
+ ${ov_.length?ccard('s',`<h2>Over budsjett</h2><p>${ov_.map(esc).join(', ')} gikk over i ${MNL(mon)}.</p><button class="b" onclick="tab='exp';etab='bud';render();scrollTo(0,0)">Se budsjettet</button>`):sylCard()}
  ${guideCard()}
  ${S.sav.length||dep?`<div class="card st"><button onclick="otab='fo';render();scrollTo(0,0)"><span>Total sparing</span><b>${kr(totSav())}</b></button><button onclick="tab='sav';stab='dep';render();scrollTo(0,0)"><span>Satt inn i ${yy}</span><b>${kr(dep)}</b></button></div>`:''}
  ${e.length?`<div class="card"><div class="sh"><h2>Utgifter</h2><span class="k">${kr(te)}</span></div>${catBars(by(e,'cat'),te,5)}</div>`:''}
- ${compareCard()}${cutCard()}`}
+ ${compareCard()}${cutCard()}${NAP()}`}
 function ovWealth(){const ts=totSav(),dt=S.debt.reduce((t,d)=>t+dmine(d).bal,0),nf=ts-dt;
  return `<section class="hero"><div class="k">${S.debt.length?'Nettoformue':'Total sparing'}</div><div class="big">${big(nf)}</div>${S.debt.length?'<div class="k">Sparing minus gjeld. Boligens verdi er ikke med.</div>':''}</section>
  <div class="card"><button class="fr" onclick="tab='sav';stab='post';render();scrollTo(0,0)"><span>Sparing</span><b>${kr(ts)}</b></button><button class="fr" onclick="tab='sav';stab='debt';render();scrollTo(0,0)"><span>Gjeld</span><b>${kr(dt)}</b></button></div>
@@ -377,11 +437,11 @@ function swMore(i){const d=depOf(i),g=(i.val||0)-d,pc=d>0?' ('+(g>=0?'+':'−')+
  return `${i.note?`<div><span>Notat</span><span style="text-align:right">${esc(i.note)}</span></div>`:''}<div><span>Innskutt</span><span>${kr(d)}</span></div><div><span>Avkastning</span><b style="color:${col};font-weight:600">${g>0?'+':g<0?'−':''}${kr(Math.abs(g))}${pc}</b></div>${ar!==null?`<div><span>Avkastning per år</span><b style="color:var(--${ar>=0?'in':'ex'});font-weight:600">ca ${fp1(ar)}</b></div>`:''}${i.h&&i.h.length>=2?`<div style="display:block"><span style="display:block;margin-bottom:2px">Utvikling</span>${spark(i.h.map(p=>p.v))}</div>`:''}${i.upd?`<div><span>Oppdatert</span><span>${new Date(i.upd).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})}</span></div>`:''}`}
 function settings(){const t=effTheme(),B=bk(),nr=Object.keys(B.rules).length,al=autoList();
  return `<div class="card"><div class="sh"><h2>Utseende</h2></div><div class="seg" style="margin:0 0 6px"><button class="${t==='light'?'on':''}" onclick="setTheme('light')">Lys</button><button class="${t==='dark'?'on':''}" onclick="setTheme('dark')">Mørk</button></div>
- <label class="tg"><span>Oliver, spareguiden<small>Viser sparetips på Oversikt</small></span><input type="checkbox" ${S.guideOff?'':'checked'} onchange="setGuide(this.checked)"></label>
- ${S.guideOff?'':`<label class="tg"><span>Oliver går med deg<small>Rusler rundt på sidene du er inne på</small></span><input type="checkbox" ${S.walkOff?'':'checked'} onchange="setWalk(this.checked)"></label>`}
- <label class="tg"><span>Julekåpe og nisselue på Oliver<small>I desember og til 6. januar</small></span><input type="checkbox" ${S.xmasOff?'':'checked'} onchange="setXmas(this.checked)"></label>
+ <label class="tg"><span>Oliver og Sylvester<small>Kattene på sidene, og tips på Oversikt</small></span><input type="checkbox" ${S.guideOff?'':'checked'} onchange="setGuide(this.checked)"></label>
+ ${S.guideOff?'':`<label class="tg"><span>Oliver rusler rundt<small>Av: han sitter i ro øverst på siden</small></span><input type="checkbox" ${S.walkOff?'':'checked'} onchange="setWalk(this.checked)"></label>`}
+ <label class="tg"><span>Juleklær og snø<small>I desember og til 6. januar</small></span><input type="checkbox" ${S.xmasOff?'':'checked'} onchange="setXmas(this.checked)"></label>
  <button class="b b2" style="margin-top:6px" onclick="olSheet('skole')">Åpne Olivers spareskole</button></div>
- <div class="card"><div class="sh"><h2>Bank</h2></div><div class="k" style="margin-bottom:14px">Last opp en fil fra nettbanken, så sorterer Oliver postene.${nr?` Han husker ${nr} ${nr===1?'sted':'steder'} du har sortert.`:''}</div><div class="stk" style="margin:0"><button class="b" onclick="openImport()">Importer kontoutskrift</button><button class="b b2" onclick="openAr()">Importer årsoppgave</button>${Object.keys(B.ids).length?`<button class="b b2" onclick="confirmDel('',()=>{bk().ids={};save();render()},'Nullstille importhistorikk?','Oliver glemmer hvilke transaksjoner som er importert, så du kan importere samme utskrift på nytt. Poster du har lagt inn berøres ikke.','Nullstill')">Nullstill importhistorikk</button>`:''}${nr?`<button class="b b2" onclick="confirmDel('',()=>{bk().rules={};save();render()},'Glemme alle valg?','Oliver spør igjen neste gang han ser de samme stedene. Allerede importerte poster beholdes.','Glem')">Glem valgene</button>`:''}</div></div>
+ <div class="card"><div class="sh"><h2>Bank</h2></div><div class="k" style="margin-bottom:14px">Last opp en fil fra nettbanken, så sorterer Sylvester postene.${nr?` Han husker ${nr} ${nr===1?'sted':'steder'} du har sortert.`:''}</div><div class="stk" style="margin:0"><button class="b" onclick="openImport()">Importer kontoutskrift</button><button class="b b2" onclick="openAr()">Importer årsoppgave</button>${Object.keys(B.ids).length?`<button class="b b2" onclick="confirmDel('',()=>{bk().ids={};save();render()},'Nullstille importhistorikk?','Sylvester glemmer hvilke transaksjoner som er importert, så du kan importere samme utskrift på nytt. Poster du har lagt inn berøres ikke.','Nullstill')">Nullstill importhistorikk</button>`:''}${nr?`<button class="b b2" onclick="confirmDel('',()=>{bk().rules={};save();render()},'Glemme alle valg?','Sylvester spør igjen neste gang han ser de samme stedene. Allerede importerte poster beholdes.','Glem')">Glem valgene</button>`:''}</div></div>
  <div class="card"><div class="sh"><h2>Sikkerhetskopi</h2></div><div class="k" style="margin-bottom:14px">Dataene ligger bare på denne enheten og forsvinner hvis du tømmer nettleserdata. Lagre en fil jevnlig. ${localStorage.getItem('okonomi-lastfile')?'Sist lagret '+new Date(+localStorage.getItem('okonomi-lastfile')).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})+'.':'<b>Du har aldri lagret en fil.</b>'}</div>
  <div class="stk" style="margin:0 0 6px"><button class="b" onclick="backupFile()">Lagre som fil</button><label class="b b2">Hent fra fil<input type="file" accept=".json,application/json" style="display:none" onchange="impFile(this)"></label></div>
  <details style="padding:12px 0;border-bottom:1px solid var(--bd)"><summary><span>Automatiske kopier</span><span class="k">${al.length}</span></summary><p class="k">Appen tar en kopi hver dag du bruker den, og før import og gjenoppretting. De ti siste beholdes.</p>${al.map((e,i)=>`<div class="fb"><span>${new Date(e.t).toLocaleDateString('nb-NO',{day:'numeric',month:'short'})} kl. ${new Date(e.t).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})}${e.why?`<small class="k" style="display:block">${esc(e.why)}</small>`:''}</span><button class="lk" onclick="restoreAuto(${i})">Gjenopprett</button></div>`).join('')||'<div class="k">Ingen kopier ennå.</div>'}</details>
@@ -399,6 +459,7 @@ function imp(){impT(document.getElementById('bk').value)}
 function depForm(){return `<form onsubmit="add(event,'dep')">
  ${fld('Sparepost',`<select name="sid">${S.sav.map(p=>`<option value="${p.id}">${esc(p.name||p.type)}${p.name?' ('+esc(p.type)+')':''}</option>`).join('')}</select>`)}
  ${fld('Beløp (kr)','<input name="amt" type="number" inputmode="decimal" step="any" min="0" required>')}
+ ${fld('Måned',`<input name="mnd" type="month" value="${mon}" required>`)}
  ${fld('Notat (valgfritt)','<input name="note">')}
  <label class="c"><input type="checkbox" name="rec"> Fast hver måned</label>
  <button class="b">Legg til innskudd</button></form>`}
@@ -409,6 +470,7 @@ function formHtml(k){if(k==='dep')return S.sav.length?depForm():'<div class="em"
  ${fld(isS?'Type':'Kategori',`<select name="cat" onchange="catCh(this)">${cats.map(c=>`<option ${c===c0?'selected':''}>${c}</option>`).join('')}</select>`)}
  ${fld(isS?'Navn (valgfritt)':'Beskrivelse (valgfritt)',`<input name="name" ${isS?'placeholder="F.eks. Aksjefond"':''}>`)}
  ${isS?fld('Satt inn hittil (kr, valgfritt)',`<input name="dep" ${N}>`)+fld('Startet å spare (valgfritt)','<input name="start" type="month">','Brukes til å regne ut avkastning per år.'):''}
+ ${isS?'':fld('Måned',`<input name="mnd" type="month" value="${mon}" required>`)}
  ${k==='exp'?`<div class="pdl" style="display:none">${fld('Betalingsdato',`<input name="pd" type="date" value="${mon===nowM()?dayS():mon+'-01'}">`,'Senker gjelden fra denne datoen.')}</div>`:''}
  ${fld('Notat (valgfritt)','<input name="note">')}
  ${isS?'':'<label class="c"><input type="checkbox" name="rec"> Fast hver måned</label>'}
@@ -642,7 +704,9 @@ function pigSvg(mood){const w=mood==='w',g=mood==='g',x=xmas(),H=pigHead(mood);
  ${x?'':'<circle cx="70" cy="12" r="7" fill="#fbbf24"/><circle cx="70" cy="12" r="4.5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>'}</svg>`}
 /* Oliver: en 3D-modell tegnet som tegnefilm (flate farger, to toner, omriss) i sanntid med WebGL. Virker ikke WebGL, brukes tegningen (pigSvg). */
 const O3=(()=>{
-const FS=`precision highp float;uniform float N,ST;uniform mat3 BM,HM;uniform vec3 B,BR,H,C,CN,L[12],T[5];uniform vec2 LR,EA;uniform vec4 E;uniform vec3 M;
+const FS=`precision highp float;
+#define XC (M.z>.5&&KI<.5)
+uniform float N,ST,KI;uniform mat3 BM,HM;uniform vec3 B,BR,H,C,CN,L[12],T[5];uniform vec2 LR,EA;uniform vec4 E;uniform vec3 M;
 float el(vec3 p,vec3 r){float k=length(p/r);return k*(k-1.)/max(length(p/(r*r)),1e-4);}
 float cp(vec3 p,vec3 a,vec3 b,float r,float s){vec3 q=p-a,d=b-a;float h=clamp(dot(q,d)/dot(d,d),0.,1.);return length(q-d*h)-mix(r,s,h);}
 float sm(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
@@ -664,8 +728,8 @@ vec2 map(vec3 p){
   if(M.z>.5){vec3 b=q-vec3(0.,.185,-.005);r=mn(r,vec2(length(vec2(length(b.xz*vec2(1.,1.12))-.178,b.y))-.047,9.));
    float c=cp(q,vec3(0.,.2,0.),vec3(.085,.36,-.02),.168,.095);c=sm(c,cp(q,vec3(.085,.36,-.02),vec3(.23,.35,.03),.095,.04),.05);r=mn(r,vec2(c,8.));r=mn(r,vec2(length(q-vec3(.265,.315,.05))-.058,9.));}
  }else r=mn(r,vec2(hb+.02,4.));
- vec3 c=p-C;float y=dot(c,CN);r=mn(r,vec2(length(vec2(length(c-CN*y)-(M.z>.5?.16:.178),y))-(M.z>.5?.048:.03),M.z>.5?9.:7.));
- vec3 f=normalize(vec3(0.,0.,1.)-CN*CN.z),g=c-f*.19+CN*.062;vec3 bx=abs(vec3(g.x,dot(g,CN),dot(g,f)))-vec3(.088,.026,.004);r=mn(r,vec2(length(max(bx,0.))-.018,10.));
+ vec3 c=p-C;float y=dot(c,CN);r=mn(r,vec2(length(vec2(length(c-CN*y)-(XC?.16:.178),y))-(XC?.048:.03),XC||KI>.5?9.:7.));
+ vec3 f=normalize(vec3(0.,0.,1.)-CN*CN.z),g=c-f*.19+CN*.062;vec3 bx=abs(vec3(g.x,dot(g,CN),dot(g,f)))-vec3(.088,.026,.004);if(KI<.5)r=mn(r,vec2(length(max(bx,0.))-.018,10.));else{g=c-f*.2+CN*.012;vec3 b=vec3(abs(g.x),dot(g,CN),dot(g,f)*1.7);r=mn(r,vec2(min(cp(b,vec3(.03,0.,0.),vec3(.092,0.,0.),.016,.048),length(b)-.03)*.62,10.));}
  return r;}
 vec3 nor(vec3 p){vec2 e=vec2(.0022,-.0022);return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
 float band(float v,float w){return smoothstep(w,w+.22,sin(v));}
@@ -675,20 +739,21 @@ void main(){
  vec3 ro=BM*(vec3(uv.x,0.,0.)+up*uv.y-fw*2.),rd=BM*fw;
  const float W0=.0165;float t=.9,px=1.6/N,near=1.,pd=1.,ed=1.;vec2 h=vec2(1.);bool hit=false;
  for(int i=0;i<64;i++){h=map(ro+rd*t);near=min(near,h.x);if(h.x>pd&&pd<W0+px)ed=min(ed,pd);pd=h.x;if(h.x<.0012){hit=true;break;}t+=h.x*.8;if(t>3.2)break;}
- const vec3 INK=vec3(.36,.145,.05);
+ vec3 INK=KI>.5?vec3(.055,.06,.09):vec3(.36,.145,.05);
  if(!hit){float o=1.-smoothstep(W0-px*.6,W0+px*.6,near);gl_FragColor=vec4(INK*o,o);return;}
  vec3 p=ro+rd*t,n=nor(p),q=HM*(p-H);float id=h.y;
- vec3 F=vec3(1.,.615,.27),S=vec3(.9,.43,.13),W=vec3(1.,.925,.82),RD=vec3(.9,.2,.2),c=F;float sp=.12,gl=9.;
+ vec3 F=vec3(1.,.615,.27),S=vec3(.9,.43,.13),W=vec3(1.,.925,.82),RD=vec3(.9,.2,.2),c;if(KI>.5){F=vec3(.215,.225,.29);S=F;W=vec3(.985,.985,1.);}c=F;float sp=.12,gl=9.;
  if(id<1.5){float s=mix(p.y*40.,p.z*31.,ST);float bl=mix(smoothstep(.13,.07,abs(p.x))*step(0.,p.z),smoothstep(B.y-.05,B.y-.11,p.y),ST);c=mix(F,S,band(s,.25)*(1.-bl));c=mix(c,W,bl);
-  if(M.z>.5){float v=mix((p.y-.27)/.2,(p.z+.08)/.23,ST),av=abs(v);if(av<1.||(ST<.5&&v>0.)){c=RD;if(abs(v+.1)<.13)c=vec3(.13,.14,.18);if(v<-.72||(ST>.5&&av>.78))c=vec3(.97);}}}
- else if(id<2.5){c=mix(F,S,band(p.y*46.+1.,.45)*smoothstep(.07,.1,p.y));c=mix(c,W,smoothstep(.075,.05,p.y));}
+  if(XC){float v=mix((p.y-.27)/.2,(p.z+.08)/.23,ST),av=abs(v);if(av<1.||(ST<.5&&v>0.)){c=RD;if(abs(v+.1)<.13)c=vec3(.13,.14,.18);if(v<-.72||(ST>.5&&av>.78))c=vec3(.97);}}}
+ else if(id<2.5){c=mix(F,S,band(p.y*46.+1.,.45)*smoothstep(.07,.1,p.y));c=mix(c,W,smoothstep(.075,.05,p.y-KI*.03));}
  else if(id<3.5){c=mix(F,S,band(p.y*36.+p.x*22.+p.z*18.,.1));}
  else if(id<4.5){float ax=abs(q.x);
   float st=smoothstep(.02,.012,abs(q.x))*step(.09,q.y)+smoothstep(.02,.012,abs(ax-.075-(q.y-.1)*.22))*step(.115,q.y);
   st+=step(.19,ax)*(smoothstep(.017,.01,abs(q.y+.035-ax*.12))+smoothstep(.017,.01,abs(q.y+.105-ax*.1)))*step(-.12,q.z);
   if(q.z<-.05)st+=band(q.y*36.,.4);c=mix(F,S,clamp(st,0.,1.));
   float mz=length((q-vec3(0.,-.115,.23))/vec3(.115,.082,.12));c=mix(c,W,smoothstep(1.05,.85,mz));
-  c=mix(c,vec3(1.,.93,.84),.55*smoothstep(.115,.095,length((vec2(ax,q.y)-vec2(.115,.02))*vec2(1.,.86)))*step(.1,q.z));
+  if(KI>.5&&q.z>.05)c=mix(c,W,smoothstep(.008,-.008,abs(q.x)-.018-max(0.,.1-q.y)*.3)*step(q.y,.16)*step(-.12,q.y));
+  c=mix(c,vec3(1.,.93,.84),(1.-KI)*.55*smoothstep(.115,.095,length((vec2(ax,q.y)-vec2(.115,.02))*vec2(1.,.86)))*step(.1,q.z));
   vec2 ie=vec2(ax-.2-(q.y-.18)*.25,q.y-.2);if(q.z>.0&&q.y>.14)c=mix(c,vec3(1.,.66,.68),smoothstep(1.,.75,length(ie/vec2(.052,.1))));
   if(q.z>.12){float m=1.;vec2 u=vec2(ax,q.y);
    if(M.x>.5)m=q.y>-.165?abs(length(q.xy-vec2(0.,-.175))-.048):1.;else if(q.y<-.088)m=abs(length(u-vec2(.034,-.088))-.034);
@@ -698,15 +763,15 @@ void main(){
    if(E.w>.02)c=mix(vec3(.45,.08,.1),c,smoothstep(.82,1.,length((q.xy-vec2(0.,-.115-.035*E.w))/vec2(.03+.022*E.w,.012+.048*E.w))));
    if(M.y>.5)c=mix(c,vec3(1.,.5,.48),.5*smoothstep(1.,.3,length((u-vec2(.195,-.075))/vec2(.045,.03))));}}
  else if(id<5.5){float s=sign(q.x);vec2 u=vec2(q.x-s*.115,q.y-.012);vec2 g=u-E.yz*vec2(.02,.018);c=vec3(.99);
-  float ir=length(g/vec2(.05,.063));c=mix(c,mix(vec3(.72,.83,.36),vec3(.36,.52,.16),smoothstep(.35,1.,ir)),smoothstep(1.,.92,ir));
+  float ir=length(g/vec2(.05,.063));c=mix(c,mix(mix(vec3(.72,.83,.36),vec3(1.,.86,.34),KI),mix(vec3(.36,.52,.16),vec3(.82,.55,.08),KI),smoothstep(.35,1.,ir)),smoothstep(1.,.92,ir));
   c=mix(c,vec3(.05,.05,.07),smoothstep(1.,.88,length(g/vec2(.026,.05))));c=mix(c,vec3(.25,.1,.03),smoothstep(.88,1.,length(u/vec2(.066,.079))));
-  sp=.0;float lid=mix(.09,-.036-u.x*u.x*-6.,E.x)+(M.x>.5?-.022-u.x*s*.28:0.);if(u.y>lid||E.x>.93)c=mix(vec3(1.,.72,.44),vec3(.36,.14,.04),smoothstep(.013,.006,abs(u.y-lid-.004)));
+  sp=.0;float lid=mix(.09,-.036-u.x*u.x*-6.,E.x)+(M.x>.5?-.022-u.x*s*.28:0.);if(u.y>lid||E.x>.93)c=mix(mix(vec3(1.,.72,.44),F,KI),mix(vec3(.36,.14,.04),vec3(.8),KI),smoothstep(.013,.006,abs(u.y-lid-.004)));
   else{c=mix(c,vec3(1.),smoothstep(.0165,.011,length(u-vec2(.02,.03))));c=mix(c,vec3(1.),.7*smoothstep(.009,.005,length(u-vec2(-.018,-.024))));}}
  else if(id<6.5){c=vec3(.96,.45,.5);sp=.5;gl=20.;}
  else if(id<7.5){c=RD;sp=.35;gl=24.;}
  else if(id<8.5){c=RD;}
  else if(id<9.5){c=vec3(1.,.99,.97);sp=0.;}
- else{c=vec3(1.,.77,.2);sp=.8;gl=30.;}
+ else if(KI>.5){c=RD;}else{c=vec3(1.,.77,.2);sp=.8;gl=30.;}
  vec3 l=BM*normalize(vec3(-.45,.85,.62)),v=-rd;float d=dot(n,l);
  float oc=clamp((map(p+n*.09).x)/.09,0.,1.);
  float lit=smoothstep(-.1,.02,d)*smoothstep(.3,.5,oc);if(id>4.5&&id<5.5)lit=1.;
@@ -720,7 +785,7 @@ function init(){cv=document.createElement('canvas');gl=cv.getContext('webgl',{al
  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o},P=gl.createProgram();
  gl.attachShader(P,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));gl.useProgram(P);
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
- U={};['N','ST','BM','HM','B','BR','H','C','CN','L','T','LR','EA','E','M'].forEach(n=>U[n]=gl.getUniformLocation(P,n));cv.width=cv.height=320;
+ U={};['N','ST','KI','BM','HM','B','BR','H','C','CN','L','T','LR','EA','E','M'].forEach(n=>U[n]=gl.getUniformLocation(P,n));cv.width=cv.height=320;
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();bad=true});cv.addEventListener('webglcontextrestored',()=>{try{bad=!init()}catch(x){bad=true}});return true}
 let ok=false;try{ok=init()}catch(e){console.warn('Oliver 3D:',e.message)}
 const mix=(a,b,t)=>a+(b-a)*t,mx3=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t)),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
@@ -743,7 +808,7 @@ function step(el,now){let s=el._s;if(!s){s=el._s={t:now,st:0,yaw:0,hy:0,hp:0,hr:
  if(sleepy){hp=.3;hr=.1}e('lk',A==='lick'?env:0,14);e('mo',A==='yawn'?env:A==='lick'?env*(.25+.25*Math.sin(T*9)):0,12);e('hy',hy,dir?9:5);e('hp',hp,8);e('hr',hr,8);e('gx',gx,10);e('gy',gy,10);
  let hop=0;if(s.hop>=0){const h=(now-s.hop)/420;if(h>=1){s.hop=-1;s.sq=1}else hop=Math.sin(h*3.14159)*.24}
  s.v={T,blink:Math.max(blink,s.sl,A==='lick'?env*.55:0),ear,hop};return s}
-function draw(el,s,m,xm){const v=s.v,st=s.st*s.st*(3-2*s.st),T=v.T,am=cl(s.sp/1.3,0,1)*st,br=Math.sin(T*(s.sl>.5?1.5:2.3)),bob=Math.abs(Math.sin(s.ph))*.022*am,sq=Math.sin(s.sq*3.14159)*.05,hop=v.hop;
+function draw(el,s,m,xm){const SY=el.dataset.k==='s',v=s.v,st=s.st*s.st*(3-2*s.st),T=v.T,am=cl(s.sp/1.3,0,1)*st,br=Math.sin(T*(s.sl>.5?1.5:2.3)),bob=Math.abs(Math.sin(s.ph))*.022*am,sq=Math.sin(s.sq*3.14159)*.05,hop=v.hop;
  const Y=y=>y*(1-sq)+hop;
  const B=mx3([0,.245,-.03],[0,.305+bob,-.06],st),BR=mx3([.2+br*.004+sq*.2,.255*(1-sq),.195+br*.006],[.165,.158,.325],st);B[1]=Y(B[1]);
  const H=mx3([0,.6-s.sl*.07+br*.004,.075+s.sl*.04],[0,.565+bob*.6+Math.sin(s.ph*2)*.008*am,.3],st);H[1]=Y(H[1]);
@@ -763,23 +828,26 @@ function draw(el,s,m,xm){const v=s.v,st=s.st*s.st*(3-2*s.st),T=v.T,am=cl(s.sp/1.
  const HM=[ax[0],ay[0],az[0],ax[1],ay[1],az[1],ax[2],ay[2],az[2]];
  const css=el.clientWidth||92,px=Math.min(320,Math.round(css*Math.min(devicePixelRatio||1,3)*q));if(el.width!==px){el.width=el.height=px}
  gl.viewport(0,0,px,px);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,px,px);
- gl.uniform1f(U.N,px);gl.uniform1f(U.ST,st);gl.uniformMatrix3fv(U.BM,false,BM);gl.uniformMatrix3fv(U.HM,false,HM);gl.uniform3fv(U.B,B);gl.uniform3fv(U.BR,BR);gl.uniform3fv(U.H,H);gl.uniform3fv(U.C,C);gl.uniform3fv(U.CN,CN);gl.uniform3fv(U.L,L);gl.uniform3fv(U.T,Q);
+ gl.uniform1f(U.N,px);gl.uniform1f(U.ST,st);gl.uniform1f(U.KI,SY?1:0);gl.uniformMatrix3fv(U.BM,false,BM);gl.uniformMatrix3fv(U.HM,false,HM);gl.uniform3fv(U.B,B);gl.uniform3fv(U.BR,BR);gl.uniform3fv(U.H,H);gl.uniform3fv(U.C,C);gl.uniform3fv(U.CN,CN);gl.uniform3fv(U.L,L);gl.uniform3fv(U.T,Q);
  gl.uniform2f(U.LR,.068,mix(.118,.088,st));gl.uniform2f(U.EA,s.es?0:v.ear,s.es?v.ear:0);gl.uniform4f(U.E,v.blink,s.gx,s.gy,s.mo);gl.uniform3f(U.M,m==='w'?1:0,m==='g'?1:0,xm?1:0);gl.drawArrays(gl.TRIANGLES,0,3);
  const g=el.getContext('2d'),k=px/1.6,ox=px/2,oy=px*(1.52/1.6);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,px,px);
  const sc=1-hop*1.6,sg=g.createRadialGradient(0,0,0,0,0,1);sg.addColorStop(0,'rgba(20,12,5,.34)');sg.addColorStop(.55,'rgba(20,12,5,.2)');sg.addColorStop(1,'rgba(20,12,5,0)');
  g.save();g.translate(ox+(st*Math.sin(s.yaw)*.02)*k,oy-.012*k);g.scale(mix(.36,.46,st)*sc*k,.06*sc*k);g.fillStyle=sg;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();
  g.drawImage(cv,0,cv.height-px,px,px,0,0,px,px);
  const pj=p=>{const X=p[0]*c+p[2]*n,Z=-p[0]*n+p[2]*c;return [ox+X*k,oy-(p[1]*.9916-Z*.1296)*k,Z]},hd=q=>H.map((h,i)=>h+ax[i]*q[0]+ay[i]*q[1]+az[i]*q[2]);
- g.lineCap='round';g.lineWidth=Math.max(.8,.0105*k);g.strokeStyle='#7a3a14';
+ g.lineCap='round';g.lineWidth=Math.max(.8,.0105*k);g.strokeStyle=SY?'#c9ccd8':'#7a3a14';
  [-1,1].forEach(d=>[0,1].forEach(i=>{const o=pj(hd([d*.1,-.085-i*.03,.245])),q=pj(hd([d*.33,-.055-i*.075,.2]));if(q[2]<pj(H)[2]-.05)return;g.beginPath();g.moveTo(o[0],o[1]);g.quadraticCurveTo((o[0]+q[0])/2,(o[1]+q[1])/2-.012*k,q[0],q[1]);g.stroke()}));
- const f=Math.cos(s.yaw);if(st<.3&&css>=80&&s.lk<.1){const t=pj([C[0],C[1]-.062*CN[1]-.19*CN[2],C[2]+.19*CN[1]-.062*CN[2]+.022]);g.save();g.translate(t[0],t[1]);g.scale(f,1);g.fillStyle='#6b2a0c';g.font='800 '+(.062*k)+'px "Schibsted Grotesk",system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('Oliver',0,.004*k);g.restore()}
+ const f=Math.cos(s.yaw);if(!SY&&st<.3&&css>=80&&s.lk<.1){const t=pj([C[0],C[1]-.062*CN[1]-.19*CN[2],C[2]+.19*CN[1]-.062*CN[2]+.022]);g.save();g.translate(t[0],t[1]);g.scale(f,1);g.fillStyle='#6b2a0c';g.font='800 '+(.062*k)+'px "Schibsted Grotesk",system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('Oliver',0,.004*k);g.restore()}
  if(s.sl>.6){g.fillStyle=getComputedStyle(el).color;g.textAlign='center';[0,1].forEach(i=>{const z=(T*.35+i*.5)%1;g.globalAlpha=(s.sl-.6)*2.5*Math.sin(z*3.14159)*.8;g.font='700 '+((.09+z*.07)*k)+'px "Schibsted Grotesk",system-ui';g.fillText('z',ox+(.33+z*.12)*k,oy-(.78+z*.3)*k)});g.globalAlpha=1}}
-let q=1,avg=33,cnt=0,last=0,calm=matchMedia('(prefers-reduced-motion:reduce)');
+let odd=false,q=1,avg=33,cnt=0,last=0,calm=matchMedia('(prefers-reduced-motion:reduce)');
 function frame(now){requestAnimationFrame(frame);if(bad||document.hidden||now-last<30)return;const d=now-last;last=now;/* Henger telefonen etter, tegnes han litt grovere */if(d<400&&document.querySelector('canvas.c3')){avg+=(d-avg)*.08;if(++cnt>45&&avg>62&&q>.5){q-=.2;cnt=0;avg=40}}const sh=document.querySelector('#sheet .pn'),xm=xmas();
- document.querySelectorAll('canvas.c3').forEach(el=>{if(sh&&!sh.contains(el))return;const key=el.dataset.m+xm+el.clientWidth;if(calm.matches&&el._k===key)return;const r=el.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth||getComputedStyle(el).visibility==='hidden')return;el._k=key;draw(el,step(el,now),el.dataset.m,xm)})}
+ odd=!odd;document.querySelectorAll('canvas.c3').forEach(el=>{if(sh&&!sh.contains(el))return;if(odd&&el.dataset.k==='s'&&el.width>300)return;const key=el.dataset.m+xm+el.clientWidth;if(calm.matches&&el._k===key)return;const r=el.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth||getComputedStyle(el).visibility==='hidden')return;el._k=key;draw(el,step(el,now),el.dataset.m,xm)})}
 if(ok)requestAnimationFrame(frame);
-return {ok,hop(el){if(el&&el._s){el._s.hop=performance.now();el._s.woke=performance.now();el._s.act=null}},el:(m,w)=>`<span class="pig c3w" role="img" aria-label="Oliver, spareguiden"><canvas class="c3" data-m="${m||''}" data-w="${w||0}"></canvas></span>`,act(el,a){el._s.act=ACT.find(x=>x[0]===a);el._s.at=performance.now();el._s.dr=1}}})();
+return {ok,hop(el){if(el&&el._s){el._s.hop=performance.now();el._s.woke=performance.now();el._s.act=null}},el:(m,w,k)=>`<span class="pig c3w" role="img" aria-label="${k?'Sylvester, regnskapsføreren':'Oliver, spareguiden'}"><canvas class="c3" data-m="${m||''}" data-w="${w||0}" data-k="${k||''}"></canvas></span>`,act(el,a){el._s.act=ACT.find(x=>x[0]===a);el._s.at=performance.now();el._s.dr=1}}})();
 const pig=m=>O3.ok?O3.el(m):pigSvg(m);
+/* Sylvester, broren i smoking. Uten WebGL: samme tegning med andre farger */
+const SYC={'#fb923c':'#343848','#f97316':'#343848','#ea7a2c':'#2b2f3d','#c2410c':'#343848','#fed7aa':'#fff','#fdba74':'#fff','#a3b86c':'#f2c53d','#fbbf24':'#dc2626','#b45309':'#991b1b'};
+const syl=m=>O3.ok?O3.el(m,0,'s'):pigSvg(m).replace(/#[0-9a-f]{6}/g,c=>SYC[c]||c).replace(/<text[^>]*>Oliver<\/text>/,'').replace('Oliver, spareguiden','Sylvester, regnskapsføreren');
 /* Gående Oliver, sett fra siden (går mot høyre) */
 function catWalk(mood){const x=xmas(),H=pigHead(mood),leg=(cx,c,d)=>`<g class="lg" style="animation-delay:${d}s"><path d="M${cx} 60V74.5" stroke="${c}" stroke-width="7.5" stroke-linecap="round"/></g>`;
  return `<svg viewBox="0 0 112 80" class="wk" aria-hidden="true"><ellipse cx="50" cy="78" rx="36" ry="2.6" fill="#000" opacity=".14"/>
@@ -788,62 +856,84 @@ function catWalk(mood){const x=xmas(),H=pigHead(mood),leg=(cx,c,d)=>`<g class="l
  ${x?'<path d="M25 44q16-6 31 0l4 17q-19 7-38 1z" fill="#dc2626"/><path d="M22.5 62q18 6 37-1" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M42 41.5l1 23" stroke="#1f2937" stroke-width="3.6"/>':'<path d="M24 45l2 9M33 42.5l1 10M42 42.5v9M51 44l-1 8" stroke="#c2410c" stroke-width="2.4" stroke-linecap="round"/>'}
  </g>${leg(20,'#fb923c',0)}${leg(51,'#fb923c',-.22)}
  <g class="hd1"><g transform="translate(40 3) scale(.9)">${H.face}${x?'<path d="M24 55.5Q40 66 56 55.5" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>':'<path d="M24.5 56Q40 66 55.5 56" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/><circle cx="40" cy="64" r="3.4" fill="#fbbf24" stroke="#b45309"/>'}${H.hat}</g></g></svg>`}
-/* Oliver er en del av siden: han går på overkanten av kortene, setter seg der det ikke står noe, og ruller med innholdet.
- Ruller du fra ham, kommer han gående inn på et kort du ser. På forsiden bor han i tipskortet. */
-let catAt='',catN=0,catI=0,catPX=0,catRoom=false,catT=0,catW=0,catS=0,catLeft=0;const CK=63;
-const catOn=()=>!S.guideOff&&!S.walkOff,catEl=()=>document.getElementById('cat'),catApp=()=>document.getElementById('app');
-const catCard=()=>tab==='ov'&&otab==='mnd'?document.querySelector('#guide .olp'):null;
-const CHID='.sw-act,.cg:not(.op)>.cgb,.sw:not(.xp) .sw-more';
-/* Kort først, deretter radene i lister, så han også har et sted å sitte langt nede på siden */
-const catPerch=()=>{const a=catApp();return [...a.children].filter(e=>e.matches('.hero,.card')&&e.offsetHeight>40).concat([...a.querySelectorAll('.cg,.sw,.card>.row,.fr')].filter(e=>e.offsetHeight>40&&!e.closest(CHID)))};
+/* Toppen av hver side er et sted kattene bor. Overkanten på det første kortet er gulvet de sitter på.
+ Oliver er med på alle sider. Sylvester er der det handler om det som er brukt, betalt eller skyldt.
+ Ruller du ned, kommer Oliver gående inn på et kort du ser, og går hjem når du er øverst igjen. */
+let catAt='',catN=0,catI=0,catPX=0,catT=0,catW=0,catS=0,catLeft=0,catK=86,catLift=0;const CK=63,SK=86;
+const catOn=()=>!S.guideOff,catEl=()=>document.getElementById('cat'),sylEl=()=>document.getElementById('syl'),catApp=()=>document.getElementById('app');
+const sylOn=()=>catOn()&&(tab==='exp'||tab==='inc'||(tab==='ov'&&otab!=='fo')||(tab==='sav'&&(stab==='debt'||stab==='tax')));
+const CHID='.sw-act,.cg:not(.op)>.cgb,.sw:not(.xp) .sw-more,.ear,.bow,.tby,.wh,.ntg';
+/* Gulvet i scenen først, så kortene, så radene i lister */
+const catFloor=()=>[...catApp().children].find(e=>e.matches('.card'));
+const catPerch=()=>{const a=catApp(),f=catFloor(),c=[...a.children].filter(e=>e!==f&&e.matches('.card:not(.cc)')&&e.offsetHeight>40);return (f?[f]:[]).concat(c,[...a.querySelectorAll('.cg,.sw,.card:not(.cc)>.row,.fr')].filter(e=>e.offsetHeight>40&&!e.closest(CHID)))};
 const catCalm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const catStill=()=>S.walkOff||catCalm();
 function catMood(){return tab==='exp'&&over().length?'w':tab==='inc'&&S.inc.some(inMon)?'g':''}
-/* Ledige plasser på overkanten av et kort, målt mot tekst og knapper rett over. Fra høyre mot venstre. */
 const catDx=()=>{const a=catApp();return a.getBoundingClientRect().left-a.offsetLeft};
+const catTall=k=>k*(xmas()?1.14:1.02);
+/* Bygger scenen etter hver tegning: høyde, landskap, og nok luft til at kattene aldri dekker tekst */
+function stage(){const sc=document.getElementById('scn'),f=catFloor(),a=catApp(),hill=a.querySelector('.hill'),ar=a.getBoundingClientRect(),cs=getComputedStyle(a),R=ar.right-parseFloat(cs.paddingRight),n=(catOn()?1:0)+(sylOn()?1:0);
+ sc.dataset.s=hill?'none':tab==='set'?'ov':tab;sc.classList.toggle('nt',(h=>h<7||h>=18)(new Date().getHours()));sc.classList.toggle('two',n>1);sc.classList.toggle('no',!n);
+ const sn=sc.lastElementChild,x=xmas()&&catOn();if(x!==!!sn.innerHTML)sn.innerHTML=x?snowHtml():'';
+ if(!f){sc.style.height='190px';return}f.style.marginTop='';if(hill)hill.style.marginTop='';catLift=0;f.classList.toggle('fl',true);
+ const base=()=>hill?hill.getBoundingClientRect().top+hill.offsetHeight*+hill.dataset.y:f.getBoundingClientRect().top;
+ if(n){const L=R-n*SK*.9-20,b=base();let mb=-1e9;const put=q=>{if(q.width&&q.right>L&&q.top<b)mb=Math.max(mb,q.bottom)};
+  for(const e of a.children){if(e===f)break;if(e.matches('.tabs,.mn')){put(e.getBoundingClientRect());continue}e.querySelectorAll('button,.big').forEach(y=>{if(!y.matches('.big'))put(y.getBoundingClientRect())});
+   const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),r=document.createRange();let t;while(t=w.nextNode())if(t.data.trim()){r.selectNodeContents(t);[...r.getClientRects()].forEach(put)}}
+  const need=Math.ceil(mb+catTall(SK)+2-b);if(need>0)(hill||f).style.marginTop=need+'px'}
+ if(hill)catLift=f.getBoundingClientRect().top-base();
+ sc.style.height=Math.round(f.getBoundingClientRect().top+scrollY+32)+'px';sylGo(R)}
+/* Sylvester reiser seg bak kortkanten og blir sittende */
+let sylT=0;function sylGo(R){const e=sylEl(),f=catFloor();if(!sylOn()||!f){clearTimeout(sylT);e.className='off';return}
+ const m=over().length&&(tab==='exp'||tab==='ov')?'w':'',b=e.firstElementChild,k=b.querySelector('canvas');if(k)k.dataset.m=m;else if(!b.innerHTML||!O3.ok)b.innerHTML=syl(m);
+ e.style.left=Math.round(R-SK*1.8-20-catDx())+'px';e.style.top=Math.round(f.getBoundingClientRect().top+scrollY)+'px';
+ if(e.classList.contains('off')){e.className='dn';void e.offsetWidth;e.className='up';clearTimeout(sylT);sylT=setTimeout(()=>{e.className=''},620)}}
+function sylTap(){const k=sylEl().querySelector('canvas');if(!k||catCalm()){sylSheet();return}O3.hop(k);setTimeout(sylSheet,430)}
+/* Ledige plasser på overkanten av et kort, målt mot tekst og knapper rett over. Fra høyre mot venstre. */
 function catBusy(){const a=catApp(),dx=catDx(),o=[],put=q=>{if(q.width&&q.height&&q.bottom>-60&&q.top<innerHeight+60)o.push([q.left-dx,q.right-dx,q.top,q.bottom])};
- a.querySelectorAll('button:not(.card):not(.fr):not(.cgh),input,select,.av,.bar,.big,.chev,svg').forEach(x=>{if(!x.closest(CHID))put(x.getBoundingClientRect())});
+ a.querySelectorAll('button:not(.card):not(.fr):not(.cgh),input,select,.av,.bar,.chev,.ear,.bow,.ntg,svg').forEach(x=>{if(!x.closest('.sw-act,.cg:not(.op)>.cgb,.sw:not(.xp) .sw-more,.hill'))put(x.getBoundingClientRect())});if(!sylEl().classList.contains('off'))put(sylEl().getBoundingClientRect());
  const w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT),r=document.createRange();let n;while(n=w.nextNode())if(n.data.trim()&&!n.parentElement.closest(CHID)){r.selectNodeContents(n);[...r.getClientRects()].forEach(put)}return o}
-function catSpots(p,B){const q=p.getBoundingClientRect(),t=q.top,l=q.left-catDx(),busy=(B||catBusy()).filter(b=>b[3]>t-CK+3&&b[2]<t),card=p.matches('.hero,.card'),L=l+(card?14:0),R=l+q.width-CK-(card?14:0),o=[];
- for(let x=R;x>=L;x-=6)if(!busy.some(b=>b[0]<x+CK-6&&b[1]>x+6))o.push(Math.round(x));return o}
-function catTop(){const c=catEl(),o=catCard();if(c.classList.contains('off'))return;const p=o||catPerch()[catI];if(p)c.style.top=Math.round(p.getBoundingClientRect()[o?'bottom':'top']+scrollY)+'px'}
+function catSpots(p,B){const q=p.getBoundingClientRect(),fl=p===catFloor(),K=fl?SK:CK,t=q.top-(fl?catLift:0),l=q.left-catDx(),busy=(B||catBusy()).filter(b=>b[3]>t-K+3&&b[2]<t),card=p.matches('.card')&&!fl,L=l+(card?14:0),R=l+q.width-K-(card?14:0),o=[];
+ if(fl&&catLift)return [catHomeX(p)];
+ for(let x=R;x>=L;x-=6)if(!busy.some(b=>b[0]<x+K-6&&b[1]>x+6))o.push(Math.round(x));return o}
+function catTop(){const c=catEl();if(c.classList.contains('off'))return;const p=catPerch()[catI];if(p)c.style.top=Math.round(p.getBoundingClientRect().top-(catI?0:catLift)+scrollY)+'px';
+ const f=catFloor(),s=sylEl();if(f&&!s.classList.contains('off'))s.style.top=Math.round(f.getBoundingClientRect().top+scrollY)+'px'}
 function catPlace(x){const c=catEl();c.style.transition='none';c.style.transform=`translateX(${x}px)`;catPX=x;void c.offsetWidth}
-function catHome(on){const g=document.getElementById('guide');if(g)g.classList.toggle('wait',!on)}
 /* Samme katt hele veien, så han snur seg og setter seg mykt i stedet for å bytte bilde */
 function catDraw(dir){const b=catEl().firstElementChild,m=catMood();if(!O3.ok){b.innerHTML=dir?catWalk(m):pigSvg(m);return}
  let k=b.querySelector('canvas');if(!k){b.innerHTML=O3.el(m,dir);return}k.dataset.m=m;k.dataset.w=dir}
 function catTap(){const k=catEl().querySelector('canvas');if(!k||catCalm()){olSheet('tips');return}O3.hop(k);setTimeout(()=>olSheet('tips'),430)}
-function catSit(){const c=catEl();clearTimeout(catT);c.classList.remove('go','lt');if(catCard()){c.classList.add('off');catHome(true);return}
- c.classList.remove('off');catDraw(0);catTop();catStroll()}
+function catSit(){const c=catEl();clearTimeout(catT);c.classList.remove('go','lt','off');catDraw(0);catTop();catStroll()}
+function catSize(i){catK=i?CK:SK;catEl().style.setProperty('--k',catK+'px');catEl().classList.toggle('home',!i)}
 function catWalkTo(x,from){const c=catEl();clearTimeout(catT);clearTimeout(catS);if(from!=null)catPlace(from);
- const was=new DOMMatrix(getComputedStyle(c).transform).m41,d=Math.abs(x-was);if(d<6||catCalm()){c.classList.remove('off');catPlace(x);catSit();return}
+ const was=new DOMMatrix(getComputedStyle(c).transform).m41,d=Math.abs(x-was);if(d<6||catStill()){c.classList.remove('off');catPlace(x);catSit();return}
  const ms=Math.max(700,Math.min(2600,d*7.6));catDraw(x<was?-1:1);c.classList.remove('off');c.classList.add('go');c.classList.toggle('lt',x<was);catTop();
  c.style.transition=`transform ${ms}ms cubic-bezier(.3,.1,.5,1)`;c.style.transform=`translateX(${x}px)`;catPX=x;catT=setTimeout(catSit,ms)}
 /* Går en liten tur på samme kort, noen få ganger per side */
-function catStroll(){clearTimeout(catS);if(catLeft<=0||catCalm())return;catS=setTimeout(()=>{const p=catPerch()[catI];if(!p||!catOn()||catCard())return;
+function catStroll(){clearTimeout(catS);if(catLeft<=0||catStill())return;catS=setTimeout(()=>{const p=catPerch()[catI];if(!p||!catOn())return;
   if(sheetOpen()||document.hidden||!catSeen(p)){catStroll();return}
   const l=catSpots(p).filter(x=>Math.abs(x-catPX)>70);if(l.length){catLeft--;catWalkTo(l[Math.floor(Math.random()*l.length)])}},11000+Math.random()*8000)}
-const catSeen=p=>{const t=p.getBoundingClientRect().top;return t-CK>4&&t<innerHeight-90};
-const catEdge=r=>{const a=catApp();return r?Math.min(document.documentElement.clientWidth+12,a.offsetLeft+a.offsetWidth+40):Math.max(-100,a.offsetLeft-120)};
+const catSeen=p=>{const t=p.getBoundingClientRect().top;return t-(p===catFloor()?SK*.6+catLift:CK)>4&&t<innerHeight-90};
+const catEdge=r=>{const a=catApp();return r?Math.min(document.documentElement.clientWidth+12,a.offsetLeft+a.offsetWidth+40):Math.max(-120,a.offsetLeft-140)};
+const catHomeX=f=>Math.round(f.getBoundingClientRect().right-catDx()-SK-10);
 function catGo(){const c=catEl(),sub=tab==='ov'?otab:tab==='exp'?etab:tab==='sav'?stab:'',key=tab+sub,n=ORDER.indexOf(tab)*10+(tab==='ov'?['mnd','yr','fo']:tab==='exp'?ETABS.map(e=>e[0]):tab==='sav'?STABS.map(e=>e[0]):['']).indexOf(sub);
- if(!catOn()){clearTimeout(catT);clearTimeout(catS);c.className='off';catAt=key;catN=n;catHome(true);return}
- const ps=catPerch(),same=key===catAt,first=!catAt,right=n<catN;catAt=key;catN=n;const o=catCard();
- if(same){if(o){if(c.classList.contains('go'))catHome(false);else catSit();return}
-  if(!ps.length){c.classList.add('off');return}if(!ps[catI]||(catI&&!catSpots(ps[catI]).includes(catPX)))catI=0;if(catRoom&&ps[0])ps[0].style.marginTop=CK+4+'px';
+ if(!catOn()){clearTimeout(catT);clearTimeout(catS);c.className='off';catAt=key;catN=n;return}
+ const ps=catPerch(),same=key===catAt,right=n<catN,first=!catAt;catAt=key;catN=n;if(!ps.length){c.classList.add('off');return}
+ if(same){if(!ps[catI]||(catI&&!catSpots(ps[catI]).includes(catPX))){catI=0;catSize(0);catPlace(catHomeX(ps[0]))}
   if(c.classList.contains('go'))catTop();else catSit();return}
- clearTimeout(catT);clearTimeout(catS);c.classList.remove('go','lt');catLeft=3;catI=0;catRoom=false;
- if(o){c.style.setProperty('--k','84px');c.classList.add('off');const r=o.getBoundingClientRect(),app=catApp();
-  if(first||r.top>innerHeight-130){catHome(true);return}catHome(false);catWalkTo(Math.round(r.left-(app.getBoundingClientRect().left-app.offsetLeft)),catEdge(right));return}
- c.style.setProperty('--k',CK+'px');const p=ps[0];if(!p){c.classList.add('off');return}
- let l=catSpots(p);if(!l.length){catRoom=true;p.style.marginTop=CK+4+'px';l=catSpots(p)}
- const x=l.length?l[0]:p.offsetLeft+p.offsetWidth-CK-20;catWalkTo(x,catEdge(right))}
+ clearTimeout(catT);clearTimeout(catS);c.classList.remove('go','lt');catLeft=3;catI=0;catSize(0);
+ if(first){catPlace(catHomeX(ps[0]));catSit();return}catWalkTo(catHomeX(ps[0]),catEdge(right))}
 function setWalk(v){if(v)delete S.walkOff;else S.walkOff=true;save();render()}
-/* Når rullingen stopper og han er ute av syne: finn et kort på skjermen med ledig plass */
-function catCheck(){clearTimeout(catW);catW=setTimeout(()=>{if(!catAt||!catOn()||catCard()||sheetOpen()||catEl().classList.contains('go'))return;const ps=catPerch(),cur=ps[catI];if(cur&&catSeen(cur)&&catSpots(cur).some(x=>Math.abs(x-catPX)<7))return;
-  const B=catBusy(),k=ps.map((p,i)=>[i,p,catSeen(p)?catSpots(p,B):[]]).filter(a=>a[2].length).sort((a,b)=>Math.abs(a[1].getBoundingClientRect().top-innerHeight*.45)-Math.abs(b[1].getBoundingClientRect().top-innerHeight*.45))[0];
-  if(!k)return;catI=k[0];const r=Math.random()<.5;catWalkTo(k[2][Math.floor(Math.random()*k[2].length)],catEdge(r))},450)}
+/* Når rullingen stopper: hjem hvis scenen er i syne, ellers inn på et kort på skjermen med ledig plass */
+function catCheck(){clearTimeout(catW);catW=setTimeout(()=>{if(!catAt||!catOn()||S.walkOff||sheetOpen()||catEl().classList.contains('go'))return;const ps=catPerch(),cur=ps[catI],f=ps[0];if(!f)return;
+  if(catSeen(f)){if(catI){catI=0;catSize(0);catWalkTo(catHomeX(f),catEdge(true))}return}
+  if(cur&&catSeen(cur)&&catSpots(cur).some(x=>Math.abs(x-catPX)<7))return;
+  const B=catBusy(),k=ps.map((p,i)=>[i,p,i&&catSeen(p)?catSpots(p,B):[]]).filter(a=>a[2].length).sort((a,b)=>Math.abs(a[1].getBoundingClientRect().top-innerHeight*.45)-Math.abs(b[1].getBoundingClientRect().top-innerHeight*.45))[0];
+  if(!k)return;catI=k[0];catSize(catI);const r=Math.random()<.5;catWalkTo(k[2][Math.floor(Math.random()*k[2].length)],catEdge(r))},450)}
 addEventListener('scroll',catCheck,{passive:true});
-addEventListener('resize',()=>{if(catOn()&&catAt){catAt='';render()}});
+let rzW=innerWidth;addEventListener('resize',()=>{if(innerWidth===rzW)return;rzW=innerWidth;if(!sheetOpen())render()});
 if(window.ResizeObserver)new ResizeObserver(()=>{catTop();catCheck()}).observe(document.getElementById('app'));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(window.__ok&&!sheetOpen()){stage();catTop()}});
 function guideTips(){const T=[],f=S.fc,cy=+nowM().slice(0,4),[ti,te]=monthSums(mon),net=ti-te,rate=ti>0?net/ti:0;
  const add=(kind,y,ic,t,x,yt)=>T.push({kind,y,ic,t,x,yt});
  const ex=Math.max(1000,Math.min(5000,Math.floor(Math.max(net,0)/2/500)*500));
@@ -863,9 +953,9 @@ function guideTips(){const T=[],f=S.fc,cy=+nowM().slice(0,4),[ti,te]=monthSums(m
  const pm=[1,2,3].map(k=>monthSums(addM(mon,-k))[1]).filter(v=>v>0);
  if(pm.length){const av3=pm.reduce((a,b)=>a+b,0)/pm.length;if(te>av3*1.1&&te-av3>=1000){const c0=catSums(mon),cp=[1,2,3].map(k=>catSums(addM(mon,-k)));let best=null;Object.keys(c0).forEach(c=>{const p=cp.map(x=>x[c]||0).filter(v=>v>0),a=p.length?p.reduce((x,y)=>x+y,0)/p.length:0,df=c0[c]-a;if(!best||df>best[1])best=[c,df]});
   add('warn',(te-av3)*12,'📈','Forbruket har økt',`Utgiftene dine er ${kr(te-av3)} (${Math.round((te/av3-1)*100)} %) over snittet de siste månedene.${best&&best[1]>0?` Mest økning i ${best[0]} (+${kr(best[1])}).`:''} Holder du deg på snittet, sparer du det du ser under.`,`ca ${kr((te-av3)*12)} i året`)}}
- if(ti>0){if(net<0)add('warn',-net*12,'🚨','Du bruker mer enn du tjener',`Utgiftene er ${kr(-net)} høyere enn inntektene denne måneden. Se på forslagene til å kutte, og gå gjennom faste utgifter først.`,`ca ${kr(-net*12)} i året`);
+ if(ti>0){if(net<0)add('warn',-net*12,'🚨','Du bruker mer enn du tjener',`Utgiftene er ${kr(-net)} høyere enn inntektene i ${MNL(mon)}. Se på forslagene til å kutte, og gå gjennom faste utgifter først.`,`ca ${kr(-net*12)} i året`);
   else if(rate<0.1)add('tip',(0.15*ti-net)*12,'🎯','Lav sparerate',`Du har ${Math.round(rate*100)} % igjen av inntekten. Et vanlig mål er 10–20 %. Å nå 15 % betyr ${kr(0.15*ti)} per måned.`,`ca ${kr((0.15*ti-net)*12)} mer i året`);
-  else if(rate>=0.2)add('good',0,'🎉','Flott sparerate',`Du har ${Math.round(rate*100)} % igjen av inntekten denne måneden. Det er et sterkt nivå, så fortsett slik.`,'');
+  else if(rate>=0.2)add('good',0,'🎉','Flott sparerate',`Du har ${Math.round(rate*100)} % igjen av inntekten i ${MNL(mon)}. Det er et sterkt nivå, så fortsett slik.`,'');
   if(net>0&&f.m<net*0.7)add('tip',(net-f.m)*12*f.r/100,'🔁','Automatiser sparingen',`Du har ca ${kr(net)} til overs, men prognosen bruker ${kr(f.m)} i måneden. Sett opp fast overføring til sparing samme dag som lønna kommer, så blir pengene ikke brukt opp.`,`ca ${kr((net-f.m)*12)} mer i sparing per år`)}
  const sb=S.exp.filter(x=>isSub(x)&&inMon(x)),sy=sb.reduce((a,x)=>a+amtOf(x)*(x.rec?12:1),0);
  if(sb.length>=2&&sy>=1200)add('tip',sy*0.3,'🔔','Gå gjennom abonnementene',`${sb.length} abonnementer koster ${kr(sy)} i året. Sier du opp de du sjelden bruker, sparer du fort tusenvis.`,`ca ${kr(sy*0.3)} i året`);
@@ -882,9 +972,9 @@ function guideTips(){const T=[],f=S.fc,cy=+nowM().slice(0,4),[ti,te]=monthSums(m
 let gi=0;
 function snowHtml(){return '<div class="snow">'+Array.from({length:14},(_,i)=>`<i style="left:${(i*37+11)%100}%;animation-delay:${-(i*0.9)%7}s;animation-duration:${6+(i%4)*1.5}s;width:${3+(i%3)}px;height:${3+(i%3)}px"></i>`).join('')+'</div>'}
 function guideInner(){const t=guideTips(),n=t.length;if(!n)return '';gi=gi%n;const x=t[gi],m=x.kind==='warn'?'w':x.kind==='good'?'g':'';
- return `<div class="gb ${m}"><div class="ol"><button class="olp" onclick="olSheet('skole')" aria-label="Åpne Olivers spareskole">${xmas()?snowHtml():''}${pig(m)}</button><h2>${esc(x.t)}</h2></div><p>${esc(x.x)}</p>${x.yt?`<span class="ys">${esc(cap(x.yt))}</span>`:''}</div>
+ return `<div class="gb ${m}"><h2>${esc(x.t)}</h2><p>${esc(x.x)}</p>${x.yt?`<span class="ys">${esc(cap(x.yt))}</span>`:''}</div>
  <div class="gf"><span class="k">${gi+1} av ${n}</span><button class="lk" onclick="olSheet('skole')">Spareskole</button><button class="lk" onclick="olSheet('tips')">Alle tips</button>${n>1?'<button class="lk" onclick="gNext()">Neste</button>':''}</div>`}
-function guideCard(){if(S.guideOff)return '';const h=guideInner();return h?`<div class="card" id="guide"><div id="gin">${h}</div></div>`:''}
+function guideCard(){if(S.guideOff)return '';const h=guideInner();return h?ccard('o',`<div id="gin">${h}</div>`,'guide'):''}
 function gGo(d){const e=document.getElementById('gin');if(!e)return;e.innerHTML=guideInner();const b=e.querySelector('.gb');if(b&&d)b.classList.add(d>0?'sl':'sr')}
 function gNext(){gi++;gGo(1)}
 function gPrev(){const n=guideTips().length;if(n<2)return;gi=(gi-1+n)%n;gGo(-1)}
@@ -907,12 +997,13 @@ function expSeg(){return tabsH('etab',ETABS,etab)}
 let stab='post';
 function mainGoal(){const l=S.goals.filter(g=>g.target>0);if(!l.length)return null;const open=l.filter(g=>goalCur(g)<g.target),pool=open.length?open:l;return pool.slice().sort((a,b)=>(a.date||'9999')<(b.date||'9999')?-1:(a.date||'9999')>(b.date||'9999')?1:0)[0]}
 function goalRing(){const g=mainGoal();if(!g)return '';const cur=goalCur(g),pc=Math.min(100,cur/g.target*100),C=2*Math.PI*23;
- return `<button class="card gl" onclick="stab='goal';render();scrollTo(0,0)"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="23" fill="none" stroke="var(--fill)" stroke-width="5"/><circle cx="27" cy="27" r="23" fill="none" stroke="var(--c1)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(pc/100*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 27 27)"/><text x="27" y="31.5" text-anchor="middle" font-size="13" font-weight="650" fill="var(--tx)">${Math.floor(pc)} %</text></svg><span><b>${esc(g.name)}</b><small>${esc(goalMsg(g))}</small></span></button>`}
+ return `<button class="card gl" onclick="stab='goal';render();scrollTo(0,0)"><svg viewBox="-2 -9 58 65" aria-hidden="true"><path d="M3 22L2-3Q2.3-7.5 6-5.5L25 5ZM51 22L52-3Q51.7-7.5 48-5.5L29 5Z" fill="var(--c1)"/><circle cx="27" cy="27" r="25.5" fill="var(--card)"/><circle cx="27" cy="27" r="23" fill="none" stroke="var(--fill)" stroke-width="5"/><circle cx="27" cy="27" r="23" fill="none" stroke="var(--c1)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(pc/100*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 27 27)"/><text x="27" y="31.5" text-anchor="middle" font-size="13" font-weight="650" fill="var(--tx)">${Math.floor(pc)} %</text></svg><span><b>${esc(g.name)}</b><small>${esc(goalMsg(g))}</small></span></button>`}
 function savHero(){const ts=totSav(),td=totDep(),g=ts-td,pc=td>0?g/td*100:null,ks=Object.keys(S.hist).sort().slice(-12),vs=ks.map(k=>S.hist[k]);
  const ch=ks.length>=2?Math.round(vs[vs.length-1]-vs[vs.length-2]):0,sg=v=>(v>=0?'+':'−')+kr(Math.abs(v));let sp='';
- if(vs.length>=2){const W=340,H=56,l=lineArea(vs,W,H,5);sp=`<svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%;height:auto;margin:10px 0 14px" aria-hidden="true"><path d="${l.ln}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${l.x(vs.length-1)}" cy="${l.y(vs[vs.length-1])}" r="4.5" fill="#fff" stroke="var(--hb)" stroke-width="2"/></svg>`}
+ if(vs.length>=2){const W=390,H=92,E=270,mx=Math.max(...vs),mn=Math.min(...vs),X=i=>E*i/(vs.length-1),Y=v=>H-8-(mx>mn?(v-mn)/(mx-mn):.5)*56,ye=Y(vs[vs.length-1]),pts=vs.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)),ln='M'+pts.join('L'),px=v=>(v/W*100).toFixed(2)+'%';
+  sp=`<div class="hill" data-y="${(ye/H).toFixed(4)}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Sparing fra ${MNL(ks[0])} til ${MNL(ks[ks.length-1])}: ${kr(vs[0])} til ${kr(vs[vs.length-1])}"><path d="${ln}H${W}V${H}H0Z" fill="#000" fill-opacity=".2"/><path d="M${E} ${ye}H${W}" stroke="#fff" stroke-opacity=".3" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="${ln}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><i style="left:${px(E)};top:${(ye/H*100).toFixed(2)}%"></i></div>`}
  return `<section class="hero"><div class="k">Total sparing</div><div class="big">${big(ts)}</div>${ch?`<div class="k"><b>${sg(ch)}</b> siden ${MNL(ks[ks.length-2])}</div>`:''}${sp||'<div style="height:14px"></div>'}
- <div class="st"><div><span>Satt inn</span><b>${kr(td)}</b></div><div><span>Avkastning${pc!==null?` (${fp1(pc)})`:''}</span><b>${td>0?sg(g):'Ingen ennå'}</b></div></div></section>${goalRing()}`}
+ <div class="st${sp?' gr':''}"><div><span>Satt inn</span><b>${kr(td)}</b></div><div><span>Avkastning${pc!==null?` (${fp1(pc)})`:''}</span><b>${td>0?sg(g):'Ingen ennå'}</b></div></div></section>${goalRing()}`}
 const STABS=[['post','Poster'],['dep','Innskudd'],['debt','Gjeld'],['goal','Mål'],['fc','Prognose'],['tax','Skatt']];
 function savSeg(){return tabsH('stab',STABS,stab)}
 function recTxt(i){return i.rec===false?'Engang':i.rec?(i.ov&&i.ov[mon]!=null?'Fast, endret denne måneden (vanligvis '+kr(i.amt)+')':'Fast'):''}
@@ -925,10 +1016,10 @@ function list(k){
  const srch=items.length>=5?'<input class="srch" type="search" aria-label="Søk i postene" placeholder="Søk" oninput="flt(this.value)">':'';
  if(isS){const post=()=>(items.length?savHero():'')+`<div class="card"><div class="sh"><h2>Spareposter</h2>${items.length?`<button class="lk" onclick="openSheet('sav')">Ny post</button>`:''}</div>${srch}${items.length?items.map(rowS).join('')+'<div class="hint">Trykk for detaljer, dra mot venstre for å endre eller slette.</div>':emptyBox(k)}</div>`+(items.length>1?`<div class="card"><div class="sh"><h2>Fordeling</h2></div>${catBars(by(S.sav,'type'),tot)}</div>`:'');
   return savSeg()+(stab==='dep'?(depCard()||'<div class="card"><div class="em">Legg først til en sparepost under Poster, så kan du registrere innskudd til den.</div></div>')+yearly():stab==='debt'?debtCard():stab==='goal'?goalsCard():stab==='fc'?forecast():stab==='tax'?taxCard():post())}
- const grp=items.length>=4&&VIEW==='g',CARD=`<section class="hero"><div class="k">${k==='inc'?'Inntekter':'Utgifter'} i ${MNL(mon)}</div><div class="hd2"><div class="big m">${big(tot)}</div><button class="pill" onclick="openImport()" aria-label="Importer kontoutskrift">${svgI('upload')}Importer</button></div>${items.length?`<div class="k">Faste ${kr(fx)}, engang ${kr(tot-fx)}</div>`:''}</section>
+ const grp=items.length>=4&&VIEW==='g',CARD=`<section class="hero"><div class="k">${k==='inc'?'Inntekter':'Utgifter'} i ${MNL(mon)}</div><div class="big m">${big(tot)}</div>${items.length?`<div class="k hw">Faste ${kr(fx)}<br>Engang ${kr(tot-fx)}</div>`:''}<button class="pill" onclick="openImport()" aria-label="Importer kontoutskrift">${svgI('upload')}Importer</button></section>
  <div class="card">${items.length>=4?viewBar(k):''}${srch}${items.length?(grp?grouped(k,items,row):items.slice().sort((a,b)=>amtOf(b)-amtOf(a)).map(i=>row(i)).join(''))+'<div class="hint">Trykk på en post for å endre den, dra mot venstre for å slette.</div>':emptyBox(k)}</div>${clr}`;
  return (k==='exp'?expSeg():'')+monthBar()+(k==='exp'&&etab==='bud'?budgetCard():k==='exp'&&etab==='sub'?subsCard():CARD)}
-function add(ev,k){ev.preventDefault();const f=new FormData(ev.target),a=parseFloat(f.get('amt'));if(!(a>=0))return;let o;
+function add(ev,k){ev.preventDefault();const f=new FormData(ev.target),a=parseFloat(f.get('amt'));if(!(a>=0))return;let o;if(k!=='sav'&&/^\d{4}-\d{2}$/.test(f.get('mnd')||''))mon=f.get('mnd');
  if(k==='sav'){const d=parseFloat(f.get('dep'));o={id:uid(),type:f.get('cat'),name:f.get('name').trim(),val:a,dep:d>=0?d:a,upd:Date.now()}}
  else if(k==='dep'){const p=S.sav.find(x=>x.id===f.get('sid'));if(!p)return;o={id:uid(),cat:p.type,name:p.name||p.type,sid:p.id,amt:a,rec:f.get('rec')==='on',month:mon}}
  else{o={id:uid(),cat:f.get('cat'),name:f.get('name').trim(),amt:a,rec:f.get('rec')==='on',month:mon};const g=parseFloat(f.get('gross'));if(k==='inc'&&g>0)o.gross=g}
@@ -1036,7 +1127,7 @@ function bkDupMonths(g){const out=new Set();const ms=[...new Set(g.tx.map(x=>x.d
   if(S[k].some(i=>i.cat===g.cat&&inM(i,m)&&(Math.abs(amtAt(i,m)-amt)<=Math.max(1,amt*.02)||Math.abs(amtAt(i,m)-my)<=Math.max(1,my*.02)||(i.name||'').toLowerCase()===nm)))out.add(m)});return out}
 const isBank=i=>i.src==='bank'||/fra bank$/.test(i.note||'');
 function openClear(k){const its=S[k].filter(i=>i.rec===false&&inMon(i)),bank=its.filter(isBank).length+(k==='exp'?S.dep.filter(i=>i.rec===false&&inMon(i)&&isBank(i)).length:0),fixed=S[k].filter(i=>i.rec&&inMon(i)).length,nm=cap(MNL(mon))+' '+mon.slice(0,4);
- sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Tøm ${nm}?</b><div class="k" style="margin:4px 0 12px">${its.length} engangspost${its.length===1?'':'er'}${bank?`, hvorav ${bank} fra bankimport`:''}.${fixed?` De ${fixed} faste postene berøres ikke, de fjerner du enkeltvis.`:''} Dette kan ikke angres. Bankimporten kan du kjøre på nytt etterpå, og Oliver husker valgene dine.</div><div class="stk">${bank?`<button class="b bx" onclick="doClear('${k}','bank')">Slett bare bankimporten (${bank})</button>`:''}${its.length?`<button class="b by" onclick="doClear('${k}','all')">Slett alle engangsposter (${its.length})</button>`:''}<button class="b b2" onclick="closeSheet()">Avbryt</button></div></div>`)}
+ sheetShow(`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Tøm ${nm}?</b><div class="k" style="margin:4px 0 12px">${its.length} engangspost${its.length===1?'':'er'}${bank?`, hvorav ${bank} fra bankimport`:''}.${fixed?` De ${fixed} faste postene berøres ikke, de fjerner du enkeltvis.`:''} Dette kan ikke angres. Bankimporten kan du kjøre på nytt etterpå, og Sylvester husker valgene dine.</div><div class="stk">${bank?`<button class="b bx" onclick="doClear('${k}','bank')">Slett bare bankimporten (${bank})</button>`:''}${its.length?`<button class="b by" onclick="doClear('${k}','all')">Slett alle engangsposter (${its.length})</button>`:''}<button class="b b2" onclick="closeSheet()">Avbryt</button></div></div>`)}
 function doClear(k,mode){const B=bk(),rm=i=>i.rec===false&&inMon(i)&&(mode==='all'||isBank(i));let n=0,hadBank=false;
  S[k]=S[k].filter(i=>{if(rm(i)){n++;if(isBank(i))hadBank=true;return false}return true});
  if(k==='exp')S.dep=S.dep.filter(i=>{if(i.rec===false&&inMon(i)&&isBank(i)){n++;hadBank=true;return false}return true});
@@ -1080,7 +1171,7 @@ const ARK=[['sv','Saldo sparing'],['gj','Restgjeld'],['ri','Renteinntekt'],['rk'
 let arSt='';function arRender(){if(!AR)return;const kp=arSt===AR.stage;arSt=AR.stage;let h;
  if(AR.stage==='pick')h=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Importer årsoppgave</b><div class="k" style="margin:4px 0 10px">Last opp årsoppgaven fra banken som PDF. Filen leses her på enheten. Første gang hentes PDF-leseren fra nett.</div>${AR.err?`<div class="k" style="color:var(--ex);margin-bottom:8px">${esc(AR.err)}</div>`:''}${AR.busy?'<div class="k">Leser PDF-en …</div>':`<input type="file" accept=".pdf,application/pdf,.txt,.csv" onchange="arFile(this)"><div class="k" style="margin:12px 0 4px">Eller lim inn teksten fra årsoppgaven:</div><textarea id="artxt" rows="4" style="width:100%" placeholder="Saldo innskuddskonto 31.12.2025   123 456,78"></textarea><button class="b" style="margin-top:10px" onclick="arLoad(document.getElementById('artxt').value)">Les inn</button>`}</div>`;
  else{const row=(r,i)=>`<div class="imr"><div class="t1"><label class="c" style="margin:0;flex:1"><input type="checkbox" ${r.on&&r.kind?'checked':''} ${r.kind?'':'disabled'} onchange="AR.rows[${i}].on=this.checked"> <span>${esc(r.label)}</span></label><b>${kr(r.amt)}</b></div><div class="grid"><select onchange="arSet(${i},'kind',this.value)">${ARK.map(k=>`<option value="${k[0]}" ${r.kind===k[0]?'selected':''}>${k[1]}</option>`).join('')}</select>${r.kind==='sv'?`<select onchange="AR.rows[${i}].t=this.value"><option value="">Ny sparepost</option>${S.sav.map(x=>`<option value="${x.id}" ${r.t===x.id?'selected':''}>${esc(x.name||x.type)}</option>`).join('')}</select>`:r.kind==='gj'?`<select onchange="AR.rows[${i}].t=this.value"><option value="">Ny gjeld</option>${S.debt.map(x=>`<option value="${x.id}" ${r.t===x.id?'selected':''}>${esc(x.name||x.type)}</option>`).join('')}</select>`:'<span></span>'}</div></div>`;
-  h=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Årsoppgave</b><div class="k" style="margin:4px 0 6px">Sjekk det Oliver fant. Saldo legges inn som verdi per 31.12. i historikken, restgjeld oppdaterer gjelden med dato 31.12., og renter lagres per år.</div><div class="k">År</div><input type="number" inputmode="numeric" min="1990" max="2100" value="${AR.year}" onchange="AR.year=parseInt(this.value)||AR.year"><div style="max-height:46vh;overflow:auto">${AR.rows.map(row).join('')}</div><button class="b" style="margin-top:10px" onclick="arApply()">Legg inn</button></div>`}
+  h=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Årsoppgave</b><div class="k" style="margin:4px 0 6px">Sjekk det Sylvester fant. Saldo legges inn som verdi per 31.12. i historikken, restgjeld oppdaterer gjelden med dato 31.12., og renter lagres per år.</div><div class="k">År</div><input type="number" inputmode="numeric" min="1990" max="2100" value="${AR.year}" onchange="AR.year=parseInt(this.value)||AR.year"><div style="max-height:46vh;overflow:auto">${AR.rows.map(row).join('')}</div><button class="b" style="margin-top:10px" onclick="arApply()">Legg inn</button></div>`}
  sheetShow(h,kp)}
 function arApply(){const y=AR.year,mo=y+'-12',dt=y+'-12-31',msg=[];let ns=0,ng=0,ni=0;
  AR.rows.filter(r=>r.on&&r.kind).forEach(r=>{
@@ -1387,9 +1478,9 @@ const imKr=kr;
 function imPlan(){const out=[];IM.G.forEach(g=>{if(g.skip||!g.cat||!g.on||(g.dir==='out'&&g.sh===0))return;const dm=bkDupMonths(g);const bm={};g.tx.forEach(x=>{const m=x.d.slice(0,7);(bm[m]=bm[m]||[]).push(x)});
  Object.entries(bm).forEach(([m,l])=>{if(dm.has(m)&&!g.force)return;out.push({g,m,l,amt:l.reduce((t,x)=>t+Math.abs(x.a),0),last:l[l.length-1].d,my:l.reduce((t,x)=>t+Math.abs(x.a),0)*(g.dir==='out'&&g.cat!=='Sparing'?(g.sh||100)/100:1)})})});return out}
 let imSt='';function imRender(){if(!IM)return;const st=IM.nw?'nw':IM.stage+(IM.qi||0)+(IM.pickSav||''),kp=imSt===st;imSt=st;let h='';
- if(IM.nw)h=nwHtml();else if(IM.stage==='pick')h=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Importer kontoutskrift</b><div class="k" style="margin:4px 0 10px">Last opp transaksjonene som CSV- eller PDF-fil fra nettbanken (Konto → Transaksjoner → Eksporter). CSV er mest pålitelig, og PDF må være tekstbasert. Oliver går gjennom dem og spør når han er usikker. Filen leses bare her på enheten og sendes ikke noe sted.</div>${IM.err?`<div class="k" style="color:var(--ex);margin-bottom:8px">${esc(IM.err)}</div>`:''}${IM.retry?'<button class="b" style="margin-bottom:12px" onclick="imForce()">Importer likevel</button>':''}<label class="c" style="margin-top:0"><input type="checkbox" id="imsh" ${IM.shared?'checked':''} onchange="document.getElementById('imshw').style.display=this.checked?'':'none'"> Dette er en delt konto med samboer</label><div id="imshw" style="display:${IM.shared?'':'none'}"><div class="k">Din andel som standard (%). Du justerer per post i oversikten, og Oliver husker det til neste gang. Innbetalinger fra dere to hoppes over.</div><input id="imshd" type="number" inputmode="decimal" min="1" max="99" value="${IM.def||50}"></div>${IM.busy?'<div class="k" style="margin-top:10px">Leser PDF-en …</div>':''}<input type="file" accept=".csv,.txt,.tsv,text/csv,text/plain,.xlsx,.xls,.pdf" onchange="imFile(this)" style="margin-top:10px"><div class="k" style="margin:12px 0 4px">Eller lim inn teksten fra utskriften:</div><textarea id="imtxt" rows="4" style="width:100%" placeholder="Dato;Forklaring;Ut;Inn …"></textarea><button class="b" style="margin-top:10px" onclick="imLoad(document.getElementById('imtxt').value)">Les inn</button></div>`;
+ if(IM.nw)h=nwHtml();else if(IM.stage==='pick')h=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><b>Importer kontoutskrift</b><div class="k" style="margin:4px 0 10px">Last opp transaksjonene som CSV- eller PDF-fil fra nettbanken (Konto → Transaksjoner → Eksporter). CSV er mest pålitelig, og PDF må være tekstbasert. Sylvester går gjennom dem og spør når han er usikker. Filen leses bare her på enheten og sendes ikke noe sted.</div>${IM.err?`<div class="k" style="color:var(--ex);margin-bottom:8px">${esc(IM.err)}</div>`:''}${IM.retry?'<button class="b" style="margin-bottom:12px" onclick="imForce()">Importer likevel</button>':''}<label class="c" style="margin-top:0"><input type="checkbox" id="imsh" ${IM.shared?'checked':''} onchange="document.getElementById('imshw').style.display=this.checked?'':'none'"> Dette er en delt konto med samboer</label><div id="imshw" style="display:${IM.shared?'':'none'}"><div class="k">Din andel som standard (%). Du justerer per post i oversikten, og Sylvester husker det til neste gang. Innbetalinger fra dere to hoppes over.</div><input id="imshd" type="number" inputmode="decimal" min="1" max="99" value="${IM.def||50}"></div>${IM.busy?'<div class="k" style="margin-top:10px">Leser PDF-en …</div>':''}<input type="file" accept=".csv,.txt,.tsv,text/csv,text/plain,.xlsx,.xls,.pdf" onchange="imFile(this)" style="margin-top:10px"><div class="k" style="margin:12px 0 4px">Eller lim inn teksten fra utskriften:</div><textarea id="imtxt" rows="4" style="width:100%" placeholder="Dato;Forklaring;Ut;Inn …"></textarea><button class="b" style="margin-top:10px" onclick="imLoad(document.getElementById('imtxt').value)">Les inn</button></div>`;
  else if(IM.stage==='ask'){const g=IM.G.find(x=>x.id===IM.qs[IM.qi]),o=imOpts(g),last=g.tx[g.tx.length-1];
-  h=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><div class="imq"><div class="gh">${pig('')}<div class="gi"><div class="gname">Oliver</div><div class="gsub">Spørsmål ${IM.qi+1} av ${IM.qs.length}</div><div class="bar" style="height:6px;max-width:150px"><i style="width:${(IM.qi)/IM.qs.length*100}%"></i></div></div></div>
+  h=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><div class="imq"><div class="gh">${syl('')}<div class="gi"><div class="gname">Sylvester</div><div class="gsub">Spørsmål ${IM.qi+1} av ${IM.qs.length}</div><div class="bar" style="height:6px;max-width:150px"><i style="width:${(IM.qi)/IM.qs.length*100}%"></i></div></div></div>
   <div class="gb"><h4>${IM.pickSav?'Hvilken sparepost?':'Hva er «'+esc(g.label)+'»?'}</h4><p>${g.tx.length} ${g.dir==='in'?'innbetaling':'betaling'}${g.tx.length>1?'er':''}, til sammen ${imKr(g.tot)}. Siste ${fmtD(last.d)}.<br><i style="opacity:.8">«${esc(last.t.slice(0,70))}»</i></p></div></div>
   <div class="chips">${IM.pickSav?S.sav.map(p=>`<button onclick="imSav('${p.id}')">${avD({sid:p.id,cat:p.type})}<span>${esc(p.name||p.type)}</span></button>`).join('')+`<button onclick="openNw('${g.id}','ask')">${svgI('plus')}<span>Ny sparekonto</span></button>`:o.map((c,i)=>`<button class="${c==='Hopp over'?'skip':''}" onclick="imAns(${i})">${svgI(c==='Hopp over'?'skip-forward':c==='Sparing'?'piggy-bank':cvOf(c)[0])}<span>${c==='Hopp over'?'Hopp over (ikke '+(g.dir==='in'?'inntekt':'utgift')+')':esc(c)}</span></button>`).join('')}</div>
   <label class="c"><input type="checkbox" id="imrem" checked> Husk dette valget neste gang</label><div class="cf"><button class="b b2" onclick="imBack()" ${IM.qi===0&&!IM.pickSav?'disabled':''}>Tilbake</button><button class="b b2" onclick="closeSheet()">Avbryt</button></div></div>`}
@@ -1397,7 +1488,7 @@ let imSt='';function imRender(){if(!IM)return;const st=IM.nw?'nw':IM.stage+(IM.q
   const row=(g,i)=>{const dm=bkDupMonths(g);return `<div class="imr"><div class="t1"><label class="c" style="margin:0;flex:1"><input type="checkbox" ${g.on?'checked':''} onchange="imTog(${i})"> <span>${esc(g.label)}<small style="display:block;color:var(--mu)">${g.tx.length} ${g.tx.length>1?'transaksjoner':'transaksjon'}${IM.shared&&g.dir==='out'&&g.sh<100&&!g.skip?', din del '+imKr(g.tot*g.sh/100):''}${dm.size?', ser allerede registrert ut':''}</small></span></label><b>${imKr(g.tot)}</b></div><select onchange="imRow(${i},this.value)">${imOpts(g).map(c=>`<option ${(g.skip?'Hopp over':g.cat)===c?'selected':''}>${esc(c)}</option>`).join('')}</select>${IM.shared&&g.dir==='out'&&!g.skip&&g.cat!=='Sparing'?`<select onchange="IM.G[${i}].sh=+this.value;IM.G[${i}].learn=true;imRender()">${[...new Set([100,75,60,50,40,25,0,g.sh])].sort((a,b)=>b-a).map(v=>`<option value="${v}" ${g.sh===v?'selected':''}>${v===100?'Jeg betaler alt':v===0?'Samboer betaler alt':'Min andel '+String(v).replace('.',',')+' %'}</option>`).join('')}</select>`:''}${g.cat==='Sparing'?`<select onchange="if(this.value==='__new'){openNw('${g.id}','sum');return}IM.G[${i}].sid=this.value;imRender()">${S.sav.map(p=>`<option value="${p.id}" ${g.sid===p.id?'selected':''}>${esc(p.name||p.type)}</option>`).join('')}<option value="__new">Ny sparekonto …</option></select>`:''}${dm.size&&g.on&&!g.force?`<button class="lk" style="margin:6px 0 0" onclick="IM.G[${i}].force=true;imRender()">Legg til likevel</button>`:''}</div>`};
   const gi=g=>IM.G.indexOf(g);const out=IM.G.filter(g=>g.dir==='out'),inc=IM.G.filter(g=>g.dir==='in');
   const sk=IM.G.filter(g=>g.skip).length;
-  h=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><div class="imq"><div class="gh">${pig('g')}<div class="gi"><div class="gname">Oliver</div><div class="gsub">Ferdig gjennomgått. Se over før jeg legger til.</div></div></div></div>
+  h=`<div class="bg" onclick="closeSheet()"></div><div class="pn"><div class="hd"></div><div class="imq"><div class="gh">${syl('g')}<div class="gi"><div class="gname">Sylvester</div><div class="gsub">Ferdig gjennomgått. Se over før jeg legger til.</div></div></div></div>
   <div class="k" style="margin:6px 0">${IM.n} transaksjoner (${fmtD(IM.from)} – ${fmtD(IM.to)})${IM.dup?', '+IM.dup+' var allerede importert':''}${sk?', '+sk+' hoppet over':''}.</div>
   <div class="imb">${out.length?'<h3>Utgifter</h3>'+out.map(g=>row(g,gi(g))).join(''):''}${inc.length?'<h3>Inntekter</h3>'+inc.map(g=>row(g,gi(g))).join(''):''}</div>
   <div class="k" style="margin:10px 0 4px">Legger til ${ex.length+inn.length} poster: ${imKr(ex.reduce((t,p)=>t+p.my,0))} i utgifter${IM.shared?' (din andel)':''}${inn.length?' og '+imKr(inn.reduce((t,p)=>t+p.amt,0))+' i inntekter':''}. Postene legges inn som engangsposter i riktig måned.</div>
@@ -1410,7 +1501,7 @@ function imCommit(){const plan=imPlan(),B=bk();let n=0,lastM=null;
   lastM=m});
  IM.G.forEach(g=>{if(g.learn)B.rules[g.id]=g.skip?{s:1}:g.cat==='Sparing'?{p:g.sid}:Object.assign({c:g.cat},g.shared&&g.dir==='out'?{h:g.sh}:{});if(g.on||g.skip)g.tx.forEach(x=>{B.ids[x.h]=x.d.slice(0,7)})});
  const ks=Object.keys(B.ids);if(ks.length>6000)ks.slice(0,1500).forEach(k=>delete B.ids[k]);
- save();closeSheet();if(lastM)mon=lastM;tab=plan.length&&plan.every(p=>p.g.dir==='in')?'inc':'exp';etab='list';IM=null;render();scrollTo(0,0);toast('Oliver la til '+n+' poster')}
+ save();closeSheet();if(lastM)mon=lastM;tab=plan.length&&plan.every(p=>p.g.dir==='in')?'inc':'exp';etab='list';IM=null;render();scrollTo(0,0);toast('Sylvester la til '+n+' poster')}
 
 let pgs=null;const swMon=()=>tab==='inc'||tab==='exp'||(tab==='sav'&&stab==='dep');
 document.addEventListener('pointerdown',e=>{pgs=null;if(!swMon())return;if(e.target.closest('.sw-front,input,select,textarea,button,#sheet,.wl,.upd,nav,#rcv'))return;if(e.clientX<24)return;pgs={x:e.clientX,y:e.clientY,t:Date.now()}});
@@ -1431,7 +1522,7 @@ let updShown=false;
 async function checkUpd(){if(updShown||location.protocol==='file:')return;try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),b=(t.match(/BUILD='([^']*)'/)||[])[1],v=(t.match(/VERSION='([^']*)'/)||[])[1];
  if(b&&b!==BUILD){updShown=true;const d=document.createElement('div');d.className='upd';d.id='updbar';d.innerHTML=`<span><b>Ny versjon er klar${v&&v!==VERSION?' ('+esc(v)+')':''}</b>Oppdater for å få siste endringer. Dataene dine beholdes.</span><button class="n" onclick="document.getElementById('updbar').remove();setTimeout(()=>{updShown=false},600000)">Senere</button><button onclick="doUpd()">Oppdater</button>`;document.body.appendChild(d)}}catch(e){}}
 function doUpd(){try{save()}catch(e){}location.replace(location.pathname+'?v='+Date.now())}
-let curM=nowM();document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;checkUpd();autoSnap();if(nowM()!==curM){if(mon===curM)mon=nowM();curM=nowM();if(!sheetOpen())render()}});
+let curM=nowM();document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;checkUpd();autoSnap();if(nowM()!==curM){curM=nowM();mon=startM();if(!sheetOpen())render()}});
 const sheetOpen=()=>document.getElementById('sheet').innerHTML.trim()!=='';
 /* Endret i en annen fane: hent inn, så denne fanen ikke overskriver */
 window.addEventListener('storage',e=>{if(e.key!=='okonomi-v1'||!e.newValue)return;try{S=normS(JSON.parse(e.newValue));if(!sheetOpen())render()}catch(x){}});
@@ -1440,7 +1531,7 @@ function setGuide(v){if(v)delete S.guideOff;else S.guideOff=true;save();render()
 function welcome(){try{if(localStorage.getItem('okonomi-welcome'))return;if(S.inc.length||S.exp.length||S.sav.length||(S.debt||[]).length||localStorage.getItem('okonomi-theme')){localStorage.setItem('okonomi-welcome','1');return}}catch(e){return}
  const pv=(bg,cd,ac)=>`<div class="pv" style="background:${bg}"><i style="height:10px;width:60%;background:${ac}"></i><i style="flex:1;background:${cd}"></i><i style="flex:1;background:${cd}"></i></div>`;
  const d=document.createElement('div');d.className='wl';d.id='welcome';
- d.innerHTML=`<div class="tt">${pig('g')}<div><h2>Hei, jeg er Oliver!</h2><p>Jeg hjelper deg å spare mer. Først: hvordan vil du at appen skal se ut?</p></div></div>
+ d.innerHTML=`<div class="tt">${pig('g')}<div><h2>Hei, vi er Oliver og Sylvester!</h2><p>Oliver hjelper deg å spare, og Sylvester holder regnskapet. Først: hvordan vil du at appen skal se ut?</p></div></div>
  <button class="ch" onclick="pickTheme('light')">${pv('#f3f5f4','#fff','#0c5a6e')}<div><b>Lys</b><div class="k">Fint i dagslys</div></div></button>
  <button class="ch" onclick="pickTheme('dark')">${pv('#0f1413','#19201e','#6cc7dc')}<div><b>Mørk</b><div class="k">Skånsomt om kvelden</div></div></button>
  <div class="k" style="text-align:center">Du kan endre dette senere under Innstillinger.</div>`;
@@ -1459,12 +1550,13 @@ function render(){if(migCats())save();swOpen=null;
  const NI={ov:'layout-grid',inc:'arrow-down-left',exp:'arrow-up-right',sav:'piggy-bank'};
  document.getElementById('nav').innerHTML=['ov','inc','+','exp','sav'].map(t=>t==='+'?`<button class="fab" onclick="openSheet()" aria-label="Legg til">${svgI('plus')}</button>`:`<button class="${t===tab?'on':''}" ${t===tab?'aria-current="page"':''} onclick="tab='${t}';render();scrollTo(0,0)">${svgI(NI[t])}${TABS.find(x=>x[0]===t)[1]}</button>`).join('');
  document.documentElement.dataset.tab=tab;document.documentElement.dataset.theme=effTheme();
- const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=effTheme()==='dark'?'#0f1413':'#f3f5f4';
+ const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=getComputedStyle(document.documentElement).getPropertyValue('--hb').trim();
  app0.innerHTML=`<div class="top"><h1>${TABS.find(t=>t[0]===tab)[1]}</h1><button class="gear ${tab==='set'?'on':''}" onclick="tab=tab==='set'?'ov':'set';render();scrollTo(0,0)" aria-label="${tab==='set'?'Lukk innstillinger':'Innstillinger'}">${svgI(tab==='set'?'x':'settings')}</button></div>`+(tab==='ov'?ov():tab==='set'?settings():list(tab));
  if(mv){const c=mv==='go-r'?'mvr':'mvl';[...document.getElementById('app').children].forEach(e=>{if(!e.matches('.top,.mn,.tabs'))e.classList.add(c)})}
- catGo();
+ stage();catGo();
 }
 if(!S.mig2){normRec('inc');normRec('exp');S.mig2=true}
+mon=startM();
 autoSnap();
 save();
 render();
